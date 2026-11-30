@@ -25,6 +25,8 @@ export interface MonthPoint {
 export interface AreaRow {
   readonly areaName: string;
   readonly toDate: number;
+  /** The whole year as the contracts foresee it, future months included. */
+  readonly yearForecast: number;
   readonly budget: number | null;
 }
 
@@ -98,6 +100,9 @@ export function buildCostsOverview(
       toDate: ofYear
         .filter((v) => (v.areaName ?? "Senza reparto") === areaName && v.month <= lastLived)
         .reduce((s, v) => s + v.financialAmount, 0),
+      yearForecast: ofYear
+        .filter((v) => (v.areaName ?? "Senza reparto") === areaName)
+        .reduce((s, v) => s + v.financialAmount, 0),
       budget: areaBudgets.filter((b) => b.areaName === areaName).reduce((s, b) => s + b.targetAmount, 0) || null,
     }))
     .sort((a, b) => b.toDate - a.toDate);
@@ -115,6 +120,78 @@ export function buildCostsOverview(
   const topContracts = [...byContract.values()].sort((a, b) => b.yearTotal - a.yearTotal).slice(0, 5);
 
   return { toDate, yearForecast, budget, paceToday: budget * yearShare(year, today), months, areas, topContracts };
+}
+
+export interface BudgetHeadline {
+  /** "ok" in line, "warn" needs attention (amber, never red). */
+  readonly tone: "ok" | "warn";
+  /** The sentence that answers "how much is left?". */
+  readonly lead: string;
+  /** What the contracts will still use by December, and what that leaves. */
+  readonly detail: string | null;
+}
+
+/**
+ * The one sentence on top of "Costi e budget": how much of the budget is
+ * left, and how much is really free once the contracts have taken what they
+ * foresee until December. Null without a budget. `euro` formats an amount.
+ */
+export function budgetHeadline(
+  o: Pick<CostsOverview, "toDate" | "yearForecast" | "budget">,
+  category: FinancialCategory,
+  year: number,
+  today: Date,
+  euro: (n: number) => string,
+): BudgetHeadline | null {
+  if (o.budget <= 0) return null;
+  const past = year < today.getFullYear();
+  const still = o.yearForecast - o.toDate;
+
+  if (category === "COST") {
+    if (past) {
+      const diff = o.budget - o.toDate;
+      return diff >= 0
+        ? { tone: "ok", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(diff)} meno del budget.`, detail: null }
+        : { tone: "warn", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(-diff)} oltre il budget.`, detail: null };
+    }
+    const left = o.budget - o.toDate;
+    if (left < 0) {
+      return {
+        tone: "warn",
+        lead: `Hai già superato il budget del ${year} di ${euro(-left)}.`,
+        detail: still > 0 ? `I contratti prevedono altri ${euro(still)} entro dicembre.` : null,
+      };
+    }
+    const lead = `Ti restano ${euro(left)} di budget per il ${year}.`;
+    if (still <= 0) return { tone: "ok", lead, detail: null };
+    const free = o.budget - o.yearForecast;
+    return free >= 0
+      ? { tone: "ok", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: ${euro(free)} sono liberi.` }
+      : { tone: "warn", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: a fine anno sarai oltre di ${euro(-free)}.` };
+  }
+
+  if (past) {
+    const diff = o.toDate - o.budget;
+    return diff >= 0
+      ? { tone: "ok", lead: `Nel ${year} hai incassato ${euro(o.toDate)}: ${euro(diff)} oltre l'obiettivo.`, detail: null }
+      : { tone: "warn", lead: `Nel ${year} hai incassato ${euro(o.toDate)}: ${euro(-diff)} sotto l'obiettivo.`, detail: null };
+  }
+  const missing = o.budget - o.toDate;
+  if (missing <= 0) {
+    return { tone: "ok", lead: `Hai già raggiunto l'obiettivo del ${year}, con ${euro(-missing)} in più.`, detail: null };
+  }
+  const lead = `Mancano ${euro(missing)} all'obiettivo del ${year}.`;
+  const toFind = o.budget - o.yearForecast;
+  if (toFind <= 0) {
+    return { tone: "ok", lead, detail: `I contratti con i clienti ne porteranno ${euro(still)} entro dicembre: l'obiettivo è coperto.` };
+  }
+  return {
+    tone: "warn",
+    lead,
+    detail: still > 0
+      ? `I contratti con i clienti ne porteranno ${euro(still)} entro dicembre: restano da trovare ${euro(toFind)}.`
+      : "Nessun contratto ne prevede altri: vanno trovati con nuovi clienti.",
+  };
 }
 
 /** The year's amounts as a CSV that Excel opens in Italian (";" and decimal comma). */

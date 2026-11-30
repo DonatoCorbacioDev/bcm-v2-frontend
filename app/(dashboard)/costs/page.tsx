@@ -14,11 +14,17 @@ import { CumulativeChart } from "@/components/costs/CumulativeChart";
 import { useAuthStore } from "@/store/authStore";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useFinancialValues } from "@/hooks/useFinancialValues";
-import { buildCostsOverview, costsCsv } from "@/lib/costsOverview";
+import { budgetHeadline, buildCostsOverview, costsCsv } from "@/lib/costsOverview";
 import { formatMoney } from "@/lib/formatMoney";
 import type { FinancialCategory } from "@/types";
 
 const euro = (n: number) => formatMoney(n, { decimals: 0 });
+
+/** "Restano 2.000 €" for a department's costs, "Mancano 2.000 €" for its revenues; over the budget when negative. */
+function areaLeftLabel(left: number, isCost: boolean): string {
+  if (isCost) return left >= 0 ? `Restano ${euro(left)}` : `Oltre il budget di ${euro(-left)}`;
+  return left > 0 ? `Mancano ${euro(left)} all'obiettivo` : `Obiettivo raggiunto, ${euro(-left)} in più`;
+}
 
 /**
  * "Costi e budget": the three questions a small company asks about its
@@ -61,6 +67,8 @@ export default function CostsPage() {
   // For costs, being above the pace is the warning; for revenues, being below.
   const gap = o.toDate - o.paceToday;
   const worrying = isCost ? gap > 0 : gap < 0;
+  const headline = budgetHeadline(o, shown, year, new Date(), euro);
+  const yearUnderWay = year === thisYear;
 
   const exportCsv = () => {
     const blob = new Blob(["﻿" + costsCsv(values, year, shown)], { type: "text/csv;charset=utf-8" });
@@ -146,30 +154,29 @@ export default function CostsPage() {
             <div className="px-5 py-4">
               <dt className="text-sm text-muted-foreground">Previsione a fine anno</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{euro(o.yearForecast)}</dd>
-              {hasBudget && (
-                <dd className="text-sm text-muted-foreground">
-                  {o.yearForecast <= o.budget ? `${euro(o.budget - o.yearForecast)} entro il budget` : `${euro(o.yearForecast - o.budget)} oltre il budget`}
-                </dd>
-              )}
             </div>
           </dl>
 
-          {hasBudget && (
-            <p
-              className={`flex items-start gap-2 rounded-xl border p-4 text-sm ${
-                worrying
-                  ? "border-[var(--status-amber-mark)]/40 bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)]"
-                  : "border-[var(--status-green-fg)]/30 bg-[var(--status-green-bg)] text-[var(--status-green-fg)]"
+          {/* The sentence that answers "how much is left?", amber when it needs attention. */}
+          {headline && (
+            <div
+              className={`rounded-xl border p-5 ${
+                headline.tone === "warn"
+                  ? "border-[var(--status-amber-mark)]/40 bg-[var(--status-amber-bg)]"
+                  : "border-[var(--status-green-fg)]/30 bg-[var(--status-green-bg)]"
               }`}
             >
-              {gap > 0 ? <TrendingUp className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <TrendingDown className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
-              <span>
-                <strong className="font-semibold">
-                  {worrying ? "Sopra il ritmo" : "In linea"}:
-                </strong>{" "}
-                {gap > 0 ? `${euro(gap)} sopra` : `${euro(-gap)} sotto`} quanto il budget prevede a oggi ({euro(o.paceToday)}).
-              </span>
-            </p>
+              <p className={`text-lg font-semibold ${headline.tone === "warn" ? "text-[var(--status-amber-fg)]" : "text-[var(--status-green-fg)]"}`}>
+                {headline.lead}
+              </p>
+              {headline.detail && <p className="mt-1 text-foreground">{headline.detail}</p>}
+              {yearUnderWay && (
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  {gap > 0 ? <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  {worrying ? "Sopra il ritmo" : "In linea"}: {gap > 0 ? `${euro(gap)} sopra` : `${euro(-gap)} sotto`} quanto il budget prevede a oggi ({euro(o.paceToday)}).
+                </p>
+              )}
+            </div>
           )}
 
           <section aria-labelledby="costs-chart" className="rounded-xl border border-border bg-card p-5">
@@ -182,11 +189,15 @@ export default function CostsPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <section aria-labelledby="costs-areas" className="rounded-xl border border-border bg-card p-5">
               <h2 id="costs-areas" className="text-base font-semibold text-foreground">Per reparto</h2>
+              {yearUnderWay && o.areas.some((a) => a.budget) && (
+                <p className="mt-1 text-sm text-muted-foreground">La tacca è dove dovresti essere oggi.</p>
+              )}
               <ul className="mt-4 space-y-4">
                 {o.areas.map((a) => {
                   const share = a.budget ? a.toDate / a.budget : null;
                   const expected = o.budget > 0 ? o.paceToday / o.budget : null;
                   const over = share != null && expected != null && (isCost ? share > expected : share < expected);
+                  const left = (a.budget ?? 0) - a.toDate;
                   return (
                     <li key={a.areaName}>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -206,8 +217,9 @@ export default function CostsPage() {
                               <div className="absolute -top-1 h-4 w-0.5 rounded bg-foreground" style={{ left: `${expected * 100}%` }} />
                             )}
                           </div>
-                          <p className={`mt-1 text-xs ${over ? "text-[var(--status-amber-fg)]" : "text-muted-foreground"}`}>
-                            {over ? "Sopra il ritmo" : "In linea"} · la tacca è dove dovresti essere oggi
+                          <p className={`mt-1 text-sm ${over || left < 0 ? "text-[var(--status-amber-fg)]" : "text-muted-foreground"}`}>
+                            {areaLeftLabel(left, isCost)}
+                            {yearUnderWay && left >= 0 && (over ? " · sopra il ritmo" : " · in linea")}
                           </p>
                         </>
                       ) : (

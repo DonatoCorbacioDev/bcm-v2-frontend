@@ -3,6 +3,7 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 
+import { vatRateFromInvoices, withVat } from "@/lib/vatRate";
 import { formatMoney } from "@/lib/formatMoney";
 import {
   AlertTriangle, CalendarClock, CheckCircle2, FileText, Info, Landmark, RefreshCw, type LucideIcon,
@@ -70,21 +71,27 @@ function renewalPhrase(months: number | null | undefined): string {
   return months === 1 ? "si rinnova per un altro mese" : `si rinnova per altri ${months} mesi`;
 }
 
-/** What the renewal costs, when the contract says: ": 6.000,00 € (IVA esclusa)". */
-function renewalCost(contract: Contract): string {
+/**
+ * What the renewal costs, when the contract says: ": 6.000,00 € + IVA", and
+ * with VAT too when the invoices tell the rate: "(7.320,00 € con IVA al 22%)".
+ * What leaves the bank account is the second figure.
+ */
+function renewalCost(contract: Contract, vatRate: number | null): string {
   if (!contract.annualValue || !contract.renewalMonths) return "";
-  return `: ${formatMoney((contract.annualValue * contract.renewalMonths) / 12)} (IVA esclusa)`;
+  const net = (contract.annualValue * contract.renewalMonths) / 12;
+  const gross = vatRate ? ` (${formatMoney(withVat(net, vatRate))} con IVA al ${vatRate}%)` : "";
+  return `: ${formatMoney(net)} + IVA${gross}`;
 }
 
 /** A tacit renewal with its notice deadline known: disdici, passed, or nothing yet. */
-function noticeAction(contract: Contract, noticeDeadline: string, days: number): NextAction {
+function noticeAction(contract: Contract, noticeDeadline: string, days: number, vatRate: number | null): NextAction {
   const renewal = renewalPhrase(contract.renewalMonths);
   if (days >= 0 && days <= EXPIRING_SOON_DAYS) {
     return {
       icon: CalendarClock,
       tone: "warning",
       title: `Disdici entro ${dayWithArticle(noticeDeadline, true)} (${inDays(days)}) se non vuoi rinnovarlo`,
-      detail: `Dopo questa data ${renewal}${renewalCost(contract)}.`,
+      detail: `Dopo questa data ${renewal}${renewalCost(contract, vatRate)}.`,
       cancellable: true,
     };
   }
@@ -105,12 +112,12 @@ function noticeAction(contract: Contract, noticeDeadline: string, days: number):
 }
 
 /** What the contract's dates call for: notice deadline, end, or nothing. */
-function dateAction(contract: Contract): NextAction {
+function dateAction(contract: Contract, vatRate: number | null): NextAction {
   const status = statusAction(contract);
   if (status) return status;
 
   if (contract.autoRenew && contract.noticeDeadline && contract.daysUntilNoticeDeadline != null) {
-    return noticeAction(contract, contract.noticeDeadline, contract.daysUntilNoticeDeadline);
+    return noticeAction(contract, contract.noticeDeadline, contract.daysUntilNoticeDeadline, vatRate);
   }
 
   if (contract.autoRenew) {
@@ -160,7 +167,7 @@ export function nextAction(contract: Contract, invoices: readonly ElectronicInvo
       ibanInvoice: ibanChanged,
     };
   }
-  const byDate = dateAction(contract);
+  const byDate = dateAction(contract, vatRateFromInvoices(invoices));
   if (byDate.tone === "warning") return byDate;
 
   const toMatch = invoices.filter((i) => TO_MATCH.has(i.matchStatus));

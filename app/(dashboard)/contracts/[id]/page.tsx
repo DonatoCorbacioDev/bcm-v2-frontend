@@ -4,6 +4,7 @@
  * Copyright (c) 2025 Donato Corbacio. All rights reserved.
  * Licensed under the terms of the LICENSE file at the repository root.
  */
+import { vatRateFromInvoices, withVat } from "@/lib/vatRate";
 import { useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -224,6 +225,8 @@ export default function ContractDetailPage() {
     },
     enabled: !!contractId,
   });
+  // The rate the supplier really charges, read from its invoices: never typed.
+  const vatRate = vatRateFromInvoices(invoices);
 
   // Same query as the documents tab (shared cache), for the count on its tab.
   const { data: documents } = useQuery<{ id: string }[]>({
@@ -738,6 +741,11 @@ export default function ContractDetailPage() {
                 <dd className="text-base font-semibold tabular-nums text-foreground">{formatMoney(contract.annualValue)}</dd>
                 {contract.billingFrequency && (
                   <dd className="text-muted-foreground">Fatturazione {(BILLING_FREQUENCY_LABELS[contract.billingFrequency] ?? "").toLowerCase()}</dd>
+                )}
+                {vatRate && (
+                  <dd className="text-muted-foreground">
+                    {formatMoney(withVat(contract.annualValue, vatRate))} con IVA al {vatRate}%, come nelle fatture
+                  </dd>
                 )}
               </div>
             ) : null}

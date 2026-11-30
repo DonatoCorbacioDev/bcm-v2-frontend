@@ -64,6 +64,8 @@ test.describe("Accessibility: admin CRUD pages", () => {
     await page.goto("/users");
     await expect(page.getByRole("heading", { name: "Utenti" })).toBeVisible();
     await expect(page.getByRole("table")).toBeVisible();
+    // The pending invitation is on screen, so axe checks it too.
+    await expect(page.getByRole("heading", { name: "Inviti in attesa" })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

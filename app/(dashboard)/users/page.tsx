@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import UserTable from "@/components/users/UserTable";
 import UserForm from "@/components/users/UserForm";
 import InviteUserForm from "@/components/users/InviteUserForm";
+import { PendingInvites } from "@/components/users/PendingInvites";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +74,8 @@ function UsersPageContent() {
           </>
         }
       />
+
+      <PendingInvites />
 
       <UserTable onEditClick={handleEditClick} />
 

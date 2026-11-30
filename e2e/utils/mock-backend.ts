@@ -213,6 +213,8 @@ export async function mockApi(
     "**/api/v1/financial-values": financialValues,
     "**/api/v1/contract-templates": contractTemplates,
     "**/api/v1/users": users,
+    // One invitation waiting, so the Utenti page shows (and axe checks) "Inviti in attesa".
+    "**/api/v1/users/invites": [{ id: uid(90), email: "giorgio@acme.example", managerName: "Giorgio Bianchi", expiresAt: "2099-12-01T11:02:00" }],
     "**/api/v1/audit-logs*": auditLogs,
     "**/api/v1/users/me/2fa/status": { enabled: false },
     "**/api/v1/users/me/calendar-feed": { url: "https://bcm.example.com/api/v1/calendar/abc123.ics" },

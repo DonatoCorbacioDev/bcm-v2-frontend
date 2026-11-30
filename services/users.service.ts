@@ -27,6 +27,15 @@ export interface InviteResult {
   emailSent: boolean;
 }
 
+/** An invitation sent and not accepted yet (never its link). */
+export interface PendingInvite {
+  id: string;
+  email: string;
+  managerName: string;
+  /** ISO local date-time when the link stops working by itself. */
+  expiresAt: string;
+}
+
 export const usersService = {
   list: async (): Promise<User[]> => {
     const res = await api.get<User[]>("/users");
@@ -48,6 +57,16 @@ export const usersService = {
   },
 
   /** Mails the invitation, and returns its link too: shown to copy in case the email gets lost. */
+  pendingInvites: async (): Promise<PendingInvite[]> => {
+    const res = await api.get<PendingInvite[]>("/users/invites");
+    return res.data;
+  },
+
+  /** The link stops working at once. */
+  cancelInvite: async (id: string): Promise<void> => {
+    await api.delete(`/users/invites/${id}`);
+  },
+
   invite: async (payload: InviteUserPayload): Promise<InviteResult> => {
     const res = await api.post<InviteResult>("/users/invite", payload);
     return res.data;

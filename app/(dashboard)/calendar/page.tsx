@@ -18,7 +18,7 @@ import { contractCalendarEntries, isoDay, monthGrid, type CalendarEntry, type Ca
 // out everywhere) means colour is never the only cue.
 const KIND: Record<CalendarEntryKind, { label: string; mark: string; text: string }> = {
   notice: { label: "Ultimo giorno per disdire", mark: "bg-[var(--status-red-mark)]", text: "text-[var(--status-red-fg)]" },
-  expiry: { label: "Scadenza", mark: "bg-[var(--status-amber-mark)]", text: "text-[var(--status-amber-fg)]" },
+  expiry: { label: "Fine del contratto", mark: "bg-[var(--status-amber-mark)]", text: "text-[var(--status-amber-fg)]" },
   renewal: { label: "Si rinnova", mark: "bg-[var(--status-slate-fg)]", text: "text-[var(--status-slate-fg)]" },
 };
 

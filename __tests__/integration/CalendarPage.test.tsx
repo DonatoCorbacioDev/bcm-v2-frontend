@@ -44,7 +44,7 @@ describe('CalendarPage', () => {
 
     const notice = screen.getAllByRole('link', { name: /Ultimo giorno per disdire: NRT-123/ })[0];
     expect(notice).toHaveAttribute('href', '/contracts/a');
-    expect(screen.getAllByRole('link', { name: /Scadenza: NRT-104/ })[0]).toHaveAttribute('href', '/contracts/b');
+    expect(screen.getAllByRole('link', { name: /Fine del contratto: NRT-104/ })[0]).toHaveAttribute('href', '/contracts/b');
   });
 
   it('offers to subscribe Google, Outlook and Apple calendars to the personal feed', async () => {

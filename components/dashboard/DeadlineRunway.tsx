@@ -56,7 +56,7 @@ export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded-full ${KIND.expiry.mark}`} aria-hidden="true" />
-            Scadenza
+            Fine del contratto
           </span>
         </p>
       </div>

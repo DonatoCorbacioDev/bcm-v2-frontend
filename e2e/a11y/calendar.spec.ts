@@ -41,7 +41,7 @@ test.describe("Accessibility: calendar", () => {
   test("calendar on a phone lists the month's days and has no detectable axe violations", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/calendar");
-    await expect(page.getByRole("link", { name: /Scadenza: NRT-104/ }).last()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Fine del contratto: NRT-104/ }).last()).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

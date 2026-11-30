@@ -48,7 +48,9 @@ export function summarySentence(items: readonly HomeAttentionItem[], windowDays:
     const later = items.length;
     return later === 0
       ? `Niente da fare nei prossimi ${windowDays} giorni.`
-      : `Niente di urgente: ${plural(later, "scadenza", "scadenze")} nei prossimi ${windowDays} giorni, tutte sulla linea qui sotto.`;
+      : later === 1
+        ? `Niente di urgente. Nei prossimi ${windowDays} giorni c'è una sola scadenza, sulla linea qui sotto.`
+        : `Niente di urgente. Nei prossimi ${windowDays} giorni ci sono ${later} scadenze, sulla linea qui sotto.`;
   }
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}`;
   return `Hai ${list}.`;

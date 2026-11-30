@@ -50,9 +50,8 @@ export default function CostsPage() {
     const all = new Set<number>([thisYear, ...values.map((v) => v.year), ...budgets.map((b) => b.year)]);
     return [...all].sort((a, b) => b - a);
   }, [values, budgets, thisYear]);
-  const hasRevenue = values.some((v) => v.year === year && v.category === "REVENUE")
-    || budgets.some((b) => b.year === year && b.category === "REVENUE");
-  const shown: FinancialCategory = hasRevenue ? category : "COST";
+  // Both views are always offered: someone with no revenue yet must still find out they exist.
+  const shown: FinancialCategory = category;
   const o = useMemo(() => buildCostsOverview(values, budgets, year, shown), [values, budgets, year, shown]);
 
   if (!isAdmin) return null;
@@ -64,6 +63,8 @@ export default function CostsPage() {
   const noun = isCost ? "costi" : "ricavi";
   const hasBudget = o.budget > 0;
   const nothing = o.yearForecast === 0 && !hasBudget;
+  // A cost budget is a ceiling, a revenue one a target ("obiettivo"): the words follow.
+  const setTarget = isCost ? "Imposta un budget" : "Imposta un obiettivo";
   // For costs, being above the pace is the warning; for revenues, being below.
   const gap = o.toDate - o.paceToday;
   const worrying = isCost ? gap > 0 : gap < 0;
@@ -91,7 +92,7 @@ export default function CostsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {hasRevenue && (
+          {(
             <div role="group" aria-label="Costi o ricavi" className="inline-flex rounded-md border border-border bg-card p-0.5">
               {(["COST", "REVENUE"] as const).map((c) => (
                 <button
@@ -129,12 +130,13 @@ export default function CostsPage() {
         <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
           <p className="font-medium text-foreground">Ancora niente da mostrare per il {year}</p>
           <p className="mx-auto mt-1 max-w-xl text-sm text-muted-foreground">
-            I {noun} arrivano dal valore annuo dei contratti: aggiungilo a un contratto e compaiono qui mese per mese. Poi
-            imposta un budget per vedere se sei in linea.
+            {isCost
+              ? "I costi arrivano dal valore annuo dei contratti con i fornitori: aggiungilo a un contratto e compaiono qui mese per mese. Poi imposta un budget per vedere se sei in linea."
+              : "I ricavi arrivano dai contratti con i clienti: aggiungi il valore annuo a un contratto, poi imposta un obiettivo per vedere quanto manca."}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Button asChild><Link href="/contracts">Vai ai contratti</Link></Button>
-            <Button asChild variant="outline"><Link href="/budgets">Imposta un budget</Link></Button>
+            <Button asChild variant="outline"><Link href="/budgets">{setTarget}</Link></Button>
           </div>
         </div>
       ) : (
@@ -146,9 +148,9 @@ export default function CostsPage() {
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{euro(o.toDate)}</dd>
             </div>
             <div className="px-5 py-4">
-              <dt className="text-sm text-muted-foreground">Budget del {year}</dt>
+              <dt className="text-sm text-muted-foreground">{isCost ? "Budget" : "Obiettivo"} del {year}</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
-                {hasBudget ? euro(o.budget) : <Link href="/budgets" className="text-base font-medium text-primary underline-offset-4 hover:underline">Imposta un budget</Link>}
+                {hasBudget ? euro(o.budget) : <Link href="/budgets" className="text-base font-medium text-primary underline-offset-4 hover:underline">{setTarget}</Link>}
               </dd>
             </div>
             <div className="px-5 py-4">

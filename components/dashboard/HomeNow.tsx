@@ -2,6 +2,8 @@
  * Copyright (c) 2025 Donato Corbacio. All rights reserved.
  * Licensed under the terms of the LICENSE file at the repository root.
  */
+import { useState } from "react";
+import { InvoiceBatchDialog } from "@/components/invoices/InvoiceBatchDialog";
 import Link from "next/link";
 import { AlertTriangle, CalendarClock, CheckCircle2, FileText, Landmark, RefreshCw, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -149,12 +151,19 @@ export function HomeNow({ items }: { readonly items: readonly HomeAttentionItem[
 /** The invoices waiting to be matched, compact, each with its button. */
 export function HomeInvoices({ items }: { readonly items: readonly HomeAttentionItem[] }) {
   const invoices = items.filter((i) => i.type === "INVOICE_TO_MATCH");
+  const [batchOpen, setBatchOpen] = useState(false);
   return (
     <section aria-labelledby="home-invoices" className="rounded-xl border border-border bg-card p-5">
-      <h2 id="home-invoices" className="flex items-center gap-2 text-base font-semibold text-foreground">
-        Fatture da abbinare
-        {invoices.length > 0 && <span className="rounded-full bg-primary/10 px-2 text-sm text-primary tabular-nums">{invoices.length}</span>}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="home-invoices" className="flex items-center gap-2 text-base font-semibold text-foreground">
+          Fatture da abbinare
+          {invoices.length > 0 && <span className="rounded-full bg-primary/10 px-2 text-sm text-primary tabular-nums">{invoices.length}</span>}
+        </h2>
+        <Button type="button" size="sm" variant="outline" onClick={() => setBatchOpen(true)}>
+          Carica fatture
+        </Button>
+      </div>
+      <InvoiceBatchDialog open={batchOpen} onOpenChange={setBatchOpen} />
       {invoices.length === 0 ? (
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
           <CheckCircle2 className="h-4 w-4 text-[var(--status-green-fg)]" aria-hidden="true" />

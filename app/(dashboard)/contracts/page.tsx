@@ -4,6 +4,7 @@
  * Copyright (c) 2025 Donato Corbacio. All rights reserved.
  * Licensed under the terms of the LICENSE file at the repository root.
  */
+import { InvoiceBatchDialog } from "@/components/invoices/InvoiceBatchDialog";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -28,7 +29,7 @@ import { useBusinessAreas } from "@/hooks/useBusinessAreas";
 import { useManagers } from "@/hooks/useManagers";
 import { useCounterparties } from "@/hooks/useCounterparties";
 import { toast } from "sonner";
-import { ChevronDown, Download, FileSpreadsheet, FileText, Upload } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FileText, Upload, Receipt } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -112,6 +113,7 @@ function ContractsPageContent() {
     contract: Contract | null;
   }>({ open: false, contract: null });
 
+  const [invoiceBatchOpen, setInvoiceBatchOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   const [isExporting, setIsExporting] = useState(false);
@@ -193,6 +195,11 @@ function ContractsPageContent() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          {/* The month's supplier invoices at once: everyone, each in their own contracts. */}
+          <Button variant="outline" onClick={() => setInvoiceBatchOpen(true)}>
+            <Receipt className="mr-2 h-4 w-4" aria-hidden="true" />
+            Carica fatture
+          </Button>
           {/* Shown to everyone, so a manager (and the public demo) sees how
               contracts get in; only an administrator can use them. */}
           <Button
@@ -216,6 +223,8 @@ function ContractsPageContent() {
           </>
         }
       />
+
+      <InvoiceBatchDialog open={invoiceBatchOpen} onOpenChange={setInvoiceBatchOpen} />
 
       {!isAdmin && (
         <p id="contracts-admin-only" className="-mt-2 text-sm text-muted-foreground sm:text-right">

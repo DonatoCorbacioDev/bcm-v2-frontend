@@ -27,6 +27,29 @@ test.describe("Accessibility: contracts table and form", () => {
     expect(results.violations).toEqual([]);
   });
 
+  test("invoice batch dialog, and its report, have no detectable axe violations", async ({ page }) => {
+    await page.route("**/api/v1/invoices/batch", (route) => route.fulfill({ json: [
+      { fileName: "a.xml", status: "ASSIGNED", message: null, supplierName: "Nuvola Cloud", supplierVatNumber: "IT07824150960",
+        invoiceNumber: "FT-1", invoiceDate: "2026-11-20", taxableAmount: 100, contractId: "c1", contractNumber: "NUV-1",
+        counterpartyId: "cp1", ibanChanged: true },
+      { fileName: "b.xml", status: "AMBIGUOUS", message: "Più contratti con Rossi: caricala nel contratto giusto",
+        supplierName: "Rossi", supplierVatNumber: "IT01234567890", invoiceNumber: "FT-2", invoiceDate: "2026-11-21",
+        taxableAmount: 50, contractId: null, contractNumber: null, counterpartyId: "cp2", ibanChanged: false },
+    ] }));
+    await page.goto("/contracts");
+    await page.getByRole("button", { name: "Carica fatture" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("Trascina qui le fatture, o scegli i file")).toBeVisible();
+    let results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+    expect(results.violations).toEqual([]);
+
+    await dialog.locator('input[type="file"]').setInputFiles({ name: "fatture.zip", mimeType: "application/zip", buffer: Buffer.from("PK") });
+    await dialog.getByRole("button", { name: "Carica" }).click();
+    await expect(dialog.getByRole("region", { name: "Da sistemare" })).toBeVisible();
+    results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+    expect(results.violations).toEqual([]);
+  });
+
   test("contract form with the tacit renewal terms open has no detectable axe violations", async ({ page }) => {
     await page.goto("/contracts");
     await page.getByRole("button", { name: "+ Nuovo contratto" }).click();

@@ -195,7 +195,7 @@ export function DeleteOrganizationCard({ organizationName, deletionScheduledFor 
     <Card id="cancellazione" className="border-destructive/40">
       <CardHeader>
         <CardTitle className="text-destructive">Zona pericolosa</CardTitle>
-        <CardDescription>Cancella l&apos;organizzazione e tutti i suoi dati</CardDescription>
+        <CardDescription>Cancella l&apos;organizzazione e tutti i suoi dati.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">

@@ -83,7 +83,7 @@ export default function DocumentVersionsDialog({
         <DialogHeader>
           <DialogTitle>Cronologia versioni</DialogTitle>
           <DialogDescription>
-            {fileName} · seleziona due versioni per confrontarle (redlining)
+            {fileName}. Seleziona due versioni per vedere cosa è cambiato.
           </DialogDescription>
         </DialogHeader>
 

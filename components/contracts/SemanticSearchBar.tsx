@@ -62,7 +62,7 @@ export function SemanticSearchBar() {
           </Button>
         </form>
         <p className="mt-2 text-xs text-muted-foreground">
-          Risultati per similarità semantica, non corrispondenza esatta — solo documenti già analizzati con AI.
+          Cerca per significato, non per parole esatte, tra i documenti già analizzati con l&apos;AI.
         </p>
 
         {expanded && !searchMutation.isPending && (
@@ -82,7 +82,7 @@ export function SemanticSearchBar() {
                   <FileText className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">
-                      {r.contractNumber} — {r.customerName}
+                      {r.contractNumber} · {r.customerName}
                     </p>
                     <p className="text-xs text-muted-foreground truncate">{r.fileName}</p>
                   </div>

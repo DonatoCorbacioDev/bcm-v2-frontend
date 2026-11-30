@@ -60,7 +60,7 @@ export function CookieNotice() {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
         <p className="text-sm text-muted-foreground flex-1">
-          Usiamo solo un cookie tecnico essenziale per mantenere la sessione — nessun cookie di
+          Usiamo solo un cookie tecnico essenziale per mantenere la sessione, nessun cookie di
           profilazione o di terze parti. Dettagli nella{" "}
           <Link
             href="/cookie-policy"

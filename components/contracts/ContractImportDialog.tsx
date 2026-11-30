@@ -142,7 +142,7 @@ export default function ContractImportDialog({ open, onOpenChange }: ContractImp
           {result && (
             <div className="rounded-md border border-border p-3 space-y-2 max-h-60 overflow-y-auto">
               <p className="text-sm font-medium text-foreground">
-                {result.totalRows} righe lette · {result.importedCount} importate · {result.errorCount} con errori
+                {result.totalRows} righe lette: {result.importedCount} importate, {result.errorCount} con errori
               </p>
               {result.errors.length > 0 && (
                 <ul className="text-xs text-destructive space-y-1">

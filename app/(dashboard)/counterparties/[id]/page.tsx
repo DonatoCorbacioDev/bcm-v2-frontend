@@ -140,7 +140,7 @@ export default function CounterpartyDetailPage() {
                   <p className="text-base font-medium text-foreground">
                     {summary.invoiceCount}
                     {summary.lastInvoiceDate &&
-                      ` · ultima il ${new Date(summary.lastInvoiceDate).toLocaleDateString("it-IT")}`}
+                      `, l'ultima il ${new Date(summary.lastInvoiceDate).toLocaleDateString("it-IT")}`}
                   </p>
                 </div>
               </div>

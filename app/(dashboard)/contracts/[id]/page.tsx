@@ -836,7 +836,7 @@ export default function ContractDetailPage() {
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" onInteractOutside={keepOpenOnOutsideClick}>
             <DialogHeader>
               <DialogTitle>Modifica contratto</DialogTitle>
-              <DialogDescription>Aggiorna le informazioni del contratto qui sotto</DialogDescription>
+              <DialogDescription>Aggiorna le informazioni del contratto qui sotto.</DialogDescription>
             </DialogHeader>
             <ContractForm
               contract={prefilledContract ?? contract}

@@ -40,8 +40,8 @@ export function AnomalyWidget() {
           Anomalie finanziarie
         </CardTitle>
         <CardDescription>
-          Importi insoliti rilevati da Isolation Forest — soglia 10%, segnalazione
-          statistica non verificata come errore o frode reale
+          Importi insoliti trovati con un modello statistico (Isolation Forest, soglia 10%). È una
+          segnalazione da controllare, non la prova di un errore o di una frode.
         </CardDescription>
       </CardHeader>
 

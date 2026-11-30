@@ -327,7 +327,7 @@ export default function OrganizationPage() {
           <CardTitle>I tuoi dati</CardTitle>
           <CardDescription>
             Scarica in un unico archivio ZIP tutti i dati dell&apos;organizzazione, per conservarli o
-            portarli a un altro fornitore
+            portarli a un altro fornitore.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

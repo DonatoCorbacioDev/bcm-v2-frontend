@@ -219,7 +219,7 @@ export default function CostsPage() {
                           </div>
                           <p className={`mt-1 text-sm ${over || left < 0 ? "text-[var(--status-amber-fg)]" : "text-muted-foreground"}`}>
                             {areaLeftLabel(left, isCost)}
-                            {yearUnderWay && left >= 0 && (over ? " · sopra il ritmo" : " · in linea")}
+                            {yearUnderWay && left >= 0 && (over ? ", sopra il ritmo" : ", in linea")}
                           </p>
                         </>
                       ) : (

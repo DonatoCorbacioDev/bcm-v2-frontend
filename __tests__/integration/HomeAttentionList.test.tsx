@@ -53,8 +53,8 @@ describe('HomeAttentionList — sentences with missing data', () => {
       item({ type: 'NOTICE_DEADLINE', renewalMonths: 1 }),
       item({ type: 'NOTICE_DEADLINE', renewalMonths: 12, contractId: uid(2) }),
     ]);
-    expect(screen.getByText('Manutenzione · Rossi Impianti S.r.l. — dopo si rinnova per un altro mese')).toBeInTheDocument();
-    expect(screen.getByText('Manutenzione · Rossi Impianti S.r.l. — dopo si rinnova per altri 12 mesi')).toBeInTheDocument();
+    expect(screen.getByText('Manutenzione · Rossi Impianti S.r.l.: dopo si rinnova per un altro mese')).toBeInTheDocument();
+    expect(screen.getByText('Manutenzione · Rossi Impianti S.r.l.: dopo si rinnova per altri 12 mesi')).toBeInTheDocument();
   });
 
   it('says when nobody follows the contract', () => {

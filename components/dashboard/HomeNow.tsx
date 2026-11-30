@@ -87,7 +87,7 @@ function rowOf(item: HomeAttentionItem): Row {
         icon: CalendarClock,
         tone: AMBER,
         title: `Disdici entro ${item.dueDate ? dayWithArticle(item.dueDate) : ""} (${when})`,
-        detail: `${subject}${item.renewalMonths ? ` · se non disdici si rinnova per ${item.renewalMonths === 1 ? "un altro mese" : `altri ${item.renewalMonths} mesi`}` : ""}`,
+        detail: `${subject}${item.renewalMonths ? `: se non disdici si rinnova per ${item.renewalMonths === 1 ? "un altro mese" : `altri ${item.renewalMonths} mesi`}` : ""}`,
         action: "Prepara la disdetta",
         href: contract,
       };
@@ -98,7 +98,7 @@ function rowOf(item: HomeAttentionItem): Row {
         icon: RefreshCw,
         tone: AMBER,
         title: "Completa il rinnovo",
-        detail: `${subject} · si rinnova da solo, ma mancano preavviso o durata`,
+        detail: `${subject}: si rinnova da solo, ma mancano il preavviso o la durata`,
         action: "Completa i dati",
         href: contract,
       };

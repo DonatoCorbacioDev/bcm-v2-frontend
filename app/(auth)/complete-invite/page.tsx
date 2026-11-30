@@ -57,7 +57,7 @@ function CompleteInviteContent() {
           <CardHeader className="space-y-1">
             <h1 className="text-2xl font-bold text-center">Benvenuto in BCM</h1>
             <CardDescription className="text-center">
-              Scegli una password per attivare il tuo account
+              Scegli una password per attivare il tuo account.
             </CardDescription>
           </CardHeader>
           <CardContent>

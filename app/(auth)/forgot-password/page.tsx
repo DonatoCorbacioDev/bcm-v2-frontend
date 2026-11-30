@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
       <CardHeader className="space-y-1">
         <h1 className="text-2xl font-bold text-center">Password dimenticata</h1>
         <CardDescription className="text-center">
-          Inserisci la tua email e ti invieremo un link per reimpostare la password
+          Inserisci la tua email e ti invieremo un link per reimpostare la password.
         </CardDescription>
       </CardHeader>
       <CardContent>

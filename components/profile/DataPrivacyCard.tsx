@@ -29,7 +29,7 @@ export default function DataPrivacyCard() {
           Dati personali e privacy
         </CardTitle>
         <CardDescription>
-          Come trattiamo i tuoi dati e come esercitare i tuoi diritti — vedi l&apos;
+          Come trattiamo i tuoi dati e come esercitare i tuoi diritti: vedi l&apos;
           <Link
             href="/privacy"
             className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary"

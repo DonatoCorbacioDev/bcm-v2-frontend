@@ -288,7 +288,7 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
           )}
           {uploadMutation.isPending ? "Caricamento..." : "Carica PDF"}
         </Button>
-        <span className="text-xs text-muted-foreground">Solo PDF · max 10 MB</span>
+        <span className="text-xs text-muted-foreground">Solo PDF, massimo 10 MB</span>
       </div>
 
       {/* Document list */}
@@ -551,8 +551,8 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
                         Clausole a rischio
                       </h2>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Analisi generata da un modello linguistico locale — non è un parere
-                        legale, verificare sempre con un professionista.
+                        Analisi generata da un modello linguistico locale. Non è un parere
+                        legale: verificalo sempre con un professionista.
                       </p>
                     </div>
 

@@ -39,8 +39,8 @@ export default function PrivacyPage() {
           <li>Credenziali utente (nome utente, password protetta con hash, secret per l&apos;autenticazione a due fattori cifrato)</li>
           <li>Dati delle controparti contrattuali (in genere ragione sociale, raramente persona fisica)</li>
           <li>Coordinate bancarie dell&apos;organizzazione (IBAN/BIC), non di singole persone fisiche</li>
-          <li>Contenuto dei documenti contrattuali caricati — può includere qualunque dato personale presente nel contratto stesso</li>
-          <li>Log applicativi di sicurezza (azione, tipo di operazione, utente, organizzazione — mai il contenuto dei documenti)</li>
+          <li>Contenuto dei documenti contrattuali caricati: può includere qualunque dato personale presente nel contratto stesso</li>
+          <li>Log applicativi di sicurezza (azione, tipo di operazione, utente, organizzazione; mai il contenuto dei documenti)</li>
           <li>
             Registro tecnico delle richieste al sito: indirizzo IP, data e ora, pagina richiesta
             (senza i codici segreti che alcuni link contengono), esito e durata. Non contiene
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p className="mt-3">
-          Non trattiamo categorie particolari di dati (art. 9 GDPR — salute, origine etnica,
+          Non trattiamo categorie particolari di dati (art. 9 GDPR: salute, origine etnica,
           orientamento, ecc.) come parte del modello previsto dal software. Resta possibile
           che compaiano incidentalmente nel testo libero di un contratto caricato da un
           utente, sulla stessa base giuridica del contratto stesso.
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
         <h2>3. Finalità e base giuridica</h2>
         <ul>
           <li>Dati di dipendenti/responsabili e credenziali: esecuzione del rapporto con l&apos;organizzazione cliente (art. 6.1.b GDPR)</li>
-          <li>Documenti contrattuali: esecuzione del contratto tra l&apos;organizzazione cliente e la propria controparte — BCM è lo strumento di gestione, non parte del contratto (art. 6.1.b GDPR)</li>
+          <li>Documenti contrattuali: esecuzione del contratto tra l&apos;organizzazione cliente e la propria controparte. BCM è lo strumento di gestione, non parte del contratto (art. 6.1.b GDPR)</li>
           <li>Log di sicurezza, registro tecnico delle richieste e segnalazioni di attacchi: legittimo interesse alla sicurezza del servizio, a riconoscere, bloccare e ricostruire gli attacchi (art. 6.1.f GDPR)</li>
           <li>Prova dell&apos;accettazione dei Termini: legittimo interesse a poter dimostrare il contratto concluso e a difendersi in caso di contestazione (art. 6.1.f GDPR)</li>
         </ul>

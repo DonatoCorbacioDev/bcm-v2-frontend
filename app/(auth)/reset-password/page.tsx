@@ -63,7 +63,7 @@ function ResetPasswordContent() {
           <CardHeader className="space-y-1">
             <h1 className="text-2xl font-bold text-center">Reimposta password</h1>
             <CardDescription className="text-center">
-              Inserisci la nuova password
+              Inserisci la nuova password.
             </CardDescription>
           </CardHeader>
           <CardContent>

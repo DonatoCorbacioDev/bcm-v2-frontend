@@ -322,7 +322,7 @@ export default function RegisterOrgPage() {
           Registra Organizzazione
         </h1>
         <CardDescription className="text-center">
-          Crea la tua organizzazione e l&apos;account amministratore
+          Crea la tua organizzazione e l&apos;account amministratore.
         </CardDescription>
       </CardHeader>
       <CardContent>

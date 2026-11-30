@@ -28,8 +28,8 @@ function formatWhen(daysLeft: number | null): string | null {
 
 function renewalDetail(subject: string, months: number | null | undefined): string {
   if (!months) return subject;
-  if (months === 1) return `${subject} — dopo si rinnova per un altro mese`;
-  return `${subject} — dopo si rinnova per altri ${months} mesi`;
+  if (months === 1) return `${subject}: dopo si rinnova per un altro mese`;
+  return `${subject}: dopo si rinnova per altri ${months} mesi`;
 }
 
 const TONE = {
@@ -80,7 +80,7 @@ function present(item: HomeAttentionItem): Presentation {
       icon: RefreshCw,
       tone: "warning",
       title: "Verifica il rinnovo",
-      detail: `${subject} — si rinnova da solo (rinnovo tacito), ma mancano preavviso o durata del rinnovo`,
+      detail: `${subject}: si rinnova da solo, ma mancano il preavviso o la durata del rinnovo`,
       href: contractHref,
     }),
     INVOICE_TO_MATCH: () => ({

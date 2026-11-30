@@ -65,7 +65,7 @@ export function RiskScoreWidget() {
               Rischi e anomalie
             </CardTitle>
             <CardDescription>
-              Punteggio euristico (scadenza + valore anomalo) — non validato su esiti reali
+              Punteggio calcolato da scadenza e valori insoliti, non ancora verificato su casi reali.
             </CardDescription>
           </div>
           {riskScores && riskScores.length > 0 && (

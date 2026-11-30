@@ -30,7 +30,7 @@ export default function TrasparenzaAiPage() {
           BCM utilizza alcune funzioni di intelligenza artificiale per aiutare chi gestisce i
           contratti a individuare più rapidamente scadenze critiche e clausole rischiose.
           Questa pagina spiega, in modo diretto, cosa fanno queste funzioni, dove girano i
-          modelli e — soprattutto — cosa <strong>non</strong> fanno.
+          modelli e, soprattutto, cosa <strong>non</strong> fanno.
         </p>
       </section>
 
@@ -68,7 +68,7 @@ export default function TrasparenzaAiPage() {
           </li>
           <li>
             <strong>Modello statistico</strong> calibrato su dati pubblici reali (fonti come
-            ANAC e Banca d&apos;Italia), non su un addestramento generico — e affinato nel
+            ANAC e Banca d&apos;Italia), non su un addestramento generico, e affinato nel
             tempo dal feedback che i responsabili danno direttamente su ogni punteggio
             (conferma o correzione).
           </li>
@@ -88,8 +88,8 @@ export default function TrasparenzaAiPage() {
           competente).
         </p>
         <p className="mt-3">
-          <strong>Non è un parere legale.</strong> È un aiuto alla lettura, non una consulenza
-          — le clausole segnalate vanno sempre verificate da un professionista prima di
+          <strong>Non è un parere legale.</strong> È un aiuto alla lettura, non una consulenza:
+          le clausole segnalate vanno sempre verificate da un professionista prima di
           qualsiasi decisione.
         </p>
       </section>
@@ -112,8 +112,8 @@ export default function TrasparenzaAiPage() {
         <h2>6. Nessuna decisione automatizzata</h2>
         <p>
           Né il punteggio di rischio né l&apos;analisi delle clausole modificano, approvano o
-          rifiutano un contratto in autonomia. Ogni azione sul contratto — approvazione,
-          rifiuto, modifica — richiede sempre un intervento esplicito di una persona
+          rifiutano un contratto in autonomia. Ogni azione sul contratto (approvazione,
+          rifiuto, modifica) richiede sempre un intervento esplicito di una persona
           autorizzata. Il ruolo dell&apos;AI qui è segnalare, non decidere.
         </p>
       </section>
@@ -123,9 +123,9 @@ export default function TrasparenzaAiPage() {
         <p>
           Una classificazione formale ai sensi del Regolamento UE sull&apos;intelligenza
           artificiale (AI Act) non è ancora stata effettuata da un professionista legale.
-          Gli elementi tecnici raccolti finora — nessuna decisione automatizzata con effetti
+          Gli elementi tecnici raccolti finora (nessuna decisione automatizzata con effetti
           giuridici, supervisione umana sempre richiesta, nessun trattamento di categorie
-          particolari di dati come parte del modello previsto — sono un punto di partenza
+          particolari di dati come parte del modello previsto) sono un punto di partenza
           favorevole, ma non sostituiscono una valutazione formale, che verrà effettuata prima
           di un utilizzo su clienti reali con dati reali.
         </p>

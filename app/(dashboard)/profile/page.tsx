@@ -141,7 +141,7 @@ export default function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Cambia password</CardTitle>
-          <CardDescription>Imposta una nuova password per il tuo account</CardDescription>
+          <CardDescription>Imposta una nuova password per il tuo account.</CardDescription>
         </CardHeader>
         <CardContent>
           {isDemo ? (

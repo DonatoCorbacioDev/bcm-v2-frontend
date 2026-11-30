@@ -119,7 +119,7 @@ export default function TwoFactorAuthCard() {
         <CardTitle>Autenticazione a due fattori</CardTitle>
         <CardDescription>
           Richiedi un codice dalla tua app di autenticazione (Google Authenticator, Authy, ecc.)
-          ad ogni accesso, oltre alla password
+          ad ogni accesso, oltre alla password.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

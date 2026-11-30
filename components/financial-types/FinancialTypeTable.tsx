@@ -124,7 +124,7 @@ export default function FinancialTypeTable({ onEditClick }: FinancialTypeTablePr
         return (
           <section key={kind} aria-label={title} className="mb-6">
             <h2 className="mb-2 text-base font-semibold text-foreground">
-              {title} <span className="font-normal text-muted-foreground">· {rows.length}</span>
+              {title} <span className="font-normal text-muted-foreground">({rows.length})</span>
             </h2>
             <div className="bg-card rounded-lg border border-border overflow-x-auto">
               <Table className="table-fixed">

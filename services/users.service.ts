@@ -21,6 +21,12 @@ export type InviteUserPayload = {
   managerId: string;
 };
 
+/** The invitation: its one-time link (valid 24 hours) and whether the email left. */
+export interface InviteResult {
+  inviteLink: string;
+  emailSent: boolean;
+}
+
 export const usersService = {
   list: async (): Promise<User[]> => {
     const res = await api.get<User[]>("/users");
@@ -41,7 +47,9 @@ export const usersService = {
     await api.delete(`/users/${id}`);
   },
 
-  invite: async (payload: InviteUserPayload): Promise<void> => {
-    await api.post("/users/invite", payload);
+  /** Mails the invitation, and returns its link too: shown to copy in case the email gets lost. */
+  invite: async (payload: InviteUserPayload): Promise<InviteResult> => {
+    const res = await api.post<InviteResult>("/users/invite", payload);
+    return res.data;
   },
 };

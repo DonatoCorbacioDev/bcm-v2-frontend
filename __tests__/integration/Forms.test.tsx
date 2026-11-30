@@ -643,17 +643,34 @@ describe('InviteUserForm', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('submits invitation when all fields are filled', async () => {
-    (usersService.invite as jest.Mock).mockResolvedValue(undefined);
+  const fillAndSend = async () => {
+    await userEvent.type(screen.getByLabelText(/email/i), 'giorgio@example.com');
+    await userEvent.selectOptions(screen.getByLabelText(/responsabile/i), uid(1));
+    await userEvent.click(screen.getByRole('button', { name: /invia invito/i }));
+  };
+
+  it('sends the invitation by email and keeps the link on screen to copy, with Responsabile already chosen', async () => {
+    (usersService.invite as jest.Mock).mockResolvedValue({ inviteLink: 'https://bcm.test/complete-invite?token=t', emailSent: true });
     render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
 
-    await userEvent.type(screen.getByLabelText(/email/i), 'user@example.com');
-    await userEvent.selectOptions(screen.getByLabelText(/ruolo/i), 'MANAGER');
-    await userEvent.selectOptions(screen.getByLabelText(/responsabile/i), uid(1));
+    await fillAndSend();
 
-    await userEvent.click(screen.getByRole('button', { name: /invia invito/i }));
-    await waitFor(() => expect(usersService.invite).toHaveBeenCalled());
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Invito inviato'));
+    expect(usersService.invite).toHaveBeenCalledWith({ username: 'giorgio@example.com', role: 'MANAGER', managerId: uid(1) });
+    expect(await screen.findByText(/invito inviato a/i)).toHaveTextContent('giorgio@example.com');
+    expect(screen.getByLabelText(/se l'email non arriva/i)).toHaveValue('https://bcm.test/complete-invite?token=t');
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Fatto' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('says plainly when the email did not leave, and gives the link to send by hand', async () => {
+    (usersService.invite as jest.Mock).mockResolvedValue({ inviteLink: 'https://bcm.test/complete-invite?token=t', emailSent: false });
+    render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
+
+    await fillAndSend();
+
+    expect(await screen.findByText(/non è partita/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/link di invito/i)).toHaveValue('https://bcm.test/complete-invite?token=t');
   });
 
   it('shows error toast when invitation fails', async () => {

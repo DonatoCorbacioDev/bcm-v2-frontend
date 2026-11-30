@@ -10,7 +10,8 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { useManagers } from "@/hooks/useManagers";
 import { useRoles } from "@/hooks/useRoles";
-import { usersService, type InviteUserPayload } from "@/services/users.service";
+import { usersService, type InviteResult, type InviteUserPayload } from "@/services/users.service";
+import { apiErrorMessage } from "@/lib/apiError";
 import { usersQueryKeys } from "@/hooks/useUsers";
 import { roleLabel } from "@/lib/roleLabels";
 import { Button } from "@/components/ui/button";
@@ -31,21 +32,63 @@ export default function InviteUserForm({ onClose }: InviteUserFormProps) {
 
   const [form, setForm] = useState<InviteUserPayload>({
     username: "",
-    role: "",
+    // The only role an invitation can give: chosen already.
+    role: "MANAGER",
     managerId: "",
   });
+  // After sending: who was invited and the link, kept on screen to copy.
+  const [sent, setSent] = useState<(InviteResult & { to: string }) | null>(null);
 
   const mutation = useMutation({
     mutationFn: () => usersService.invite(form),
-    onSuccess: () => {
+    onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: usersQueryKeys.all });
-      toast.success("Invito inviato");
-      onClose();
+      setSent({ ...result, to: form.username });
     },
-    onError: () => {
-      toast.error("Invio dell'invito non riuscito.");
+    onError: async (error) => {
+      toast.error(await apiErrorMessage(error, "Invio dell'invito non riuscito."));
     },
   });
+
+  const copyLink = async () => {
+    if (!sent) return;
+    try {
+      await navigator.clipboard.writeText(sent.inviteLink);
+      toast.success("Link copiato");
+    } catch {
+      toast.error("Copia non riuscita: seleziona il link e copialo a mano");
+    }
+  };
+
+  if (sent) {
+    return (
+      <div className="space-y-4 pt-2">
+        <p className={sent.emailSent ? "text-sm text-foreground" : "text-sm text-[var(--status-amber-fg)]"}>
+          {sent.emailSent ? (
+            <>Invito inviato a <strong>{sent.to}</strong>. Il link per entrare vale 24 ore e si usa una volta sola.</>
+          ) : (
+            <>L&apos;email a <strong>{sent.to}</strong> non è partita. L&apos;invito però è pronto: copia il link e mandalo tu.</>
+          )}
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="invite-link">
+            {sent.emailSent ? "Se l'email non arriva, manda questo link" : "Link di invito"}
+          </Label>
+          <div className="flex gap-2">
+            <Input id="invite-link" readOnly value={sent.inviteLink} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
+            <Button type="button" variant="outline" onClick={() => void copyLink()}>
+              Copia link
+            </Button>
+          </div>
+        </div>
+        <div className="flex justify-end pt-2">
+          <Button type="button" onClick={onClose}>
+            Fatto
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();

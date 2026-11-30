@@ -29,6 +29,9 @@ interface FinancialTypeFormProps {
   readonly financialType?: FinancialType | null;
 }
 
+/** "Costo" or "Ricavo", in the words the form and the list use. */
+export const FINANCIAL_KIND_LABELS = { COST: "Costo (una spesa)", REVENUE: "Ricavo (un'entrata)" } as const;
+
 export default function FinancialTypeForm({ onClose, onSuccess, financialType }: FinancialTypeFormProps) {
   const isEditing = Boolean(financialType);
   const upsertMutation = useUpsertFinancialType();
@@ -41,7 +44,7 @@ export default function FinancialTypeForm({ onClose, onSuccess, financialType }:
   } = useForm<FinancialTypeFormData>({
     resolver: zodResolver(financialTypeSchema),
     defaultValues: financialType
-      ? { name: financialType.name, description: financialType.description, category: financialType.category }
+      ? { name: financialType.name, description: financialType.description ?? "", category: financialType.category }
       : { name: "", description: "", category: "COST" },
   });
 
@@ -66,7 +69,7 @@ export default function FinancialTypeForm({ onClose, onSuccess, financialType }:
         <Input
           id="name"
           {...register("name")}
-          placeholder="Es. Ricavi"
+          placeholder="Es. Licenze software"
           className={errors.name ? "border-destructive" : ""}
         />
         {errors.name && (
@@ -76,13 +79,13 @@ export default function FinancialTypeForm({ onClose, onSuccess, financialType }:
 
       <div>
         <label htmlFor="description" className="block text-sm font-medium mb-2">
-          Descrizione *
+          Descrizione <span className="font-normal text-muted-foreground">(facoltativa)</span>
         </label>
         <Textarea
           id="description"
           {...register("description")}
-          placeholder="Descrivi questa categoria..."
-          rows={4}
+          placeholder="Solo se il nome non basta, es. Microsoft 365 e gestionale"
+          rows={3}
           className={errors.description ? "border-destructive" : ""}
         />
         {errors.description && (
@@ -96,15 +99,15 @@ export default function FinancialTypeForm({ onClose, onSuccess, financialType }:
         render={({ field }) => (
           <div>
             <Label htmlFor="category" className="block text-sm font-medium mb-2">
-              Categoria *
+              Tipo *
             </Label>
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id="category" aria-label="Categoria">
+              <SelectTrigger id="category" aria-label="Tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="REVENUE">Ricavo</SelectItem>
-                <SelectItem value="COST">Costo</SelectItem>
+                <SelectItem value="COST">{FINANCIAL_KIND_LABELS.COST}</SelectItem>
+                <SelectItem value="REVENUE">{FINANCIAL_KIND_LABELS.REVENUE}</SelectItem>
               </SelectContent>
             </Select>
             {/* istanbul ignore next */errors.category && (

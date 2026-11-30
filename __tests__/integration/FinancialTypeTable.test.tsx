@@ -110,10 +110,12 @@ describe('FinancialTypeTable', () => {
     expect(screen.getByText(/^2 categorie$/i)).toBeInTheDocument();
   });
 
-  it('shows the category badge for each type', () => {
+  it('lists cost and revenue categories in two separate groups, costs first', () => {
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    expect(screen.getByText('Ricavo')).toBeInTheDocument();
-    expect(screen.getByText('Costo')).toBeInTheDocument();
+    const groups = screen.getAllByRole('region');
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Costi', 'Ricavi']);
+    expect(within(groups[0]).getByText('Expense')).toBeInTheDocument();
+    expect(within(groups[1]).getByText('Revenue')).toBeInTheDocument();
   });
 
   // ── Search ────────────────────────────────────────────────────────────────
@@ -148,8 +150,7 @@ describe('FinancialTypeTable', () => {
 
   it('calls onEditClick with the correct type when Edit is clicked', async () => {
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    const rows = screen.getAllByRole('row');
-    await userEvent.click(within(rows[1]).getByRole('button', { name: /modifica/i }));
+    await userEvent.click(within(screen.getByRole('row', { name: /Revenue/ })).getByRole('button', { name: /modifica/i }));
     expect(onEditClick).toHaveBeenCalledWith(
       expect.objectContaining({ id: uid(1), name: 'Revenue' })
     );
@@ -157,8 +158,7 @@ describe('FinancialTypeTable', () => {
 
   it('opens delete confirmation dialog when Delete is clicked', async () => {
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    const rows = screen.getAllByRole('row');
-    await userEvent.click(within(rows[1]).getByRole('button', { name: /altre azioni/i }));
+    await userEvent.click(within(screen.getByRole('row', { name: /Revenue/ })).getByRole('button', { name: /altre azioni/i }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /elimina/i }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
@@ -168,8 +168,7 @@ describe('FinancialTypeTable', () => {
 
   it('closes the delete dialog when Cancel is clicked', async () => {
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    const rows = screen.getAllByRole('row');
-    await userEvent.click(within(rows[1]).getByRole('button', { name: /altre azioni/i }));
+    await userEvent.click(within(screen.getByRole('row', { name: /Revenue/ })).getByRole('button', { name: /altre azioni/i }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /elimina/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /annulla/i }));
@@ -180,8 +179,7 @@ describe('FinancialTypeTable', () => {
 
   it('confirms delete and shows success toast', async () => {
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    const rows = screen.getAllByRole('row');
-    await userEvent.click(within(rows[1]).getByRole('button', { name: /altre azioni/i }));
+    await userEvent.click(within(screen.getByRole('row', { name: /Revenue/ })).getByRole('button', { name: /altre azioni/i }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /elimina/i }));
     const dialog = screen.getByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: /^elimina$/i }));
@@ -193,8 +191,7 @@ describe('FinancialTypeTable', () => {
   it('shows error toast when delete fails', async () => {
     (financialTypesService.delete as jest.Mock).mockRejectedValueOnce(new Error('fail'));
     render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    const rows = screen.getAllByRole('row');
-    await userEvent.click(within(rows[1]).getByRole('button', { name: /altre azioni/i }));
+    await userEvent.click(within(screen.getByRole('row', { name: /Revenue/ })).getByRole('button', { name: /altre azioni/i }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /elimina/i }));
     const dialog = screen.getByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: /^elimina$/i }));

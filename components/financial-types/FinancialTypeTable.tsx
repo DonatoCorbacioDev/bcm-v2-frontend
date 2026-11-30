@@ -22,7 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -117,36 +116,41 @@ export default function FinancialTypeTable({ onEditClick }: FinancialTypeTablePr
         </div>
       )}
 
-      {filtered.length > 0 && (
-        <div className="bg-card rounded-lg border border-border overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead className="hidden md:table-cell">Descrizione</TableHead>
-                <TableHead>Azioni</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((ft) => (
-                <TableRow key={ft.id}>
-                  <TableCell className="text-sm font-medium">{ft.name}</TableCell>
-                  <TableCell>
-                    <Badge variant={ft.category === "REVENUE" ? "success" : "secondary"}>
-                      {ft.category === "REVENUE" ? "Ricavo" : "Costo"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell max-w-md truncate text-sm">{ft.description}</TableCell>
-                  <TableCell>
-                    <RowActions name={ft.name} onEdit={() => onEditClick(ft)} onDelete={() => setDeleteDialog({ open: true, financialType: ft })} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      {/* Two groups, so a cost category and a revenue one never mix. */}
+      {(["COST", "REVENUE"] as const).map((kind) => {
+        const rows = filtered.filter((ft) => ft.category === kind).sort((a, b) => a.name.localeCompare(b.name, "it"));
+        if (rows.length === 0) return null;
+        const title = kind === "COST" ? "Costi" : "Ricavi";
+        return (
+          <section key={kind} aria-label={title} className="mb-6">
+            <h2 className="mb-2 text-base font-semibold text-foreground">
+              {title} <span className="font-normal text-muted-foreground">· {rows.length}</span>
+            </h2>
+            <div className="bg-card rounded-lg border border-border overflow-x-auto">
+              <Table className="table-fixed">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-2/5 md:w-1/3">Nome</TableHead>
+                    <TableHead className="hidden md:table-cell">Descrizione</TableHead>
+                    <TableHead className="w-32">Azioni</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((ft) => (
+                    <TableRow key={ft.id}>
+                      <TableCell className="text-sm font-medium">{ft.name}</TableCell>
+                      <TableCell className="hidden md:table-cell max-w-md truncate text-sm text-muted-foreground">{ft.description || "—"}</TableCell>
+                      <TableCell>
+                        <RowActions name={ft.name} onEdit={() => onEditClick(ft)} onDelete={() => setDeleteDialog({ open: true, financialType: ft })} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+        );
+      })}
 
       <Dialog
         open={deleteDialog.open}

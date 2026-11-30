@@ -35,9 +35,9 @@ describe("financialTypeSchema", () => {
   });
 
   describe("description", () => {
-    it("rejects descriptions shorter than 5 characters", () => {
-      const result = financialTypeSchema.safeParse({ ...validData, description: "abc" });
-      expect(result.success).toBe(false);
+    it("is optional: an empty or short description is fine, the name usually says it all", () => {
+      expect(financialTypeSchema.safeParse({ ...validData, description: "" }).success).toBe(true);
+      expect(financialTypeSchema.safeParse({ ...validData, description: "abc" }).success).toBe(true);
     });
 
     it("rejects descriptions longer than 500 characters", () => {

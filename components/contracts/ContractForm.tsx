@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { computeNoticeDeadline, contractStatusOptions } from "@/lib/statusConfig";
 import { SelectField } from "@/components/shared/SelectField";
+import { NewCategoryInline } from "@/components/contracts/NewCategoryInline";
 
 import { contractSchema, type ContractFormData } from "@/lib/validations/contract.schema";
 import { logError } from "@/lib/logError";
@@ -113,6 +114,8 @@ function ContractFormFields({
 }: ContractFormFieldsProps) {
   const upsertMutation = useUpsertContract();
   const ownManagerId = useAuthStore((state) => state.user?.managerId);
+  // Categories are an admin's to create (the endpoint is admin only).
+  const canAddCategory = useAuthStore((state) => state.user?.role === "ADMIN");
 
   const {
     register,
@@ -155,14 +158,20 @@ function ContractFormFields({
 
   // A supplier's contract is a cost, a customer's a revenue: the category
   // follows the counterparty, unless one is chosen already (or the
-  // counterparty is both, when there is nothing to infer).
+  // counterparty is both, when there is nothing to infer). Only when that
+  // kind has a single category: with several (Affitto, Software e
+  // licenze...) picking the first would be a guess, so the user chooses.
+  const kindOf = (counterpartyId: string | undefined) => {
+    const type = counterparties.find((cp) => String(cp.id) === counterpartyId)?.type;
+    return type === "SUPPLIER" ? "COST" : type === "CUSTOMER" ? "REVENUE" : null;
+  };
   const preselectCategory = (counterpartyId: string) => {
     if (getValues("financialTypeId")) return;
-    const type = counterparties.find((cp) => String(cp.id) === counterpartyId)?.type;
-    const category = type === "SUPPLIER" ? "COST" : type === "CUSTOMER" ? "REVENUE" : null;
-    const match = category ? financialTypes.find((ft) => ft.category === category) : undefined;
-    if (match) setValue("financialTypeId", String(match.id), { shouldDirty: true });
+    const category = kindOf(counterpartyId);
+    const matches = category ? financialTypes.filter((ft) => ft.category === category) : [];
+    if (matches.length === 1) setValue("financialTypeId", String(matches[0].id), { shouldDirty: true });
   };
+  const watchedCounterpartyId = useWatch({ control, name: "counterpartyId" });
 
   const autoRenew = useWatch({ control, name: "autoRenew" });
   const watchedEndDate = useWatch({ control, name: "endDate" });
@@ -448,7 +457,9 @@ function ContractFormFields({
               value={field.value ? String(field.value) : ""}
               onValueChange={/* istanbul ignore next */ (value) => field.onChange(value)}
               placeholder="Seleziona la categoria"
-              options={financialTypes.map((ft) => ({ value: String(ft.id), label: ft.name }))}
+              options={[...financialTypes]
+                .sort((a, b) => (a.category === b.category ? a.name.localeCompare(b.name, "it") : a.category === "COST" ? -1 : 1))
+                .map((ft) => ({ value: String(ft.id), label: `${ft.name} (${ft.category === "REVENUE" ? "ricavo" : "costo"})` }))}
               // The schema's all-or-nothing refine always attaches its error to
               // annualValue (see contract.schema.ts) — financialTypeId has no
               // validator of its own, so this can never actually be set.
@@ -456,6 +467,12 @@ function ContractFormFields({
             />
           )}
         />
+        {canAddCategory && (
+          <NewCategoryInline
+            defaultKind={kindOf(watchedCounterpartyId ? String(watchedCounterpartyId) : undefined) ?? "COST"}
+            onCreated={(id) => setValue("financialTypeId", id, { shouldDirty: true })}
+          />
+        )}
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">

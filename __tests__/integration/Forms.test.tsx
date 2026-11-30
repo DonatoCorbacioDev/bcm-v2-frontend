@@ -439,8 +439,8 @@ describe('FinancialTypeForm', () => {
     const mutateAsync = jest.fn().mockResolvedValue(undefined);
     (useUpsertFinancialType as jest.Mock).mockReturnValue(mockMutation({ mutateAsync }));
     render(<FinancialTypeForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
-    await userEvent.type(screen.getByPlaceholderText(/es. ricavi/i), 'Cost');
-    await userEvent.type(screen.getByPlaceholderText(/descrivi questa categoria/i), 'Cost type description here');
+    await userEvent.type(screen.getByPlaceholderText(/es. licenze software/i), 'Cost');
+    await userEvent.type(screen.getByPlaceholderText(/solo se il nome non basta/i), 'Cost type description here');
     await userEvent.click(screen.getByRole('button', { name: /crea/i }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
     expect(toast.success).toHaveBeenCalledWith('Categoria creata');
@@ -461,8 +461,8 @@ describe('FinancialTypeForm', () => {
     const mutateAsync = jest.fn().mockRejectedValue(new Error('fail'));
     (useUpsertFinancialType as jest.Mock).mockReturnValue(mockMutation({ mutateAsync }));
     render(<FinancialTypeForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
-    await userEvent.type(screen.getByPlaceholderText(/es. ricavi/i), 'Cost');
-    await userEvent.type(screen.getByPlaceholderText(/descrivi questa categoria/i), 'Cost type description here');
+    await userEvent.type(screen.getByPlaceholderText(/es. licenze software/i), 'Cost');
+    await userEvent.type(screen.getByPlaceholderText(/solo se il nome non basta/i), 'Cost type description here');
     await userEvent.click(screen.getByRole('button', { name: /crea/i }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Creazione della categoria non riuscita'));
   });
@@ -984,7 +984,7 @@ describe('ContractForm', () => {
     render(<ContractForm onClose={onClose} onSuccess={onSuccess} contract={validContract} />, { wrapper: createWrapper() });
 
     await userEvent.click(screen.getByRole('combobox', { name: /categoria/i }));
-    await userEvent.click(await screen.findByRole('option', { name: 'Revenue' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Revenue (ricavo)' }));
     await userEvent.type(screen.getByLabelText(/valore annuo/i), '36000');
     await userEvent.click(screen.getByRole('combobox', { name: /frequenza fatturazione/i }));
     await userEvent.click(await screen.findByRole('option', { name: 'Mensile' }));

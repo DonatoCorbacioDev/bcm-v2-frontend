@@ -125,15 +125,15 @@ export default function BudgetForm({ onClose, onSuccess, budget }: BudgetFormPro
         render={({ field }) => (
           <div className="space-y-2">
             <Label htmlFor="category">
-              Categoria <span className="text-destructive">*</span>
+              Tipo <span className="text-destructive">*</span>
             </Label>
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id="category" aria-label="Categoria">
+              <SelectTrigger id="category" aria-label="Tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="REVENUE">Ricavo</SelectItem>
-                <SelectItem value="COST">Costo</SelectItem>
+                <SelectItem value="COST">Costi (tetto di spesa)</SelectItem>
+                <SelectItem value="REVENUE">Ricavi (obiettivo)</SelectItem>
               </SelectContent>
             </Select>
             {/* istanbul ignore next */errors.category && (

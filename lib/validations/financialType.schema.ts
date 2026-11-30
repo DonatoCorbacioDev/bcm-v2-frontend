@@ -12,13 +12,13 @@ export const financialTypeSchema = z.object({
     .max(100, "Il nome non può superare i 100 caratteri")
     .trim(),
 
+  // Optional: the name usually says it all ("Licenze software").
   description: z
-    .string({ message: "La descrizione è obbligatoria" })
-    .min(5, "La descrizione deve contenere almeno 5 caratteri")
+    .string()
     .max(500, "La descrizione non può superare i 500 caratteri")
     .trim(),
 
-  category: z.enum(["REVENUE", "COST"], { message: "Seleziona una categoria" }),
+  category: z.enum(["REVENUE", "COST"], { message: "Scegli se è un costo o un ricavo" }),
 });
 
 export type FinancialTypeFormData = z.infer<typeof financialTypeSchema>;

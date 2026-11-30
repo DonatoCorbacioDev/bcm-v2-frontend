@@ -122,7 +122,7 @@ export default function BudgetTable({ onEditClick }: BudgetTableProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>Reparto</TableHead>
-                <TableHead>Categoria</TableHead>
+                <TableHead>Tipo</TableHead>
                 <TableHead>Anno</TableHead>
                 <TableHead>Obiettivo</TableHead>
                 <TableHead>Reale</TableHead>

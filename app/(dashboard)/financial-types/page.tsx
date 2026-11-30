@@ -18,6 +18,7 @@ import {
   DialogTitle,
   keepOpenOnOutsideClick,
 } from "@/components/ui/dialog";
+import { SuggestedCategories } from "@/components/financial-types/SuggestedCategories";
 import type { FinancialType } from "@/types";
 
 export default function FinancialTypesPage() {
@@ -44,7 +45,7 @@ export default function FinancialTypesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Categorie di costo e ricavo"
-        description="Per dividere le spese per tipo, per esempio Licenze software, Manutenzione o Consulenze. Si scelgono nel contratto."
+        description="Per sapere dove vanno i soldi: Software e licenze, Manutenzione, Consulenze… Ogni contratto ne ha una, scelta nel modulo del contratto."
         back={{ href: "/settings", label: "Impostazioni" }}
         actions={
           <>
@@ -54,6 +55,8 @@ export default function FinancialTypesPage() {
           </>
         }
       />
+
+      <SuggestedCategories />
 
       <FinancialTypeTable
         onEditClick={(ft) => setFormDialog({ open: true, financialType: ft })}

@@ -87,6 +87,30 @@ describe('OrganizationPage', () => {
     expect(await screen.findByText('8 / 15')).toBeInTheDocument();
   });
 
+  it('keeps the paying account closed until asked for: it is optional, and asked at the first transfer', async () => {
+    (organizationService.getMine as jest.Mock).mockResolvedValue(organization);
+    (organizationService.getUsage as jest.Mock).mockResolvedValue({ contractsUsed: 0, contractsLimit: 15 });
+
+    render(<OrganizationPage />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('Conto per i bonifici ai fornitori')).toBeInTheDocument();
+    expect(screen.getByText('Nessun conto impostato')).toBeInTheDocument();
+    expect(screen.queryByLabelText('IBAN')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Imposta ora' }));
+    expect(screen.getByLabelText('IBAN')).toBeInTheDocument();
+  });
+
+  it('shows the masked account and the field to replace it once one is set', async () => {
+    (organizationService.getMine as jest.Mock).mockResolvedValue({ ...organization, iban: 'IT60...3456' });
+    (organizationService.getUsage as jest.Mock).mockResolvedValue({ contractsUsed: 0, contractsLimit: 15 });
+
+    render(<OrganizationPage />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('IT60...3456')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nuovo IBAN')).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'Imposta ora' })).not.toBeInTheDocument();
+  });
+
   it('shows "(illimitati)" when the tier has no contract limit', async () => {
     (organizationService.getMine as jest.Mock).mockResolvedValue({ ...organization, subscriptionTier: 'ENTERPRISE' });
     (organizationService.getUsage as jest.Mock).mockResolvedValue({ contractsUsed: 300, contractsLimit: null });

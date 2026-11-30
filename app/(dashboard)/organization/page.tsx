@@ -5,7 +5,7 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -91,6 +91,10 @@ export default function OrganizationPage() {
   const canManageSubscription =
     organization?.subscriptionTier !== "FREE" && organization?.billingPortalAvailable === true;
 
+  // The bank form stays closed until asked for: the account is optional, and
+  // it is asked anyway the first time a SEPA payment is prepared.
+  const [showBankForm, setShowBankForm] = useState(false);
+
   // The API returns iban/bic masked (e.g. "IT...3456"), never the full
   // value -- so these inputs are "set a NEW value" fields, not an editable
   // copy of the current one. They always start blank: pre-filling with the
@@ -156,6 +160,8 @@ export default function OrganizationPage() {
 
   if (!isAdmin) return null;
 
+  const hasBankDetails = Boolean(organization?.iban || organization?.bic);
+
   return (
     <div className="max-w-5xl space-y-6 lg:[&_[data-slot=card]]:grid lg:[&_[data-slot=card]]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:[&_[data-slot=card]]:gap-x-8 lg:[&_[data-slot=card]]:items-start lg:[&_[data-slot=card-header]]:pr-0 lg:[&_[data-slot=card-content]]:col-start-2 lg:[&_[data-slot=card-content]]:row-start-1 lg:[&_[data-slot=card-content]]:row-span-2 lg:[&_[data-slot=card-content]]:pl-0 lg:[&_[data-slot=card-footer]]:col-start-2">
       <PageHeader
@@ -216,14 +222,24 @@ export default function OrganizationPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="conto-bonifici" className="scroll-mt-24">
         <CardHeader>
-          <CardTitle>Conto di addebito SEPA</CardTitle>
+          <CardTitle>Conto per i bonifici ai fornitori</CardTitle>
           <CardDescription>
-            Il conto da cui paghi i fornitori: BCM lo scrive nel file del bonifico SEPA che prepari per una fattura
+            Facoltativo. Serve solo se prepari il file del bonifico SEPA da una fattura, nella scheda Fatture di un
+            contratto: te lo chiediamo lì la prima volta.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          {!hasBankDetails && !showBankForm ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span className="text-muted-foreground">Nessun conto impostato</span>
+              <Button type="button" variant="outline" onClick={() => setShowBankForm(true)}>
+                Imposta ora
+              </Button>
+            </div>
+          ) : (
+          <>
           <div className="space-y-2 text-sm">
             <div className="grid gap-1 py-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
               <span className="text-muted-foreground">IBAN attuale</span>
@@ -255,16 +271,18 @@ export default function OrganizationPage() {
                 )}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground pt-1">
-              Per motivi di sicurezza l&apos;IBAN/BIC completo non viene più mostrato — inserisci un valore
-              nuovo qui sotto solo se vuoi sostituirlo.
-            </p>
+            {hasBankDetails && (
+              <p className="text-xs text-muted-foreground pt-1">
+                Per sicurezza l&apos;IBAN e il BIC completi non vengono mostrati: scrivi un valore nuovo qui sotto
+                solo se vuoi sostituirlo.
+              </p>
+            )}
           </div>
 
           <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label htmlFor="iban" className="block text-sm font-medium mb-2">
-                Nuovo IBAN
+                {organization?.iban ? "Nuovo IBAN" : "IBAN"}
               </label>
               <Input
                 id="iban"
@@ -279,7 +297,8 @@ export default function OrganizationPage() {
 
             <div>
               <label htmlFor="bic" className="block text-sm font-medium mb-2">
-                Nuovo BIC / SWIFT
+                {organization?.bic ? "Nuovo BIC / SWIFT" : "BIC / SWIFT"}{" "}
+                <span className="font-normal text-muted-foreground">(facoltativo)</span>
               </label>
               <Input
                 id="bic"
@@ -298,6 +317,8 @@ export default function OrganizationPage() {
               </Button>
             </div>
           </form>
+          </>
+          )}
         </CardContent>
       </Card>
 

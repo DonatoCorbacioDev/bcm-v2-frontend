@@ -10,6 +10,7 @@ jest.mock('@/lib/api', () => ({
   default: {
     get:    jest.fn(),
     post:   jest.fn(),
+    put:    jest.fn(),
     patch:  jest.fn(),
     delete: jest.fn(),
     interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } },
@@ -108,6 +109,8 @@ type MockConfig = {
   downloadError?: Error;
   sepaPayments?: unknown[];
   sepaPaymentsError?: Error;
+  /** The organization (admin only): its IBAN is the account the SEPA file pays from. */
+  organization?: unknown;
 };
 
 /** URL-based GET mock so concurrent queries (invoices + sepa-payments) don't fight over a positional queue. */
@@ -117,6 +120,9 @@ function mockApiGet(config: MockConfig) {
       return config.sepaPaymentsError
         ? Promise.reject(config.sepaPaymentsError)
         : Promise.resolve({ data: config.sepaPayments ?? [] });
+    }
+    if (url === '/organizations/me' && config.organization !== undefined) {
+      return Promise.resolve({ data: config.organization });
     }
     if (url.endsWith('/download')) {
       return config.downloadError
@@ -567,6 +573,65 @@ describe('InvoicesTab', () => {
       ),
     );
     expect(toast.success).toHaveBeenCalledWith('Pagamento SEPA generato');
+  });
+
+  it('asks for the paying account the first time, saves it, then generates the payment', async () => {
+    mockApiGet({ invoices: [invoice], organization: { id: uid(50), name: 'Acme', iban: null, bic: null } });
+    (api.put as jest.Mock).mockResolvedValue({ data: { id: uid(50), name: 'Acme', iban: 'IT60...3456', bic: null } });
+    (api.post as jest.Mock).mockResolvedValue({ data: new Blob(['<Document/>']) });
+    renderTab();
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+
+    const field = await screen.findByLabelText(/da quale conto paghi/i);
+    const generate = screen.getByRole('button', { name: /genera pagamento sepa/i });
+    expect(generate).toBeDisabled();
+    await userEvent.type(field, 'it60 x054 2811 1010 0000 0123 456');
+    await userEvent.click(generate);
+
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/organizations/me', { iban: 'IT60X0542811101000000123456' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith(
+      `/contracts/${uid(1)}/sepa-payments`, expect.objectContaining({ invoiceIds: [uid(1)] }), expect.anything(),
+    ));
+  });
+
+  it('says what is wrong with a mistyped paying account, and sends nothing', async () => {
+    mockApiGet({ invoices: [invoice], organization: { id: uid(50), name: 'Acme', iban: null, bic: null } });
+    renderTab();
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+    await userEvent.type(await screen.findByLabelText(/da quale conto paghi/i), '12345');
+    await userEvent.click(screen.getByRole('button', { name: /genera pagamento sepa/i }));
+
+    expect(await screen.findByText(/scrivi un iban valido/i)).toBeInTheDocument();
+    expect(api.put).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('shows the account it pays from, with a way to change it, once it is set', async () => {
+    mockApiGet({ invoices: [invoice], organization: { id: uid(50), name: 'Acme', iban: 'IT60...3456', bic: null } });
+    renderTab();
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+
+    expect(await screen.findByText('IT60...3456')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cambia' })).toHaveAttribute('href', '/organization#conto-bonifici');
+    expect(screen.queryByLabelText(/da quale conto paghi/i)).not.toBeInTheDocument();
+  });
+
+  it('tells a responsabile who can set the missing paying account', async () => {
+    mockApiGet({ invoices: [invoice] });
+    const { AxiosError } = jest.requireActual('axios');
+    const refused = new AxiosError('Bad Request', '400', undefined, undefined, {
+      status: 400, data: { message: "L'organizzazione non ha un IBAN configurato per i pagamenti SEPA" },
+    });
+    (api.post as jest.Mock).mockRejectedValue(refused);
+    renderTab(false);
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+    await userEvent.click(screen.getByRole('button', { name: /genera pagamento sepa/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/chiedi a un amministratore/i)));
   });
 
   it('sends a custom execution date when the user changes it', async () => {

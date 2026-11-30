@@ -5,6 +5,7 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { AxiosError } from "axios";
@@ -35,6 +36,8 @@ import {
 import api from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { sepaPaymentsService, type SepaPaymentBatch } from "@/services/sepaPayments.service";
+import { organizationService } from "@/services/organization.service";
+import { organizationBankDetailsSchema } from "@/lib/validations/organization.schema";
 import { paymentKind, paymentMethodLabel } from "@/lib/paymentMethod";
 import { invoiceMatchingService } from "@/services/invoiceMatching.service";
 import { MATCH_STATUS_CONFIG, PAYMENT_STATUS_CONFIG } from "@/lib/statusConfig";
@@ -115,6 +118,16 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
   const [executionDateInput, setExecutionDateInput] = useState(
     () => new Date().toISOString().slice(0, 10)
   );
+  // The account the organization pays from goes in every SEPA file. It is
+  // asked here, the first time it is needed, not up front in Organizzazione.
+  const [payerIbanInput, setPayerIbanInput] = useState("");
+  const [payerIbanError, setPayerIbanError] = useState<string | null>(null);
+  const { data: organization } = useQuery({
+    queryKey: ["organization", "me"],
+    queryFn: organizationService.getMine,
+    enabled: isAdmin && selectedIds.length > 0,
+  });
+  const needsPayerIban = isAdmin && organization != null && !organization.iban;
 
   const { data: invoices, isLoading } = useQuery<ElectronicInvoice[]>({
     queryKey: ["invoices", contractId],
@@ -200,6 +213,13 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
 
   const generateSepaMutation = useMutation({
     mutationFn: async (invoiceIds: string[]) => {
+      if (needsPayerIban) {
+        const parsed = organizationBankDetailsSchema.shape.iban.safeParse(payerIbanInput);
+        if (!parsed.success || parsed.data === "") throw new Error("PAYER_IBAN_INVALID");
+        const updated = await organizationService.update({ iban: parsed.data });
+        queryClient.setQueryData(["organization", "me"], updated);
+        setPayerIbanInput("");
+      }
       return sepaPaymentsService.create(contractId, { invoiceIds, executionDate: executionDateInput });
     },
     onSuccess: (blob) => {
@@ -214,7 +234,17 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
       setSelectedIds([]);
       toast.success("Pagamento SEPA generato");
     },
-    onError: async (error) => toast.error(await apiErrorMessage(error, "Generazione del pagamento SEPA non riuscita")),
+    onError: async (error) => {
+      if (error instanceof Error && error.message === "PAYER_IBAN_INVALID") {
+        setPayerIbanError("Scrivi un IBAN valido, es. IT60X0542811101000000123456");
+        return;
+      }
+      const message = await apiErrorMessage(error, "Generazione del pagamento SEPA non riuscita");
+      // A responsabile cannot see or set the organization's account: say who can.
+      toast.error(/IBAN configurato/.test(message)
+        ? "Manca il conto da cui pagate: chiedi a un amministratore di prepararne uno, ti verrà chiesto al primo bonifico."
+        : message);
+    },
   });
 
   const handleDownloadSepaPayment = async (batch: SepaPaymentBatch) => {
@@ -317,7 +347,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
   return (
     <div className="space-y-6">
       {/* Upload */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <input
           ref={fileInputRef}
           type="file"
@@ -339,8 +369,9 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
         </Button>
         <span className="text-xs text-muted-foreground">Solo XML FatturaPA</span>
         {selectedIds.length > 0 && (
-          <>
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          // The transfer gets its own panel: date, paying account and button, together.
+          <div className="mt-1 flex basis-full flex-wrap items-start gap-4 rounded-lg border border-border bg-muted/30 p-4">
+            <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
               Data esecuzione
               <Input
                 type="date"
@@ -350,9 +381,35 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                 className="w-auto"
               />
             </label>
+            {needsPayerIban ? (
+              <div className="w-full space-y-1 sm:w-auto">
+                <label htmlFor="payer-iban" className="block text-sm font-medium text-foreground">
+                  Da quale conto paghi?
+                </label>
+                <Input
+                  id="payer-iban"
+                  value={payerIbanInput}
+                  placeholder="es. IT60 X054 2811 1010 0000 0123 456"
+                  autoComplete="off"
+                  aria-invalid={payerIbanError != null}
+                  aria-describedby={payerIbanError ? "payer-iban-error" : undefined}
+                  onChange={(e) => { setPayerIbanInput(e.target.value); setPayerIbanError(null); }}
+                  className="font-mono sm:w-[26rem]"
+                />
+                {payerIbanError
+                  ? <p id="payer-iban-error" className="text-sm text-destructive">{payerIbanError}</p>
+                  : <p className="text-xs text-muted-foreground">Il tuo IBAN: lo ricordiamo per le prossime volte.</p>}
+              </div>
+            ) : isAdmin && organization?.iban ? (
+              <span className="text-sm text-muted-foreground">
+                Dal conto <span className="font-mono">{organization.iban}</span>{" "}
+                <Link href="/organization#conto-bonifici" className="font-medium text-primary underline-offset-4 hover:underline">Cambia</Link>
+              </span>
+            ) : null}
             <Button
               onClick={() => generateSepaMutation.mutate(selectedIds)}
-              disabled={generateSepaMutation.isPending || !executionDateInput}
+              disabled={generateSepaMutation.isPending || !executionDateInput || (needsPayerIban && payerIbanInput.trim() === "")}
+              className="sm:mt-6"
             >
               {generateSepaMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -361,7 +418,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
               )}
               Genera pagamento SEPA ({selectedIds.length})
             </Button>
-          </>
+          </div>
         )}
       </div>
 

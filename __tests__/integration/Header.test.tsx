@@ -97,6 +97,20 @@ describe('Header', () => {
     expect(screen.getByText('testuser')).toBeInTheDocument();
   });
 
+  it("shows the person's first name, not the email used to log in, which stays in the menu", async () => {
+    (useAuthStore as unknown as jest.Mock).mockReturnValue({ username: 'giorgio.bianchi@azienda.example', firstName: 'Giorgio', role: 'MANAGER' });
+    render(<Header {...defaultProps} />);
+    expect(screen.getByText('Giorgio')).toBeInTheDocument();
+    expect(screen.getByText('GI')).toBeInTheDocument();
+    expect(screen.queryByText('giorgio.bianchi@azienda.example')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the part before the @ of an email without a first name', () => {
+    (useAuthStore as unknown as jest.Mock).mockReturnValue({ username: 'giorgio.bianchi@azienda.example', role: 'MANAGER' });
+    render(<Header {...defaultProps} />);
+    expect(screen.getByText('giorgio.bianchi')).toBeInTheDocument();
+  });
+
   it('falls back to "Utente" when no user is set', () => {
     (useAuthStore as unknown as jest.Mock).mockReturnValue(null);
     render(<Header {...defaultProps} />);

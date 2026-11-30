@@ -260,13 +260,13 @@ function LoginContent() {
             <form method="post" onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="username" className="text-[13px] font-medium">
-                  Nome utente
+                  Email o nome utente
                 </Label>
                 <Input
                   id="username"
                   type="text"
                   autoComplete="username"
-                  placeholder="nome.utente"
+                  placeholder="es. mario.rossi@azienda.it"
                   value={credentials.username}
                   onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
                   required

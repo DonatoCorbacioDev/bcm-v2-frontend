@@ -6,6 +6,8 @@
  */
 import { useState } from "react";
 import { passwordViolation } from "@/lib/validations/password";
+import { isAxiosError } from "axios";
+import { apiErrorMessage } from "@/lib/apiError";
 
 interface UsePasswordResetFormOptions {
   /** Performs the actual API call for the new password. Throwing aborts the submit. */
@@ -40,12 +42,24 @@ export function usePasswordResetForm({ onSubmit, submitErrorMessage }: UsePasswo
     setIsLoading(true);
     try {
       await onSubmit(password);
-    } catch {
-      setError(submitErrorMessage);
+    } catch (err) {
+      setError(await submitError(err, submitErrorMessage));
     } finally {
       setIsLoading(false);
     }
   };
 
   return { password, setPassword, confirm, setConfirm, isLoading, error, handleSubmit };
+}
+
+/**
+ * Why the server refused: its own words when it is about the password (found
+ * in a known breach, containing the username...), so the user knows what to
+ * change. The page's message ("link non valido o scaduto") only when the link
+ * is the problem, or when the server gave no reason.
+ */
+async function submitError(error: unknown, linkMessage: string): Promise<string> {
+  const message = await apiErrorMessage(error, linkMessage);
+  const aboutTheLink = /token|link|scadut|già usat/i.test(message);
+  return isAxiosError(error) && error.response?.status === 400 && !aboutTheLink ? message : linkMessage;
 }

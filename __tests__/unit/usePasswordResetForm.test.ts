@@ -102,3 +102,28 @@ describe('usePasswordResetForm', () => {
     expect(result.current.error).toBe('');
   });
 });
+
+describe('usePasswordResetForm: why the server refused', () => {
+  const { AxiosError } = jest.requireActual('axios');
+  const refused = (message: string) =>
+    new AxiosError('Bad Request', '400', undefined, undefined, { status: 400, data: { message } } as never);
+  const submitWith = async (error: unknown) => {
+    const { result } = renderHook(() =>
+      usePasswordResetForm({ onSubmit: jest.fn().mockRejectedValue(error), submitErrorMessage: 'Link non valido o scaduto.' }),
+    );
+    act(() => result.current.setPassword('lunga-abbastanza'));
+    act(() => result.current.setConfirm('lunga-abbastanza'));
+    await act(async () => result.current.handleSubmit(fakeSubmitEvent()));
+    return result.current.error;
+  };
+
+  it("says the server's reason when it is about the password, not that the link is broken", async () => {
+    expect(await submitWith(refused('Questa password compare in violazioni di dati già note: scegline un\'altra')))
+      .toBe("Questa password compare in violazioni di dati già note: scegline un'altra");
+  });
+
+  it('keeps the page message when the link itself is the problem', async () => {
+    expect(await submitWith(refused('Token di invito già usato o scaduto'))).toBe('Link non valido o scaduto.');
+    expect(await submitWith(new Error('network'))).toBe('Link non valido o scaduto.');
+  });
+});

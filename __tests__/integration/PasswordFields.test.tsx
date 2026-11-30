@@ -51,3 +51,25 @@ describe("PasswordFields", () => {
     expect(screen.queryByRole("paragraph")).not.toBeInTheDocument();
   });
 });
+
+describe('PasswordFields: the rules, ticked off while typing', () => {
+  const renderWith = (password: string, confirm: string) =>
+    render(<PasswordFields password={password} confirm={confirm} onPasswordChange={jest.fn()} onConfirmChange={jest.fn()} />);
+
+  it('shows both rules as still to do on an empty form', () => {
+    renderWith('', '');
+    expect(screen.getByText(/almeno 8 caratteri/i)).toHaveTextContent(/da fare/);
+    expect(screen.getByText(/le due password coincidono/i)).toHaveTextContent(/da fare/);
+  });
+
+  it('says plainly when the two passwords differ, and ticks the length', () => {
+    renderWith('lunga-abbastanza', 'lunga-abbastanzX');
+    expect(screen.getByText(/almeno 8 caratteri/i)).toHaveTextContent(/fatto/);
+    expect(screen.getByText(/le due password non coincidono/i)).toBeInTheDocument();
+  });
+
+  it('ticks both when the password is long enough and confirmed', () => {
+    renderWith('lunga-abbastanza', 'lunga-abbastanza');
+    expect(screen.getByText(/le due password coincidono/i)).toHaveTextContent(/: fatto/);
+  });
+});

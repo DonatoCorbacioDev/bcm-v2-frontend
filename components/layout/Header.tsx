@@ -78,7 +78,10 @@ export default function Header({
   const user = useAuthStore(/* istanbul ignore next */ (state) => state.user);
   const { isDark, toggle: toggleDark } = useDarkMode();
   const title = getPageTitle(pathname);
-  const initials = getUserInitials(user?.username);
+  // The person, not the login: "Giorgio" rather than giorgio.bianchi@azienda.it
+  // (invited users log in with their email). The login stays in the menu.
+  const displayName = user?.firstName?.trim() || (user?.username ?? "").split("@")[0] || "Utente";
+  const initials = getUserInitials(displayName);
   const [searchValue, setSearchValue] = useState("");
   const { logout } = useAuth();
   const handleLogout = async () => {
@@ -183,8 +186,8 @@ export default function Header({
             {initials}
           </span>
           <div className="hidden sm:flex flex-col items-start min-w-0">
-            <span className="text-[12px] font-semibold text-foreground leading-tight truncate max-w-[90px]">
-              {user?.username ?? "Utente"}
+            <span className="text-[12px] font-semibold text-foreground leading-tight truncate max-w-[110px]">
+              {displayName}
             </span>
             <span className="text-[11px] text-muted-foreground leading-tight capitalize">
               {roleLabel(user?.role ?? "MANAGER")}
@@ -194,7 +197,10 @@ export default function Header({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="font-normal">
-            <span className="block text-sm font-medium text-foreground">{user?.username ?? "Utente"}</span>
+            <span className="block text-sm font-medium text-foreground">{displayName}</span>
+            {user?.username && user.username !== displayName && (
+              <span className="block truncate text-xs text-muted-foreground">{user.username}</span>
+            )}
             {user?.organizationName && <span className="block text-xs text-muted-foreground">{user.organizationName}</span>}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

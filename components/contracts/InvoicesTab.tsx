@@ -532,7 +532,8 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                           ? ` · ${Math.round(invoice.matchConfidence * 100)}%`
                           : null}
                       </Badge>
-                      {isAdmin && invoice.matchStatus === "SUGGESTED" && (
+                      {/* Admin or the responsabile of this contract: only they reach it. */}
+                      {invoice.matchStatus === "SUGGESTED" && (
                         <>
                           <Button
                             variant="ghost"

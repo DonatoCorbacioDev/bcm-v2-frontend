@@ -901,12 +901,12 @@ describe('InvoicesTab', () => {
     expect(screen.getByTitle('Rifiuta abbinamento')).toBeInTheDocument();
   });
 
-  it('hides confirm/reject buttons for a suggested match when the user is not admin', async () => {
+  it("lets the contract's responsabile confirm or reject a suggested match too: they know the supplier", async () => {
     mockApiGet({ invoices: [invoiceSuggested] });
     renderTab(false);
     expect(await screen.findByText('Suggerito · 84%')).toBeInTheDocument();
-    expect(screen.queryByTitle('Conferma abbinamento')).not.toBeInTheDocument();
-    expect(screen.queryByTitle('Rifiuta abbinamento')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Conferma abbinamento')).toBeInTheDocument();
+    expect(screen.getByTitle('Rifiuta abbinamento')).toBeInTheDocument();
   });
 
   it('shows "Verificata" for a confirmed match', async () => {

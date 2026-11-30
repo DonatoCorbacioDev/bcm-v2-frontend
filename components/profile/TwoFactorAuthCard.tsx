@@ -224,7 +224,7 @@ export default function TwoFactorAuthCard() {
             {step === "recoveryCodes" && (
               <div className="space-y-4">
                 <div className="rounded-lg bg-[var(--status-amber-bg,#fef3c7)] border border-[var(--status-amber-border,#f59e0b)] p-3">
-                  <p className="text-sm font-medium">Salva questi codici di recupero ora</p>
+                  <p className="text-sm font-medium">Salva questi codici di recupero ora.</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Ogni codice può essere usato una sola volta per accedere se perdi l&apos;accesso
                     alla tua app di autenticazione. Non potrai rivederli dopo aver chiuso questa

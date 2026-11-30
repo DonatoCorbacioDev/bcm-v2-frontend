@@ -62,7 +62,7 @@ export function AgentInsightsWidget() {
               Funzionalità non disponibile nel piano Free
             </p>
             <p className="text-xs text-muted-foreground">
-              Passa al piano Pro per abilitare i suggerimenti AI
+              Passa al piano Pro per abilitare i suggerimenti AI.
             </p>
           </div>
         )}
@@ -74,7 +74,7 @@ export function AgentInsightsWidget() {
               Suggerimenti AI non disponibili
             </p>
             <p className="text-xs text-muted-foreground">
-              Verifica che il backend e il servizio ML siano attivi
+              Riprova tra qualche istante.
             </p>
           </div>
         )}

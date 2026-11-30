@@ -85,7 +85,7 @@ export default function DashboardPage() {
     body = (
       <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center">
         <p className="text-destructive">Impossibile caricare le attività</p>
-        <p className="mt-2 text-sm text-muted-foreground">Ricarica la pagina tra qualche istante</p>
+        <p className="mt-2 text-sm text-muted-foreground">Ricarica la pagina tra qualche istante.</p>
       </div>
     );
   } else {

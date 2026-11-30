@@ -548,7 +548,7 @@ export default function ContractDetailPage() {
           Torna ai contratti
         </Button>
         <div className="text-center py-12 bg-destructive/10 rounded-lg border border-destructive/30">
-          <p className="text-destructive">Contratto non trovato o errore nel caricamento dei dati</p>
+          <p className="text-destructive">Contratto non trovato, oppure non è stato possibile caricarlo.</p>
         </div>
       </div>
     );

@@ -71,7 +71,7 @@ export function TwoFactorEnrollment({ setupToken, onComplete, onCancel, cancelLa
           <p className="text-sm font-medium">Autenticazione a due fattori attiva</p>
         </div>
         <div className="rounded-lg border border-[var(--status-amber-fg)]/30 bg-[var(--status-amber-fg)]/5 p-3">
-          <p className="text-sm font-medium text-foreground">Salva questi codici di recupero ora</p>
+          <p className="text-sm font-medium text-foreground">Salva questi codici di recupero ora.</p>
           <p className="text-xs text-muted-foreground mt-1">
             Ognuno vale una volta sola e ti fa accedere se perdi il telefono. Non potrai rivederli.
           </p>

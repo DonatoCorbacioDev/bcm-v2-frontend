@@ -143,7 +143,7 @@ function LoginContent() {
               Accedi al tuo account
             </h2>
             <p className="text-[13px] text-muted-foreground mt-1">
-              Inserisci le credenziali per continuare
+              Inserisci le credenziali per continuare.
             </p>
           </div>
 

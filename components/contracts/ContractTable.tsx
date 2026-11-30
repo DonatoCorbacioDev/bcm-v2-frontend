@@ -420,7 +420,7 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
       <div className="text-center py-12 bg-card rounded-lg border border-border">
         <p className="text-destructive">Impossibile caricare i contratti</p>
         <p className="text-sm text-muted-foreground mt-2">
-          Controlla API / rete / token di autenticazione
+          Riprova tra qualche istante.
         </p>
       </div>
     );

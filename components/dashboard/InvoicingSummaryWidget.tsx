@@ -44,7 +44,7 @@ export function InvoicingSummaryWidget() {
           <div className="flex flex-col items-center justify-center py-8 gap-2 text-center">
             <WifiOff className="h-6 w-6 text-[var(--status-amber-fg)]" aria-hidden="true" />
             <p className="text-sm font-medium text-foreground">Riepilogo fatturato non disponibile</p>
-            <p className="text-xs text-muted-foreground">Verifica che il backend sia attivo</p>
+            <p className="text-xs text-muted-foreground">Riprova tra qualche istante.</p>
           </div>
         )}
 

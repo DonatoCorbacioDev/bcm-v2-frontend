@@ -101,7 +101,7 @@ export default function ContractTemplateTable({ onEditClick }: ContractTemplateT
     return (
       <div className="text-center py-12 bg-card rounded-lg border border-border">
         <p className="text-destructive">Impossibile caricare i template</p>
-        <p className="text-sm text-muted-foreground mt-2">Controlla API / rete / token di autenticazione</p>
+        <p className="text-sm text-muted-foreground mt-2">Riprova tra qualche istante.</p>
       </div>
     );
   }

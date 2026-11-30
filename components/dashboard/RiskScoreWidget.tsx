@@ -90,7 +90,7 @@ export function RiskScoreWidget() {
               Funzionalità non disponibile nel piano Free
             </p>
             <p className="text-xs text-muted-foreground">
-              Passa al piano Pro per abilitare l&apos;analisi del rischio
+              Passa al piano Pro per abilitare l&apos;analisi del rischio.
             </p>
           </div>
         )}
@@ -102,7 +102,7 @@ export function RiskScoreWidget() {
               Analisi del rischio non disponibile
             </p>
             <p className="text-xs text-muted-foreground">
-              Verifica che il backend e il servizio di previsione siano attivi
+              Riprova tra qualche istante.
             </p>
           </div>
         )}

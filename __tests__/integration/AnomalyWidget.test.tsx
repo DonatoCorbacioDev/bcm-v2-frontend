@@ -46,7 +46,7 @@ describe('AnomalyWidget', () => {
     (api.get as jest.Mock).mockRejectedValue(new Error('Network Error'));
     render(<AnomalyWidget />, { wrapper: createWrapper() });
     expect(await screen.findByText(/rilevamento anomalie non disponibile/i)).toBeInTheDocument();
-    expect(screen.getByText(/verifica che il servizio ml sia attivo/i)).toBeInTheDocument();
+    expect(screen.getByText(/riprova tra qualche istante/i)).toBeInTheDocument();
   });
 
   it('shows green empty state when no anomalies', async () => {

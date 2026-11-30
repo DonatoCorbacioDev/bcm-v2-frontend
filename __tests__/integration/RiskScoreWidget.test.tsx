@@ -36,7 +36,7 @@ describe('RiskScoreWidget', () => {
     (api.get as jest.Mock).mockRejectedValue(new Error('Network Error'));
     render(<RiskScoreWidget />, { wrapper: createWrapper() });
     expect(await screen.findByText(/analisi del rischio non disponibile/i)).toBeInTheDocument();
-    expect(screen.getByText(/verifica che il backend e il servizio di previsione/i)).toBeInTheDocument();
+    expect(screen.getByText(/riprova tra qualche istante/i)).toBeInTheDocument();
   });
 
   it('shows an upgrade message when the FREE tier blocks ML access (403)', async () => {

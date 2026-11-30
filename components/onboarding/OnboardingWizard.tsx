@@ -210,7 +210,7 @@ function BusinessAreaStep({
         <div>
           <h2 className="font-semibold">Crea un reparto</h2>
           <p className="text-sm text-muted-foreground">
-            Le aree raggruppano i contratti per settore o dipartimento
+            Le aree raggruppano i contratti per settore o dipartimento.
           </p>
         </div>
       </div>
@@ -321,7 +321,7 @@ function ManagerStep({
             {managers.length > 0 ? "Chi segue i contratti" : "Aggiungi il primo responsabile"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Il responsabile viene assegnato ai contratti e riceve le notifiche di scadenza
+            Il responsabile viene assegnato ai contratti e riceve le notifiche di scadenza.
           </p>
         </div>
       </div>

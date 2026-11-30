@@ -112,7 +112,7 @@ export default function ManagerTable({ onEditClick }: ManagerTableProps) {
     return (
       <div className="text-center py-12 bg-card rounded-lg border border-border">
         <p className="text-destructive">Impossibile caricare i responsabili</p>
-        <p className="text-sm text-muted-foreground mt-2">Controlla API / rete</p>
+        <p className="text-sm text-muted-foreground mt-2">Riprova tra qualche istante.</p>
       </div>
     );
   }
@@ -122,7 +122,7 @@ export default function ManagerTable({ onEditClick }: ManagerTableProps) {
       <div className="text-center py-12 bg-card rounded-lg border border-border">
         <p className="text-muted-foreground">Nessun responsabile trovato</p>
         <p className="text-sm text-muted-foreground mt-2">
-          Crea il tuo primo responsabile per iniziare
+          Crea il tuo primo responsabile per iniziare.
         </p>
       </div>
     );

@@ -86,7 +86,7 @@ export function SubscribeCalendar() {
       {connected && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--status-green-bg)] px-3 py-1.5 text-sm text-[var(--status-green-fg)]">
           <Check className="h-4 w-4" aria-hidden="true" />
-          Collegato: le scadenze arrivano nel tuo calendario
+          Collegato: le scadenze arrivano nel tuo calendario.
         </p>
       )}
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

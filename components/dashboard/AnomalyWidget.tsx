@@ -59,7 +59,7 @@ export function AnomalyWidget() {
               Funzionalità non disponibile nel piano Free
             </p>
             <p className="text-xs text-muted-foreground">
-              Passa al piano Pro per abilitare il rilevamento anomalie
+              Passa al piano Pro per abilitare il rilevamento anomalie.
             </p>
           </div>
         )}
@@ -71,7 +71,7 @@ export function AnomalyWidget() {
               Rilevamento anomalie non disponibile
             </p>
             <p className="text-xs text-muted-foreground">
-              Verifica che il servizio ML sia attivo
+              Riprova tra qualche istante.
             </p>
           </div>
         )}

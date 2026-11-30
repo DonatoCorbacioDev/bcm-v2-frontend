@@ -58,7 +58,7 @@ export default function CounterpartyDetailPage() {
           Torna alle controparti
         </Button>
         <div className="text-center py-12 bg-destructive/10 rounded-lg border border-destructive/30">
-          <p className="text-destructive">Controparte non trovata o errore nel caricamento dei dati</p>
+          <p className="text-destructive">Controparte non trovata, oppure non è stato possibile caricarla.</p>
         </div>
       </div>
     );

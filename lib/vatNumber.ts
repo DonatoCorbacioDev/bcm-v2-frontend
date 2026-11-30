@@ -49,3 +49,20 @@ export function isValidPostalCode(postalCode: string, country: string | undefine
   const c = (country ?? "").trim().toUpperCase();
   return (c !== "" && c !== "IT") || /^\d{5}$/.test(cap);
 }
+
+/**
+ * A VAT number as BCM compares it, the same rule as the backend
+ * (CounterpartyService.vatKey): no spaces, upper case, "IT" dropped from an
+ * Italian one, so "IT01234567890" and "0123 4567 890" are one company.
+ * Null when blank.
+ */
+export function vatKey(raw: string | null | undefined): string | null {
+  const normalized = (raw ?? "").replace(/\s+/g, "").toUpperCase();
+  if (normalized === "") return null;
+  return /^IT[0-9]{11}$/.test(normalized) ? normalized.slice(2) : normalized;
+}
+
+/** A company name as compared for a "same name" warning: case, spaces and punctuation aside. */
+export function nameKey(raw: string | null | undefined): string {
+  return (raw ?? "").toLocaleLowerCase("it").replace(/[^\p{L}\p{N}]+/gu, "");
+}

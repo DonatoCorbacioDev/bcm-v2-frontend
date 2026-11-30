@@ -229,10 +229,35 @@ describe('BusinessAreaForm', () => {
 describe('CounterpartyForm', () => {
   const onClose = jest.fn();
   const onSuccess = jest.fn();
+  const ferri = { id: uid(70), name: 'Ferri & Associati S.r.l.', type: 'SUPPLIER', vatNumber: 'IT01234567890' };
 
   beforeEach(() => {
     jest.clearAllMocks();
     (useUpsertCounterparty as jest.Mock).mockReturnValue(mockMutation());
+    (useCounterparties as jest.Mock).mockReturnValue({ data: [ferri], isLoading: false, isError: false });
+  });
+
+  it('refuses the VAT number of another counterparty, with a link to it, whatever the prefix and spaces', async () => {
+    render(<CounterpartyForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
+    await userEvent.type(screen.getByLabelText(/partita iva/i), '0123 4567 890');
+
+    expect(screen.getByText(/esiste già «ferri & associati s\.r\.l\.» con questa partita iva/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /apri la scheda/i })).toHaveAttribute('href', `/counterparties/${uid(70)}`);
+    expect(screen.getByRole('button', { name: /crea/i })).toBeDisabled();
+  });
+
+  it('only warns about the same name: two companies can be called alike', async () => {
+    render(<CounterpartyForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
+    await userEvent.type(screen.getByLabelText(/^nome/i), 'ferri & associati srl');
+
+    expect(screen.getByText(/esiste già una controparte con questo nome/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /crea/i })).toBeEnabled();
+  });
+
+  it('does not see a counterparty as a duplicate of itself when editing it', () => {
+    render(<CounterpartyForm onClose={onClose} onSuccess={onSuccess} counterparty={ferri as never} />, { wrapper: createWrapper() });
+
+    expect(screen.queryByText(/esiste già/i)).not.toBeInTheDocument();
   });
 
   it('renders Create button in create mode', () => {

@@ -3,11 +3,14 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 
-import { Controller, useForm } from "react-hook-form";
+import Link from "next/link";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { counterpartySchema, type CounterpartyFormData } from "@/lib/validations/counterparty.schema";
 import { useUpsertCounterparty } from "@/hooks/useUpsertCounterparty";
+import { useCounterparties } from "@/hooks/useCounterparties";
+import { nameKey, vatKey } from "@/lib/vatNumber";
 import type { Counterparty } from "@/types";
 
 import { Button } from "@/components/ui/button";
@@ -69,6 +72,18 @@ export default function CounterpartyForm({ onClose, onSuccess, counterparty }: C
         },
   });
 
+  // One company, one card. The same VAT number as another counterparty is
+  // refused (the backend refuses it too: invoices are matched by VAT
+  // number); the same name only warns, two companies can be called alike.
+  const { data: others = [] } = useCounterparties();
+  const watchedName = useWatch({ control, name: "name" });
+  const watchedVat = useWatch({ control, name: "vatNumber" });
+  const otherCards = others.filter((c) => c.id !== counterparty?.id);
+  const ownVat = vatKey(watchedVat);
+  const sameVat = ownVat ? otherCards.find((c) => vatKey(c.vatNumber) === ownVat) : undefined;
+  const ownName = nameKey(watchedName);
+  const sameName = !sameVat && ownName.length >= 3 ? otherCards.find((c) => nameKey(c.name) === ownName) : undefined;
+
   const onSubmit = async (data: CounterpartyFormData) => {
     try {
       await upsertMutation.mutateAsync({
@@ -95,8 +110,15 @@ export default function CounterpartyForm({ onClose, onSuccess, counterparty }: C
         <Label htmlFor="name">
           Nome <span className="text-destructive">*</span>
         </Label>
-        <Input id="name" {...register("name")} placeholder="Es. Alfa Srl" />
+        <Input id="name" {...register("name")} placeholder="Es. Alfa Srl" aria-describedby={sameName ? "same-name" : undefined} />
         {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+        {sameName && (
+          <p id="same-name" className="text-sm text-[var(--status-amber-fg)]">
+            Esiste già una controparte con questo nome.{" "}
+            <Link href={`/counterparties/${sameName.id}`} className="font-medium underline underline-offset-4">Apri la scheda</Link>
+            {" "}oppure salva se è un&apos;altra azienda.
+          </p>
+        )}
       </div>
 
       <Controller
@@ -125,8 +147,20 @@ export default function CounterpartyForm({ onClose, onSuccess, counterparty }: C
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="vatNumber">Partita IVA</Label>
-          <Input id="vatNumber" {...register("vatNumber")} placeholder="es. IT01234567890" />
+          <Input
+            id="vatNumber"
+            {...register("vatNumber")}
+            placeholder="es. IT01234567890"
+            aria-invalid={sameVat ? true : undefined}
+            aria-describedby={sameVat ? "same-vat" : undefined}
+          />
           {errors.vatNumber && <p className="text-sm text-destructive">{errors.vatNumber.message}</p>}
+          {sameVat && (
+            <p id="same-vat" className="text-sm text-destructive">
+              Esiste già «{sameVat.name}» con questa partita IVA.{" "}
+              <Link href={`/counterparties/${sameVat.id}`} className="font-medium underline underline-offset-4">Apri la scheda</Link>
+            </p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="taxCode">Codice fiscale</Label>
@@ -196,7 +230,7 @@ export default function CounterpartyForm({ onClose, onSuccess, counterparty }: C
         <Button type="button" variant="outline" onClick={onClose}>
           Annulla
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || Boolean(sameVat)}>
           {(() => {
             /* istanbul ignore next */
             if (isSubmitting) return "Salvataggio...";

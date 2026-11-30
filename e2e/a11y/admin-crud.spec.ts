@@ -44,7 +44,8 @@ test.describe("Accessibility: admin CRUD pages", () => {
   test("financial types page has no detectable axe violations", async ({ page }) => {
     await page.goto("/financial-types");
     await expect(page.getByRole("heading", { name: "Categorie di costo e ricavo" })).toBeVisible();
-    await expect(page.getByRole("table")).toBeVisible();
+    // Costs and revenues in two groups, each with its table, and the suggested categories above.
+    await expect(page.getByRole("region", { name: "Costi" }).getByRole("table")).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
@@ -80,7 +81,9 @@ test.describe("Accessibility: admin CRUD pages", () => {
   test("organization page has no detectable axe violations", async ({ page }) => {
     await page.goto("/organization");
     await expect(page.getByRole("heading", { name: "Organizzazione", exact: true })).toBeVisible();
-    await expect(page.getByLabel("IBAN")).toBeVisible();
+    // The paying account is optional and closed until asked for: open it, so the form is checked too.
+    await page.getByRole("button", { name: "Imposta ora" }).click();
+    await expect(page.getByLabel("IBAN", { exact: true })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

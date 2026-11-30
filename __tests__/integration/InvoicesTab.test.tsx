@@ -256,8 +256,21 @@ describe('InvoicesTab', () => {
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(['content'], 'document.pdf', { type: 'application/pdf' });
     fireEvent.change(input, { target: { files: [file] } });
-    expect(toast.error).toHaveBeenCalledWith('Sono ammessi solo file XML');
+    expect(toast.error).toHaveBeenCalledWith('Sono ammessi solo file XML FatturaPA, anche firmati (.p7m)');
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('uploads a signed invoice (.xml.p7m), in capitals too, as it comes from the SdI', async () => {
+    mockApiGet({ invoices: [] });
+    (api.post as jest.Mock).mockResolvedValue({ data: invoice });
+    renderTab();
+    expect(await screen.findByText(/carica fattura/i)).toBeInTheDocument();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAttribute('accept', '.xml,.p7m');
+    const file = new File(['firmata'], 'IT01234567890_00001.XML.P7M', { type: 'application/pkcs7-mime' });
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(api.post).toHaveBeenCalled());
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('uploads a valid XML file and shows success toast', async () => {

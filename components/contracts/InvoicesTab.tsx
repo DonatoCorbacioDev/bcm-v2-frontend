@@ -298,8 +298,9 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.name.endsWith(".xml")) {
-      toast.error("Sono ammessi solo file XML");
+    // The XML, or the same XML signed (.xml.p7m, as it comes from the SdI or an accountant); any case.
+    if (!/\.(xml|p7m)$/i.test(file.name)) {
+      toast.error("Sono ammessi solo file XML FatturaPA, anche firmati (.p7m)");
       /* istanbul ignore next */
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
@@ -351,7 +352,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
         <input
           ref={fileInputRef}
           type="file"
-          accept=".xml"
+          accept=".xml,.p7m"
           className="hidden"
           onChange={handleFileChange}
         />
@@ -367,7 +368,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
           )}
           {uploadMutation.isPending ? "Caricamento..." : "Carica fattura"}
         </Button>
-        <span className="text-xs text-muted-foreground">Solo XML FatturaPA</span>
+        <span className="text-xs text-muted-foreground">XML FatturaPA, anche firmato (.p7m)</span>
         {selectedIds.length > 0 && (
           // The transfer gets its own panel: date, paying account and button, together.
           <div className="mt-1 flex basis-full flex-wrap items-start gap-4 rounded-lg border border-border bg-muted/30 p-4">

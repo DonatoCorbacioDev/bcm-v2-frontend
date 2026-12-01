@@ -20,7 +20,8 @@ export function cancellationLetter(contract: Contract, senderName: string | null
   const sender = senderName?.trim() || "[ragione sociale della tua azienda]";
   const supplier = contract.counterparty?.name ?? "[fornitore]";
   const what = contract.projectName ? ` "${contract.projectName}"` : "";
-  const subject = `Disdetta del contratto ${contract.contractNumber}${contract.projectName ? ` - ${contract.projectName}` : ""}`;
+  const project = contract.projectName ? " - " + contract.projectName : "";
+  const subject = `Disdetta del contratto ${contract.contractNumber}${project}`;
 
   const notice = contract.noticeDays
     ? `nel rispetto del preavviso di ${contract.noticeDays} giorni previsto dal contratto`

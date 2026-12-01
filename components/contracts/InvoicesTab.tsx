@@ -401,12 +401,14 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                   ? <p id="payer-iban-error" className="text-sm text-destructive">{payerIbanError}</p>
                   : <p className="text-xs text-muted-foreground">Il tuo IBAN: lo ricordiamo per le prossime volte.</p>}
               </div>
-            ) : isAdmin && organization?.iban ? (
-              <span className="text-sm text-muted-foreground">
-                Dal conto <span className="font-mono">{organization.iban}</span>{" "}
-                <Link href="/organization#conto-bonifici" className="font-medium text-primary underline-offset-4 hover:underline">Cambia</Link>
-              </span>
-            ) : null}
+            ) : (
+              isAdmin && organization?.iban && (
+                <span className="text-sm text-muted-foreground">
+                  Dal conto <span className="font-mono">{organization.iban}</span>{" "}
+                  <Link href="/organization#conto-bonifici" className="font-medium text-primary underline-offset-4 hover:underline">Cambia</Link>
+                </span>
+              )
+            )}
             <Button
               onClick={() => generateSepaMutation.mutate(selectedIds)}
               disabled={generateSepaMutation.isPending || !executionDateInput || (needsPayerIban && payerIbanInput.trim() === "")}

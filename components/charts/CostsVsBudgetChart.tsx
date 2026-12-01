@@ -5,7 +5,20 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 import { useEffect, useRef, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Rectangle,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+  type LabelProps,
+} from "recharts";
 import {
   CHART_GRID_OPACITY,
   CHART_GRID_STROKE,
@@ -47,6 +60,28 @@ function euro(v: number, locale: "it" | "en", compact: boolean): string {
 const OVER = "var(--status-amber-mark)";
 const OVER_TEXT = "var(--status-amber-fg)";
 const WITHIN = "var(--chart-1)";
+
+/** A month as drawn: whether it went over the budget, and by how much ("+600 €"), worked out once. */
+interface BarPoint extends MonthCost {
+  readonly over: boolean;
+  readonly overText: string | null;
+}
+
+/** A month's bar: the months within budget stay quiet, so the ones over it stand out. */
+function BudgetBar(props: BarShapeProps) {
+  const over = Boolean((props.payload as BarPoint | undefined)?.over);
+  return <Rectangle {...props} fill={over ? OVER : WITHIN} fillOpacity={over ? 1 : 0.4} />;
+}
+
+/** How much a month went over, above its bar; drawn by hand, as the default label wraps at the bar's width. */
+function OverLabel({ x, y, width, value }: LabelProps) {
+  if (value == null || value === "") return null;
+  return (
+    <text x={Number(x) + Number(width) / 2} y={Number(y) - 6} textAnchor="middle" fill={OVER_TEXT} fontSize={12} fontWeight={600}>
+      {value}
+    </text>
+  );
+}
 
 /** "4,5k €" from 1000 up, "800 €" below. */
 export function compactEuro(v: number): string {
@@ -94,6 +129,11 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: C
   const over = data.filter((d) => d.cost > budget).map((d) => d.label);
   const ticks = axisTicks(Math.max(budget, ...data.map((d) => d.cost)) * 1.1);
   const overBy = (v: number) => `+${euro(v - budget, locale, false)}`;
+  const bars: BarPoint[] = data.map((d) => ({ ...d, over: d.cost > budget, overText: d.cost > budget ? overBy(d.cost) : null }));
+  const tooltipText = (v: number) => {
+    const amount = euro(v, locale, false);
+    return v > budget ? `${amount}, ${overBy(v)} ${words.overBudget}` : amount;
+  };
 
   return (
     <div>
@@ -102,7 +142,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: C
           <div className="h-full rounded-md bg-muted/50" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={[...data]} margin={{ top: 22, right: 4, left: -8, bottom: 0 }} barCategoryGap="38%">
+            <BarChart data={bars} margin={{ top: 22, right: 4, left: -8, bottom: 0 }} barCategoryGap="38%">
               <CartesianGrid horizontal vertical={false} stroke={CHART_GRID_STROKE} strokeOpacity={CHART_GRID_OPACITY} />
               <XAxis dataKey="label" tick={CHART_TICK_STYLE} axisLine={false} tickLine={false} />
               <YAxis
@@ -118,7 +158,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: C
                 cursor={{ fill: "var(--muted)", opacity: 0.5 }}
                 formatter={(value) => {
                   const v = value as number;
-                  return [`${euro(v, locale, false)}${v > budget ? `, ${overBy(v)} ${words.overBudget}` : ""}`, words.costs];
+                  return [tooltipText(v), words.costs];
                 }}
                 contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
                 labelStyle={CHART_TOOLTIP_LABEL_STYLE}
@@ -131,24 +171,14 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: C
                 strokeDasharray="5 4"
                 label={{ value: "Budget", position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 12, dy: -16 }}
               />
-              <Bar dataKey="cost" radius={[4, 4, 0, 0]} isAnimationActive={view === "rising"} animationDuration={700}>
-                {data.map((d) => (
-                  // The months within budget stay quiet, so the ones over it stand out.
-                  <Cell key={d.label} fill={d.cost > budget ? OVER : WITHIN} fillOpacity={d.cost > budget ? 1 : 0.4} />
-                ))}
-                <LabelList
-                  dataKey="cost"
-                  // Drawn by hand: the default label wraps at the bar's width ("+600" / "€").
-                  content={({ x, y, width, value }) => {
-                    const v = Number(value);
-                    if (!(v > budget)) return null;
-                    return (
-                      <text x={Number(x) + Number(width) / 2} y={Number(y) - 6} textAnchor="middle" fill={OVER_TEXT} fontSize={12} fontWeight={600}>
-                        {overBy(v)}
-                      </text>
-                    );
-                  }}
-                />
+              <Bar
+                dataKey="cost"
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={view === "rising"}
+                animationDuration={700}
+                shape={BudgetBar}
+              >
+                <LabelList dataKey="overText" content={OverLabel} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -157,7 +187,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: C
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2">
           <span className="inline-block h-0 w-5 border-t-2 border-dashed border-foreground/60" aria-hidden="true" />
-          Budget {euro(budget, locale, true)} {words.perMonth}
+          <span>Budget {euro(budget, locale, true)} {words.perMonth}</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="inline-block h-3 w-3 rounded-full" style={{ background: OVER }} aria-hidden="true" />

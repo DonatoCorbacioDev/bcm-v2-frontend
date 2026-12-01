@@ -100,14 +100,14 @@ export function ContractTimeline({ startDate, endDate, noticeDeadline, renewalMo
         <div>
           <dt className="flex items-center gap-2 text-muted-foreground">
             <span className="inline-block h-2 w-5 rounded-full bg-primary" aria-hidden="true" />
-            Avvisi via email
+            <span>Avvisi via email</span>
           </dt>
           <dd className="font-medium text-foreground">Dal {longDate(alertsFrom)}, a 30, 14, 7 e 1 giorno</dd>
         </div>
         <div>
           <dt className="flex items-center gap-2 text-muted-foreground">
             <span className="inline-block h-3 w-3 rounded-full bg-[var(--status-red-mark)]" aria-hidden="true" />
-            Ultimo giorno per disdire
+            <span>Ultimo giorno per disdire</span>
           </dt>
           <dd className={`font-medium ${daysLeft >= 0 ? "text-[var(--status-red-fg)]" : "text-foreground"}`}>
             {longDate(deadline)}, {deadlineText}

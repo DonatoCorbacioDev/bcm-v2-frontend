@@ -83,6 +83,101 @@ function renewalLabel(months: number | null | undefined): string {
   return `Tacito, per ${months} ${unit}`;
 }
 
+/** The renewal as written in the contract's details: tacit (and for how long), none, or not given. */
+function autoRenewLabel(contract: Contract): string {
+  if (contract.autoRenew === true) return renewalLabel(contract.renewalMonths);
+  return contract.autoRenew === false ? "Non si rinnova" : "Non indicato";
+}
+
+/** "Rigenera importi previsti", for an admin, on a contract that has what the amounts are generated from. */
+function RegenerateButton({ shown, pending, onClick }: Readonly<{ shown: boolean; pending: boolean; onClick: () => void }>) {
+  if (!shown) return null;
+  return (
+    <div className="flex justify-end mb-4">
+      <Button variant="outline" size="sm" onClick={onClick} disabled={pending}>
+        {pending ? "Rigenerazione..." : "Rigenera importi previsti"}
+      </Button>
+    </div>
+  );
+}
+
+/** Whether the approval stage is shown: past the draft, and only "in review" while the workflow is switched off. */
+function showsStageBadge(stage: Contract["workflowStage"]): stage is NonNullable<Contract["workflowStage"]> {
+  if (!stage || stage === "DRAFT") return false;
+  return SHOW_APPROVAL_WORKFLOW || stage === "IN_REVIEW";
+}
+
+/** The tab an arrow, Home or End key moves to (the WAI-ARIA tabs pattern), or null for any other key. */
+function tabAfterKey(ids: readonly Tab[], active: Tab, key: string): Tab | null {
+  const current = ids.indexOf(active);
+  const targets: Record<string, number> = {
+    ArrowRight: (current + 1) % ids.length,
+    ArrowLeft: (current - 1 + ids.length) % ids.length,
+    Home: 0,
+    End: ids.length - 1,
+  };
+  return key in targets ? ids[targets[key]] : null;
+}
+
+/** Whether the contract has what the expected amounts are generated from: a category, a yearly value and a frequency. */
+function hasAmountTerms(contract: Contract | undefined): boolean {
+  return Boolean(contract?.financialTypeId && contract?.annualValue && contract?.billingFrequency);
+}
+
+/** The tab the page opens on: the one a link asks for (?tab=invoices), else the invoices. */
+function initialTab(requested: string | null): Tab {
+  return requested && TABS.has(requested) ? (requested as Tab) : "invoices";
+}
+
+/**
+ * Four eyes (backend ContractWorkflowService): an approver who is not an
+ * admin can't decide on a contract assigned to them or submitted by them.
+ */
+function leftToAnotherApprover(
+  isAdmin: boolean,
+  user: { managerId?: string | null; username?: string } | null | undefined,
+  contract: Contract | undefined,
+  lastSubmitter: string | undefined,
+): boolean {
+  if (isAdmin || !contract) return false;
+  const assignedToThem = Boolean(user?.managerId) && user?.managerId === contract.managerId;
+  const submittedByThem = lastSubmitter !== undefined && lastSubmitter === user?.username;
+  return assignedToThem || submittedByThem;
+}
+
+/**
+ * The totals of the expected amounts, only for what the contract has: a
+ * supplier contract has no revenue, and a "margin" of minus its costs said
+ * nothing true.
+ */
+function amountTotals(rows: readonly FinancialValue[]): { label: string; value: number }[] {
+  const sum = (category: string) =>
+    rows.filter((fv) => fv.category === category).reduce((total, fv) => total + (fv.financialAmount || 0), 0);
+  const revenue = sum("REVENUE");
+  const cost = sum("COST");
+  const totals: { label: string; value: number }[] = [];
+  if (revenue > 0) totals.push({ label: "Totale ricavi", value: revenue });
+  if (cost > 0) totals.push({ label: "Totale costi", value: cost });
+  if (revenue > 0 && cost > 0) totals.push({ label: "Margine netto", value: revenue - cost });
+  return totals;
+}
+
+/** The supplier invoice matched (or suggested) for a month's instalment, or why there is none. */
+function InstalmentInvoice({ invoice, missing }: Readonly<{ invoice: ElectronicInvoice | undefined; missing: boolean }>) {
+  if (invoice) {
+    const confirmed = invoice.matchStatus === "CONFIRMED";
+    return (
+      <span className="inline-flex items-center gap-2">
+        <span className="font-medium text-foreground">{invoice.invoiceNumber ?? "Fattura"}</span>
+        <Badge variant={confirmed ? "success" : "warning"} className="text-xs">
+          {confirmed ? "Abbinata" : "Da confermare"}
+        </Badge>
+      </span>
+    );
+  }
+  return <span className="text-muted-foreground">{missing ? "Nessuna fattura" : "—"}</span>;
+}
+
 export default function ContractDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -95,10 +190,7 @@ export default function ContractDetailPage() {
   const { data: contract, isLoading, isError } = useContract(contractId);
   // Deep link from the home page (?tab=invoices) opens that tab first.
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<Tab>(() => {
-    const requested = searchParams.get("tab");
-    return requested && TABS.has(requested) ? (requested as Tab) : "invoices";
-  });
+  const [activeTab, setActiveTab] = useState<Tab>(() => initialTab(searchParams.get("tab")));
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [ibanCheckInvoice, setIbanCheckInvoice] = useState<ElectronicInvoice | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -115,12 +207,8 @@ export default function ContractDetailPage() {
     enabled: !!contractId,
   });
 
-  // Four eyes (backend ContractWorkflowService): an approver who is not an
-  // admin can't decide on a contract assigned to them or submitted by them.
-  const lastSubmitter = workflowEvents?.filter((e) => e.action === "SUBMIT").at(-1)?.actorUsername;
-  const needsAnotherApprover = !isAdmin && Boolean(contract) && (
-    (Boolean(user?.managerId) && user?.managerId === contract?.managerId) || (lastSubmitter !== undefined && lastSubmitter === user?.username)
-  );
+  const lastSubmitter = workflowEvents?.findLast((e) => e.action === "SUBMIT")?.actorUsername;
+  const needsAnotherApprover = leftToAnotherApprover(isAdmin, user, contract, lastSubmitter);
 
   const invalidateWorkflow = () => {
     void queryClient.invalidateQueries({ queryKey: contractsQueryKeys.detail(contractId) });
@@ -291,40 +379,22 @@ export default function ContractDetailPage() {
 
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    const ids = tabs.map((tab) => tab.id);
-    const current = ids.indexOf(activeTab);
-    const targets: Record<string, number> = {
-      ArrowRight: (current + 1) % ids.length,
-      ArrowLeft: (current - 1 + ids.length) % ids.length,
-      Home: 0,
-      End: ids.length - 1,
-    };
-    if (!(event.key in targets)) return;
+    const next = tabAfterKey(tabs.map((tab) => tab.id), activeTab, event.key);
+    if (!next) return;
     event.preventDefault();
-    const next = ids[targets[event.key]];
     setActiveTab(next);
     tabRefs.current[next]?.focus();
   };
 
-  const hasFinancialTerms = Boolean(
-    contract?.financialTypeId && contract?.annualValue && contract?.billingFrequency
-  );
+  const hasFinancialTerms = hasAmountTerms(contract);
 
-  const renderRegenerateButton = () => {
-    if (!isAdmin || !hasFinancialTerms) return null;
-    return (
-      <div className="flex justify-end mb-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => regenerateFinancialValuesMutation.mutate()}
-          disabled={regenerateFinancialValuesMutation.isPending}
-        >
-          {regenerateFinancialValuesMutation.isPending ? "Rigenerazione..." : "Rigenera importi previsti"}
-        </Button>
-      </div>
-    );
-  };
+  const renderRegenerateButton = () => (
+    <RegenerateButton
+      shown={isAdmin && hasFinancialTerms}
+      pending={regenerateFinancialValuesMutation.isPending}
+      onClick={() => regenerateFinancialValuesMutation.mutate()}
+    />
+  );
 
   const renderFinancialValues = () => {
     if (isLoadingFinancials) {
@@ -355,15 +425,7 @@ export default function ContractDetailPage() {
     // In calendar order: the rows came in the order they were stored, so
     // December 2025 could follow November 2026.
     const rows = [...financialValues].sort((a, b) => a.year - b.year || a.month - b.month);
-    const totalRevenue = rows.filter((fv) => fv.category === "REVENUE").reduce((sum, fv) => sum + (fv.financialAmount || 0), 0);
-    const totalCost = rows.filter((fv) => fv.category === "COST").reduce((sum, fv) => sum + (fv.financialAmount || 0), 0);
-    // Totals only for what the contract has: a supplier contract has no
-    // revenue, and a "margin" of minus its costs said nothing true.
-    const totals = [
-      ...(totalRevenue > 0 ? [{ label: "Totale ricavi", value: totalRevenue }] : []),
-      ...(totalCost > 0 ? [{ label: "Totale costi", value: totalCost }] : []),
-      ...(totalRevenue > 0 && totalCost > 0 ? [{ label: "Margine netto", value: totalRevenue - totalCost }] : []),
-    ];
+    const totals = amountTotals(rows);
     const now = new Date();
     const thisMonth = now.getFullYear() * 12 + now.getMonth();
     const th = "px-4 py-3 text-left text-xs font-medium text-muted-foreground";
@@ -398,18 +460,7 @@ export default function ContractDetailPage() {
                     {formatMoney(fv.financialAmount ?? 0)}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm">
-                    {invoice ? (
-                      <span className="inline-flex items-center gap-2">
-                        <span className="font-medium text-foreground">{invoice.invoiceNumber ?? "Fattura"}</span>
-                        <Badge variant={invoice.matchStatus === "CONFIRMED" ? "success" : "warning"} className="text-xs">
-                          {invoice.matchStatus === "CONFIRMED" ? "Abbinata" : "Da confermare"}
-                        </Badge>
-                      </span>
-                    ) : fv.category === "COST" && past ? (
-                      <span className="text-muted-foreground">Nessuna fattura</span>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
+                    <InstalmentInvoice invoice={invoice} missing={fv.category === "COST" && past} />
                   </td>
                   <td className="hidden md:table-cell px-4 py-3 whitespace-nowrap text-sm text-muted-foreground">
                     {fv.source ? FINANCIAL_VALUE_SOURCE_LABELS[fv.source] : FINANCIAL_VALUE_SOURCE_LABELS.MANUAL}
@@ -582,7 +633,7 @@ export default function ContractDetailPage() {
             )}
             <Badge variant={getContractStatusVariant(contract.status)}>{CONTRACT_STATUS_LABELS[contract.status] ?? contract.status}</Badge>
             <ExpiringSoonBadge contract={contract} showDays />
-            {contract.workflowStage && contract.workflowStage !== "DRAFT" && (SHOW_APPROVAL_WORKFLOW || contract.workflowStage === "IN_REVIEW") && (
+            {showsStageBadge(contract.workflowStage) && (
               <Badge variant={(WORKFLOW_STAGE_CONFIG[contract.workflowStage] ?? WORKFLOW_STAGE_CONFIG.DRAFT).variant}>
                 {(WORKFLOW_STAGE_CONFIG[contract.workflowStage] ?? WORKFLOW_STAGE_CONFIG.DRAFT).label}
               </Badge>
@@ -762,7 +813,7 @@ export default function ContractDetailPage() {
             <div>
               <dt className="text-muted-foreground">Rinnovo</dt>
               <dd className="font-medium text-foreground">
-                {contract.autoRenew === true ? renewalLabel(contract.renewalMonths) : contract.autoRenew === false ? "Non si rinnova" : "Non indicato"}
+                {autoRenewLabel(contract)}
               </dd>
               {contract.autoRenew === true && (
                 <dd className="text-muted-foreground">

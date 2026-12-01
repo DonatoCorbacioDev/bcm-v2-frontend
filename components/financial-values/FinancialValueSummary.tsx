@@ -158,11 +158,11 @@ export default function FinancialValueSummary({
       <dl className="grid divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
           <dt className="text-sm text-muted-foreground">{year === null ? "Costi (tutti gli anni)" : `Costi ${year}`}</dt>
-          <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{isLoading ? <span role="status" aria-label="Caricamento">…</span> : formatTotal(costTotal)}</dd>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{isLoading ? <output aria-label="Caricamento">…</output> : formatTotal(costTotal)}</dd>
         </div>
         <div className="px-5 py-4">
           <dt className="text-sm text-muted-foreground">{year === null ? "Ricavi (tutti gli anni)" : `Ricavi ${year}`}</dt>
-          <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{isLoading ? <span role="status" aria-label="Caricamento">…</span> : formatTotal(revenueTotal)}</dd>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{isLoading ? <output aria-label="Caricamento">…</output> : formatTotal(revenueTotal)}</dd>
         </div>
       </dl>
 

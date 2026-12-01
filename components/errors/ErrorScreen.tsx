@@ -15,11 +15,11 @@ export function ErrorScreen({
   title,
   description,
   action,
-}: {
+}: Readonly<{
   title: string;
   description: string;
   action?: ReactNode;
-}) {
+}>) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
       <div className="w-full max-w-md text-center">

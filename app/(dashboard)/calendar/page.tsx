@@ -46,6 +46,12 @@ function EntryLink({ entry, compact = false }: { readonly entry: CalendarEntry; 
  * last day to cancel, amber an end date, grey the day a contract renews.
  * A grid on a wide screen, a list of days on a phone.
  */
+/** A day's number in the grid: today ringed, the days of the next or last month muted. */
+function dayNumberClass(isToday: boolean, inMonth: boolean): string {
+  if (isToday) return "inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground";
+  return inMonth ? "text-foreground" : "text-muted-foreground";
+}
+
 export default function CalendarPage() {
   const today = new Date();
   const [cursor, setCursor] = useState(() => ({ year: today.getFullYear(), month: today.getMonth() }));
@@ -138,7 +144,7 @@ export default function CalendarPage() {
               return (
                 <div key={iso} className={`min-h-28 space-y-1 border-r border-border p-2 last:border-r-0 ${inMonth ? "" : "bg-muted/50"}`}>
                   <p
-                    className={`text-xs tabular-nums ${iso === todayIso ? "inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground" : inMonth ? "text-foreground" : "text-muted-foreground"}`}
+                    className={`text-xs tabular-nums ${dayNumberClass(iso === todayIso, inMonth)}`}
                     aria-label={iso === todayIso ? "Oggi" : undefined}
                   >
                     {day.getDate()}

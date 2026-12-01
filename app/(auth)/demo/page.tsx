@@ -57,7 +57,7 @@ export default function DemoPage() {
             </div>
           </>
         ) : (
-          <p className="mt-5 text-sm text-muted-foreground" role="status">Apro la demo…</p>
+          <output className="mt-5 block text-sm text-muted-foreground">Apro la demo…</output>
         )}
       </div>
     </main>

@@ -15,6 +15,20 @@ export const VAT_NUMBER_INVALID =
 export const VAT_NUMBER_WRONG_CHECK_DIGIT =
   "Questa partita IVA non esiste: controlla di averla copiata giusta (l'ultima cifra non corrisponde alle altre)";
 
+/** The last of an Italian VAT number's 11 digits checks the other ten (Luhn: every second digit doubled). */
+function checkDigitMatches(digits: string): boolean {
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    let d = Number(digits[i]);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return (10 - (sum % 10)) % 10 === Number(digits[10]);
+}
+
 /** Why a VAT number is refused, or null when it is well formed (blank is refused). */
 export function vatNumberViolation(raw: string): string | null {
   const vat = raw.replace(/\s+/g, "").toUpperCase();
@@ -22,16 +36,7 @@ export function vatNumberViolation(raw: string): string | null {
   if (/^(IT)?\d+$/.test(vat)) {
     const digits = vat.startsWith("IT") ? vat.slice(2) : vat;
     if (digits.length !== 11 || /^0+$/.test(digits)) return VAT_NUMBER_INVALID;
-    let sum = 0;
-    for (let i = 0; i < 10; i++) {
-      let d = Number(digits[i]);
-      if (i % 2 === 1) {
-        d *= 2;
-        if (d > 9) d -= 9;
-      }
-      sum += d;
-    }
-    return (10 - (sum % 10)) % 10 === Number(digits[10]) ? null : VAT_NUMBER_WRONG_CHECK_DIGIT;
+    return checkDigitMatches(digits) ? null : VAT_NUMBER_WRONG_CHECK_DIGIT;
   }
   return /^[A-Z]{2}[A-Z0-9]{2,13}$/.test(vat) ? null : VAT_NUMBER_INVALID;
 }
@@ -59,7 +64,7 @@ export function isValidPostalCode(postalCode: string, country: string | undefine
 export function vatKey(raw: string | null | undefined): string | null {
   const normalized = (raw ?? "").replace(/\s+/g, "").toUpperCase();
   if (normalized === "") return null;
-  return /^IT[0-9]{11}$/.test(normalized) ? normalized.slice(2) : normalized;
+  return /^IT\d{11}$/.test(normalized) ? normalized.slice(2) : normalized;
 }
 
 /** A company name as compared for a "same name" warning: case, spaces and punctuation aside. */

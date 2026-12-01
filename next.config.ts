@@ -16,9 +16,7 @@ const nextConfig: NextConfig = {
   // The one header every response needs, static files included (OWASP ASVS
   // 3.4.4): proxy.ts skips /_next/static, /_next/image and the favicon, so
   // their scripts and styles went out without it.
-  async headers() {
-    return [{ source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] }];
-  },
+  headers: () => Promise.resolve([{ source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] }]),
 };
 
 export default nextConfig;

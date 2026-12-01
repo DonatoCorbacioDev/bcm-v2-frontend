@@ -47,7 +47,7 @@ export function IbanCheckDialog({ open, onOpenChange, invoiceNumber, invoiceIban
           <DialogTitle>IBAN cambiato: come verificarlo</DialogTitle>
           <DialogDescription>
             {/* No second full stop after a name that already ends with one ("S.r.l."). */}
-            {`${invoiceNumber ? `La fattura ${invoiceNumber}` : "Questa fattura"} chiede il pagamento su un conto diverso da quello verificato${supplier ? ` per ${supplier.name}` : ""}`.replace(/\.?$/, ".")}
+            {`${invoiceNumber ? "La fattura " + invoiceNumber : "Questa fattura"} chiede il pagamento su un conto diverso da quello verificato${supplier ? " per " + supplier.name : ""}`.replace(/\.?$/, ".")}
           </DialogDescription>
         </DialogHeader>
 

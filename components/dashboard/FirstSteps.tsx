@@ -139,7 +139,8 @@ export function FirstSteps({ userId, name }: { readonly userId: string; readonly
       </div>
       <div
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
+        // A drawn bar, not <progress>: its track and fill are styled alike in every browser, and it animates.
+        role="progressbar" // NOSONAR
         aria-label="Passi completati"
         aria-valuemin={0}
         aria-valuemax={steps.length}

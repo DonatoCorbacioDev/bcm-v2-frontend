@@ -27,8 +27,10 @@ export function contractCalendarEntries(contracts: readonly Contract[]): Calenda
     const name = c.projectName || c.counterparty?.name || c.contractNumber;
     const base = { contractId: c.id, contractNumber: c.contractNumber, name };
     if (c.autoRenew && c.noticeDeadline) {
-      entries.push({ ...base, kind: "notice", date: c.noticeDeadline.slice(0, 10) });
-      entries.push({ ...base, kind: "renewal", date: c.endDate.slice(0, 10) });
+      entries.push(
+        { ...base, kind: "notice", date: c.noticeDeadline.slice(0, 10) },
+        { ...base, kind: "renewal", date: c.endDate.slice(0, 10) },
+      );
     } else if (c.endDate) {
       entries.push({ ...base, kind: "expiry", date: c.endDate.slice(0, 10) });
     }

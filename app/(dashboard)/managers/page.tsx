@@ -58,9 +58,7 @@ export default function ManagersPage() {
             <Link href="/users?invite=1" className="font-medium text-primary underline-offset-4 hover:underline">invitale come utenti</Link>.</>}
         back={{ href: "/settings", label: "Impostazioni" }}
         actions={
-          <>
             <Button onClick={handleCreateClick}>+ Nuovo responsabile</Button>
-          </>
         }
       />
 

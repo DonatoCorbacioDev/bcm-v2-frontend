@@ -48,11 +48,9 @@ export function summarySentence(items: readonly HomeAttentionItem[], windowDays:
   ].filter(Boolean) as string[];
   if (parts.length === 0) {
     const later = items.length;
-    return later === 0
-      ? `Niente da fare nei prossimi ${windowDays} giorni.`
-      : later === 1
-        ? `Niente di urgente. Nei prossimi ${windowDays} giorni c'è una sola scadenza, sulla linea qui sotto.`
-        : `Niente di urgente. Nei prossimi ${windowDays} giorni ci sono ${later} scadenze, sulla linea qui sotto.`;
+    if (later === 0) return `Niente da fare nei prossimi ${windowDays} giorni.`;
+    if (later === 1) return `Niente di urgente. Nei prossimi ${windowDays} giorni c'è una sola scadenza, sulla linea qui sotto.`;
+    return `Niente di urgente. Nei prossimi ${windowDays} giorni ci sono ${later} scadenze, sulla linea qui sotto.`;
   }
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}`;
   return `Hai ${list}.`;
@@ -70,17 +68,30 @@ interface Row {
 const RED = "text-[var(--status-red-fg)] bg-[var(--status-red-bg)]";
 const AMBER = "text-[var(--status-amber-fg)] bg-[var(--status-amber-bg)]";
 
+/** "oggi", "domani", "tra 5 giorni". */
+function inDays(days: number): string {
+  if (days === 0) return "oggi";
+  return days === 1 ? "domani" : `tra ${days} giorni`;
+}
+
+/** What happens if the notice is missed: ": se non disdici si rinnova per altri 12 mesi", or nothing when unknown. */
+function renewalWarning(months: number | null | undefined): string {
+  if (!months) return "";
+  const period = months === 1 ? "un altro mese" : `altri ${months} mesi`;
+  return `: se non disdici si rinnova per ${period}`;
+}
+
 function rowOf(item: HomeAttentionItem): Row {
   const subject = [item.projectName, item.counterpartyName].filter(Boolean).join(" · ");
   const contract = `/contracts/${item.contractId}`;
-  const when = item.daysLeft === 0 ? "oggi" : item.daysLeft === 1 ? "domani" : `tra ${item.daysLeft} giorni`;
+  const when = inDays(item.daysLeft ?? 0);
   switch (item.type) {
     case "IBAN_CHANGED":
       return {
         icon: Landmark,
         tone: RED,
         title: `IBAN cambiato: ${item.counterpartyName ?? "un fornitore"}`,
-        detail: `${item.invoiceNumber ? `La fattura ${item.invoiceNumber}` : "Una fattura"} chiede un conto diverso da quello verificato: non pagarla prima di verificare`,
+        detail: `${item.invoiceNumber ? "La fattura " + item.invoiceNumber : "Una fattura"} chiede un conto diverso da quello verificato: non pagarla prima di verificare`,
         action: "Verifica",
         href: `${contract}?tab=invoices`,
       };
@@ -89,7 +100,7 @@ function rowOf(item: HomeAttentionItem): Row {
         icon: CalendarClock,
         tone: AMBER,
         title: `Disdici entro ${item.dueDate ? dayWithArticle(item.dueDate) : ""} (${when})`,
-        detail: `${subject}${item.renewalMonths ? `: se non disdici si rinnova per ${item.renewalMonths === 1 ? "un altro mese" : `altri ${item.renewalMonths} mesi`}` : ""}`,
+        detail: subject + renewalWarning(item.renewalMonths),
         action: "Prepara la disdetta",
         href: contract,
       };

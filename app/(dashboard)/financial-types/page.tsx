@@ -48,11 +48,9 @@ export default function FinancialTypesPage() {
         description="Per sapere dove vanno i soldi: Software e licenze, Manutenzione, Consulenze… Ogni contratto ne ha una, scelta nel modulo del contratto."
         back={{ href: "/settings", label: "Impostazioni" }}
         actions={
-          <>
             <Button onClick={() => setFormDialog({ open: true, financialType: null })}>
           + Nuova categoria
         </Button>
-          </>
         }
       />
 

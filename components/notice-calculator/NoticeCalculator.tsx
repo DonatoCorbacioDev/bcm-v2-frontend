@@ -120,11 +120,9 @@ export function NoticeCalculator({ idPrefix = "calc" }: { readonly idPrefix?: st
       </form>
 
       <div aria-live="polite" className="rounded-xl border border-border bg-muted/40 p-6 md:p-8">
-        {error ? (
-          <p className="text-[var(--status-red-fg)]">{error}</p>
-        ) : result ? (
-          <Outcome result={result} />
-        ) : (
+        {error && <p className="text-[var(--status-red-fg)]">{error}</p>}
+        {!error && result && <Outcome result={result} />}
+        {!error && !result && (
           <div className="flex h-full flex-col justify-center gap-3 text-muted-foreground">
             <CalendarClock className="h-6 w-6 text-primary" aria-hidden="true" />
             <p>Inserisci la scadenza e il preavviso: qui compare l&apos;ultimo giorno per disdire.</p>

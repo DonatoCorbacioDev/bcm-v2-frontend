@@ -34,6 +34,18 @@ interface DeadlineRunwayProps {
  * legend uses the same dots, so the colours are learnt at a glance. Each row
  * opens its contract.
  */
+/** "oggi", "domani", "tra 5 giorni". */
+function inDays(days: number): string {
+  if (days === 0) return "oggi";
+  return days === 1 ? "domani" : `tra ${days} giorni`;
+}
+
+/** A tick of the line: today, then the date it falls on (or "+30 gg" before today is known). */
+function tickLabel(d: number, today: Date | null | undefined): string {
+  if (d === 0) return "oggi";
+  return today ? shortDay(new Date(today.getTime() + d * DAY_MS)) : `+${d} gg`;
+}
+
 export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps) {
   const rows = items
     .filter((i) => (i.type === "NOTICE_DEADLINE" || i.type === "EXPIRY") && i.daysLeft != null && i.daysLeft >= 0 && i.daysLeft <= windowDays)
@@ -52,11 +64,11 @@ export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded-full ${KIND.notice.mark}`} aria-hidden="true" />
-            Ultimo giorno per disdire
+            <span>Ultimo giorno per disdire</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded-full ${KIND.expiry.mark}`} aria-hidden="true" />
-            Fine del contratto
+            <span>Fine del contratto</span>
           </span>
         </p>
       </div>
@@ -71,7 +83,7 @@ export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps
               className={`absolute top-0 whitespace-nowrap ${d === 0 ? "font-semibold text-foreground" : "-translate-x-1/2"}`}
               style={{ left: at(d) }}
             >
-              {d === 0 ? "oggi" : today ? shortDay(new Date(today.getTime() + d * DAY_MS)) : `+${d} gg`}
+              {tickLabel(d, today)}
             </span>
           ))}
         </div>
@@ -82,7 +94,7 @@ export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps
           const days = item.daysLeft ?? 0;
           const kind = item.type === "NOTICE_DEADLINE" ? KIND.notice : KIND.expiry;
           const name = item.projectName ?? item.counterpartyName ?? item.contractNumber;
-          const when = days === 0 ? "oggi" : days === 1 ? "domani" : `tra ${days} giorni`;
+          const when = inDays(days);
           const dateText = item.dueDate ? dayWithArticle(item.dueDate) : "";
           return (
             <li key={`${item.type}-${item.contractId}`}>

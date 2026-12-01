@@ -46,7 +46,16 @@ export function CancellationLetterDialog({ open, onOpenChange, contract, senderN
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) setCopied(false); onOpenChange(next); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Closing forgets "copied"; opening or closing is always passed on.
+        if (!next) {
+          setCopied(false);
+        }
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Prepara la disdetta</DialogTitle>

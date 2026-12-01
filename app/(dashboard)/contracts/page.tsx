@@ -172,7 +172,6 @@ function ContractsPageContent() {
         title="Contratti"
         description="Tutti i contratti con fornitori e clienti: cerca, filtra, apri o aggiungine uno nuovo."
         actions={
-          <>
             <div className="flex gap-2">
           {/* One "Esporta" menu instead of two buttons: exporting is occasional,
               it shouldn't compete with creating a contract. */}
@@ -220,7 +219,6 @@ function ContractsPageContent() {
             + Nuovo contratto
           </Button>
         </div>
-          </>
         }
       />
 

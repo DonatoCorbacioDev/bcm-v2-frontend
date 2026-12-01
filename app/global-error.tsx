@@ -12,7 +12,7 @@ import { logError } from "@/lib/logError";
  * components are there: inline styles only (the CSP allows them), colors
  * from the OS scheme. Like every error page, it never shows the error.
  */
-export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
   useEffect(() => {
     logError("Application error:", error);
   }, [error]);

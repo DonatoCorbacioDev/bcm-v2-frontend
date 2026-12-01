@@ -55,9 +55,7 @@ export default function BusinessAreasPage() {
         description={<>I reparti in cui dividi i contratti, per esempio IT, Acquisti o Produzione</>}
         back={{ href: "/settings", label: "Impostazioni" }}
         actions={
-          <>
             <Button onClick={handleCreateClick}>+ Nuovo reparto</Button>
-          </>
         }
       />
 

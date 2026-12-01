@@ -52,14 +52,12 @@ export default function BudgetsPage() {
         description="Quanto prevedi di spendere o incassare in un anno, reparto per reparto."
         back={{ href: "/costs", label: "Costi e budget" }}
         actions={
-          <>
             <Button
           onClick={() => setFormDialog({ open: true, budget: null })}
           disabled={hasNoBusinessAreas}
         >
           + Nuovo budget
         </Button>
-          </>
         }
       />
 

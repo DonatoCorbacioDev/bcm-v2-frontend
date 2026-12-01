@@ -9,7 +9,8 @@
  * bcm-v2-docker ops/demo/demo-reset.sh: MANAGER role, no 2FA, sample data of
  * an invented company, reset every night.
  */
-export const DEMO_CREDENTIALS = { username: "demo", password: "BcmDemo#2026" } as const;
+// Public on purpose: the demo's password is shown on the site, and the account can change nothing that lasts.
+export const DEMO_CREDENTIALS = { username: "demo", password: "BcmDemo#2026" } as const; // NOSONAR
 
 export function isDemoUser(username: string | null | undefined): boolean {
   return username === DEMO_CREDENTIALS.username;

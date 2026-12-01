@@ -36,6 +36,110 @@ import { DeleteOrganizationCard } from "@/components/organization/DeleteOrganiza
 
 const PRO_INFO_HREF = `mailto:donatocorbacio92@gmail.com?subject=${encodeURIComponent("Informazioni sul piano Pro di BCM")}`;
 
+/** Back from Stripe's checkout (?checkout=success|cancel): says how it went. */
+function announceCheckout(checkout: string, refetch: () => void) {
+  if (checkout === "success") {
+    toast.success("Pagamento completato: il piano PRO si attiva entro pochi secondi");
+    refetch();
+  } else if (checkout === "cancel") {
+    toast("Pagamento annullato, nessun addebito effettuato");
+  }
+}
+
+function exportErrorMessage(error: unknown): string {
+  return isAxiosError(error) && error.response?.status === 429
+    ? "Troppe esportazioni ravvicinate, riprova tra un minuto"
+    : "Esportazione non riuscita, riprova più tardi";
+}
+
+/**
+ * A blank field means "leave it as is": only non-empty inputs are sent, so
+ * the backend's own null-means-unchanged rule for this endpoint holds.
+ */
+function changedBankDetails(data: OrganizationBankDetailsFormData): { iban?: string; bic?: string } {
+  const payload: { iban?: string; bic?: string } = {};
+  if (data.iban !== "") payload.iban = data.iban;
+  if (data.bic !== "") payload.bic = data.bic;
+  return payload;
+}
+
+type Organization = Awaited<ReturnType<typeof organizationService.getMine>>;
+type Usage = Awaited<ReturnType<typeof organizationService.getUsage>>;
+
+/** The name, the plan (with the way to ask about Pro, or to manage a subscription) and how many contracts are used. */
+function OrganizationFacts({
+  organization,
+  usage,
+  canManageSubscription,
+  portalBusy,
+  onManageSubscription,
+}: Readonly<{
+  organization: Organization | undefined;
+  usage: Usage | undefined;
+  canManageSubscription: boolean;
+  portalBusy: boolean;
+  onManageSubscription: () => void;
+}>) {
+  return (
+    <>
+      <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center border-b border-border">
+        <span className="text-sm text-muted-foreground">Nome</span>
+        <span className="text-sm font-medium">{organization?.name}</span>
+      </div>
+      <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center border-b border-border">
+        <span className="text-sm text-muted-foreground">Piano</span>
+        <span className="flex items-center gap-3">
+          <Badge variant="secondary">{organization?.subscriptionTier ? tierLabel(organization.subscriptionTier) : ""}</Badge>
+          {/* The Pro plan is not for sale yet (the backend refuses the
+              checkout, billing.checkout-enabled): ask instead of buy. */}
+          {organization?.subscriptionTier === "FREE" && (
+            <Button size="sm" variant="outline" asChild>
+              <a href={PRO_INFO_HREF}>Richiedi informazioni sul Pro</a>
+            </Button>
+          )}
+          {canManageSubscription && (
+            <Button size="sm" variant="outline" onClick={onManageSubscription} disabled={portalBusy}>
+              {portalBusy ? "Reindirizzamento..." : "Gestisci abbonamento"}
+            </Button>
+          )}
+        </span>
+      </div>
+      {usage && (
+        <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
+          <span className="text-sm text-muted-foreground">Contratti</span>
+          <span className="text-sm font-medium">
+            {usage.contractsLimit === null
+              ? `${usage.contractsUsed} (illimitati)`
+              : `${usage.contractsUsed} / ${usage.contractsLimit}`}
+          </span>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** "Nuovo IBAN" when one is saved already: the field replaces it, it never edits the masked value. */
+function replacementLabel(name: string, saved: string | null | undefined): string {
+  return saved ? `Nuovo ${name}` : name;
+}
+
+/** The saved IBAN or BIC, masked by the API, with the way to remove it. */
+function CurrentBankValue({ label, value, onRemove }: Readonly<{ label: string; value: string | null | undefined; onRemove: () => void }>) {
+  return (
+    <div className="grid gap-1 py-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="flex items-center gap-2">
+        {value ? <span className="font-mono">{value}</span> : <span className="text-muted-foreground">Non impostato</span>}
+        {value && (
+          <button type="button" onClick={onRemove} className="text-xs text-muted-foreground underline hover:text-destructive">
+            Rimuovi
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}
+
 export default function OrganizationPage() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
@@ -64,13 +168,9 @@ export default function OrganizationPage() {
   useEffect(() => {
     if (!isAdmin) return;
     const checkout = new URLSearchParams(window.location.search).get("checkout");
-    if (checkout === "success") {
-      toast.success("Pagamento completato: il piano PRO si attiva entro pochi secondi");
-      void queryClient.invalidateQueries({ queryKey: ["organization", "me"] });
-    } else if (checkout === "cancel") {
-      toast("Pagamento annullato, nessun addebito effettuato");
-    }
-    if (checkout) router.replace("/organization");
+    if (!checkout) return;
+    announceCheckout(checkout, () => void queryClient.invalidateQueries({ queryKey: ["organization", "me"] }));
+    router.replace("/organization");
   }, [isAdmin, queryClient, router]);
 
   const portalMutation = useMutation({
@@ -88,8 +188,7 @@ export default function OrganizationPage() {
 
   // Only orgs that subscribed through Stripe have something to manage there:
   // a plan granted by hand (internal tier endpoint) has no Stripe customer.
-  const canManageSubscription =
-    organization?.subscriptionTier !== "FREE" && organization?.billingPortalAvailable === true;
+  const canManageSubscription = organization?.subscriptionTier !== "FREE" && organization?.billingPortalAvailable === true;
 
   // The bank form stays closed until asked for: the account is optional, and
   // it is asked anyway the first time a SEPA payment is prepared.
@@ -135,22 +234,10 @@ export default function OrganizationPage() {
       downloadBlob(blob, filename);
       toast.success("Archivio scaricato");
     },
-    onError: (error) =>
-      toast.error(
-        isAxiosError(error) && error.response?.status === 429
-          ? "Troppe esportazioni ravvicinate, riprova tra un minuto"
-          : "Esportazione non riuscita, riprova più tardi",
-      ),
+    onError: (error) => toast.error(exportErrorMessage(error)),
   });
 
-  // A blank field means "leave it as is": only non-empty inputs are sent,
-  // so the backend's own null-means-unchanged rule for this endpoint holds.
-  const onSubmit = (data: OrganizationBankDetailsFormData) => {
-    const payload: { iban?: string; bic?: string } = {};
-    if (data.iban !== "") payload.iban = data.iban;
-    if (data.bic !== "") payload.bic = data.bic;
-    updateMutation.mutate(payload);
-  };
+  const onSubmit = (data: OrganizationBankDetailsFormData) => updateMutation.mutate(changedBankDetails(data));
 
   const handleRemove = (field: "iban" | "bic") => {
     const label = field === "iban" ? "l'IBAN" : "il BIC";
@@ -179,45 +266,13 @@ export default function OrganizationPage() {
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Caricamento...</p>
           ) : (
-            <>
-              <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center border-b border-border">
-                <span className="text-sm text-muted-foreground">Nome</span>
-                <span className="text-sm font-medium">{organization?.name}</span>
-              </div>
-              <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center border-b border-border">
-                <span className="text-sm text-muted-foreground">Piano</span>
-                <span className="flex items-center gap-3">
-                  <Badge variant="secondary">{organization?.subscriptionTier ? tierLabel(organization.subscriptionTier) : ""}</Badge>
-                  {/* The Pro plan is not for sale yet (the backend refuses the
-                      checkout, billing.checkout-enabled): ask instead of buy. */}
-                  {organization?.subscriptionTier === "FREE" && (
-                    <Button size="sm" variant="outline" asChild>
-                      <a href={PRO_INFO_HREF}>Richiedi informazioni sul Pro</a>
-                    </Button>
-                  )}
-                  {canManageSubscription && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => portalMutation.mutate()}
-                      disabled={portalMutation.isPending || portalMutation.isSuccess}
-                    >
-                      {portalMutation.isPending || portalMutation.isSuccess ? "Reindirizzamento..." : "Gestisci abbonamento"}
-                    </Button>
-                  )}
-                </span>
-              </div>
-              {usage && (
-                <div className="grid gap-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
-                  <span className="text-sm text-muted-foreground">Contratti</span>
-                  <span className="text-sm font-medium">
-                    {usage.contractsLimit === null
-                      ? `${usage.contractsUsed} (illimitati)`
-                      : `${usage.contractsUsed} / ${usage.contractsLimit}`}
-                  </span>
-                </div>
-              )}
-            </>
+            <OrganizationFacts
+              organization={organization}
+              usage={usage}
+              canManageSubscription={canManageSubscription}
+              portalBusy={portalMutation.isPending || portalMutation.isSuccess}
+              onManageSubscription={() => portalMutation.mutate()}
+            />
           )}
         </CardContent>
       </Card>
@@ -241,36 +296,8 @@ export default function OrganizationPage() {
           ) : (
           <>
           <div className="space-y-2 text-sm">
-            <div className="grid gap-1 py-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
-              <span className="text-muted-foreground">IBAN attuale</span>
-              <span className="flex items-center gap-2">
-                {organization?.iban ? <span className="font-mono">{organization.iban}</span> : <span className="text-muted-foreground">Non impostato</span>}
-                {organization?.iban && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemove("iban")}
-                    className="text-xs text-muted-foreground underline hover:text-destructive"
-                  >
-                    Rimuovi
-                  </button>
-                )}
-              </span>
-            </div>
-            <div className="grid gap-1 py-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
-              <span className="text-muted-foreground">BIC attuale</span>
-              <span className="flex items-center gap-2">
-                {organization?.bic ? <span className="font-mono">{organization.bic}</span> : <span className="text-muted-foreground">Non impostato</span>}
-                {organization?.bic && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemove("bic")}
-                    className="text-xs text-muted-foreground underline hover:text-destructive"
-                  >
-                    Rimuovi
-                  </button>
-                )}
-              </span>
-            </div>
+            <CurrentBankValue label="IBAN attuale" value={organization?.iban} onRemove={() => handleRemove("iban")} />
+            <CurrentBankValue label="BIC attuale" value={organization?.bic} onRemove={() => handleRemove("bic")} />
             {hasBankDetails && (
               <p className="text-xs text-muted-foreground pt-1">
                 Per sicurezza l&apos;IBAN e il BIC completi non vengono mostrati: scrivi un valore nuovo qui sotto
@@ -282,7 +309,7 @@ export default function OrganizationPage() {
           <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label htmlFor="iban" className="block text-sm font-medium mb-2">
-                {organization?.iban ? "Nuovo IBAN" : "IBAN"}
+                {replacementLabel("IBAN", organization?.iban)}
               </label>
               <Input
                 id="iban"
@@ -297,7 +324,7 @@ export default function OrganizationPage() {
 
             <div>
               <label htmlFor="bic" className="block text-sm font-medium mb-2">
-                {organization?.bic ? "Nuovo BIC / SWIFT" : "BIC / SWIFT"}{" "}
+                {replacementLabel("BIC / SWIFT", organization?.bic)}{" "}
                 <span className="font-normal text-muted-foreground">(facoltativo)</span>
               </label>
               <Input

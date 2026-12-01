@@ -18,13 +18,12 @@ import { useFinancialTypes } from "@/hooks/useFinancialTypes";
 import { useAuthStore } from "@/store/authStore";
 import { conflictMessage } from "@/lib/conflictMessage";
 
-import { BILLING_FREQUENCY_LABELS } from "@/lib/statusConfig";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { computeNoticeDeadline, contractStatusOptions } from "@/lib/statusConfig";
+import { BILLING_FREQUENCY_LABELS, computeNoticeDeadline, contractStatusOptions } from "@/lib/statusConfig";
 import { SelectField } from "@/components/shared/SelectField";
 import { NewCategoryInline } from "@/components/contracts/NewCategoryInline";
 
@@ -34,6 +33,18 @@ import { logError } from "@/lib/logError";
 function startOfToday(): Date {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** The responsabile a new contract starts with: whoever is creating it, when they are one, else the only one there is. */
+function defaultManagerId(managers: readonly { id: string }[], ownManagerId: string | null | undefined): string | undefined {
+  if (ownManagerId && managers.some((m) => m.id === ownManagerId)) return ownManagerId;
+  return managers.length === 1 ? managers[0].id : undefined;
+}
+
+/** Costs before revenues, then by name, as the categories are listed in the form. */
+function costsFirstThenByName(a: { name: string; category?: string }, b: { name: string; category?: string }): number {
+  if (a.category === b.category) return a.name.localeCompare(b.name, "it");
+  return a.category === "COST" ? -1 : 1;
 }
 
 interface ContractFormProps {
@@ -150,9 +161,7 @@ function ContractFormFields({
           // responsabile is whoever is creating the contract (when they are
           // one), else the only one there is.
           areaId: businessAreas.length === 1 ? businessAreas[0].id : undefined,
-          managerId: managers.some((m) => m.id === ownManagerId)
-            ? ownManagerId
-            : managers.length === 1 ? managers[0].id : undefined,
+          managerId: defaultManagerId(managers, ownManagerId),
         },
   });
 
@@ -163,7 +172,8 @@ function ContractFormFields({
   // licenze...) picking the first would be a guess, so the user chooses.
   const kindOf = (counterpartyId: string | undefined) => {
     const type = counterparties.find((cp) => String(cp.id) === counterpartyId)?.type;
-    return type === "SUPPLIER" ? "COST" : type === "CUSTOMER" ? "REVENUE" : null;
+    if (type === "SUPPLIER") return "COST";
+    return type === "CUSTOMER" ? "REVENUE" : null;
   };
   const preselectCategory = (counterpartyId: string) => {
     if (getValues("financialTypeId")) return;
@@ -458,7 +468,7 @@ function ContractFormFields({
               onValueChange={/* istanbul ignore next */ (value) => field.onChange(value)}
               placeholder="Seleziona la categoria"
               options={[...financialTypes]
-                .sort((a, b) => (a.category === b.category ? a.name.localeCompare(b.name, "it") : a.category === "COST" ? -1 : 1))
+                .sort(costsFirstThenByName)
                 .map((ft) => ({ value: String(ft.id), label: `${ft.name} (${ft.category === "REVENUE" ? "ricavo" : "costo"})` }))}
               // The schema's all-or-nothing refine always attaches its error to
               // annualValue (see contract.schema.ts) — financialTypeId has no

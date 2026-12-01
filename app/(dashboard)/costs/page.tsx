@@ -14,7 +14,7 @@ import { CumulativeChart } from "@/components/costs/CumulativeChart";
 import { useAuthStore } from "@/store/authStore";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useFinancialValues } from "@/hooks/useFinancialValues";
-import { budgetHeadline, buildCostsOverview, costsCsv } from "@/lib/costsOverview";
+import { budgetHeadline, buildCostsOverview, costsCsv, type AreaRow, type BudgetHeadline, type ContractRow } from "@/lib/costsOverview";
 import { formatMoney } from "@/lib/formatMoney";
 import type { FinancialCategory } from "@/types";
 
@@ -24,6 +24,153 @@ const euro = (n: number) => formatMoney(n, { decimals: 0 });
 function areaLeftLabel(left: number, isCost: boolean): string {
   if (isCost) return left >= 0 ? `Restano ${euro(left)}` : `Oltre il budget di ${euro(-left)}`;
   return left > 0 ? `Mancano ${euro(left)} all'obiettivo` : `Obiettivo raggiunto, ${euro(-left)} in più`;
+}
+
+/** Costs or revenues: both are always offered, so someone with no revenue yet still finds out they exist. */
+function CategorySwitch({ shown, onChange }: Readonly<{ shown: FinancialCategory; onChange: (c: FinancialCategory) => void }>) {
+  return (
+    <fieldset className="inline-flex rounded-md border border-border bg-card p-0.5">
+      <legend className="sr-only">Costi o ricavi</legend>
+      {(["COST", "REVENUE"] as const).map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={shown === c}
+          onClick={() => onChange(c)}
+          className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            shown === c ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {c === "COST" ? "Costi" : "Ricavi"}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+/** A year with no amounts and no budget: where the numbers come from, and the two ways to start. */
+function EmptyYear({ year, isCost, setTarget }: Readonly<{ year: number; isCost: boolean; setTarget: string }>) {
+  return (
+    <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+      <p className="font-medium text-foreground">Ancora niente da mostrare per il {year}</p>
+      <p className="mx-auto mt-1 max-w-xl text-sm text-muted-foreground">
+        {isCost
+          ? "I costi arrivano dal valore annuo dei contratti con i fornitori: aggiungilo a un contratto e compaiono qui mese per mese. Poi imposta un budget per vedere se sei in linea."
+          : "I ricavi arrivano dai contratti con i clienti: aggiungi il valore annuo a un contratto, poi imposta un obiettivo per vedere quanto manca."}
+      </p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <Button asChild><Link href="/contracts">Vai ai contratti</Link></Button>
+        <Button asChild variant="outline"><Link href="/budgets">{setTarget}</Link></Button>
+      </div>
+    </div>
+  );
+}
+
+/** The sentence that answers "how much is left?", amber when it needs attention. */
+function HeadlineBox({
+  headline,
+  yearUnderWay,
+  gap,
+  worrying,
+  paceToday,
+}: Readonly<{ headline: BudgetHeadline; yearUnderWay: boolean; gap: number; worrying: boolean; paceToday: number }>) {
+  const warn = headline.tone === "warn";
+  const distance = gap > 0 ? `${euro(gap)} sopra` : `${euro(-gap)} sotto`;
+  return (
+    <div
+      className={`rounded-xl border p-5 ${
+        warn ? "border-[var(--status-amber-mark)]/40 bg-[var(--status-amber-bg)]" : "border-[var(--status-green-fg)]/30 bg-[var(--status-green-bg)]"
+      }`}
+    >
+      <p className={`text-lg font-semibold ${warn ? "text-[var(--status-amber-fg)]" : "text-[var(--status-green-fg)]"}`}>
+        {headline.lead}
+      </p>
+      {headline.detail && <p className="mt-1 text-foreground">{headline.detail}</p>}
+      {yearUnderWay && (
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+          {gap > 0 ? <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {worrying ? "Sopra il ritmo" : "In linea"}: {distance} quanto il budget prevede a oggi ({euro(paceToday)}).
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A department against its budget: a bar of what it spent (or earned), the
+ * notch where it should be today, and how much is left.
+ */
+function AreaBudget({
+  area: a,
+  expected,
+  isCost,
+  yearUnderWay,
+}: Readonly<{ area: AreaRow; expected: number | null; isCost: boolean; yearUnderWay: boolean }>) {
+  if (!a.budget) {
+    return (
+      <li>
+        <div className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="font-medium text-foreground">{a.areaName}</span>
+          <span className="tabular-nums text-muted-foreground">{euro(a.toDate)}</span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">Nessun budget per questo reparto</p>
+      </li>
+    );
+  }
+  const share = a.toDate / a.budget;
+  // Ahead of the pace: above it for costs, below it for revenues.
+  const over = expected != null && (isCost ? share > expected : share < expected);
+  const left = a.budget - a.toDate;
+  return (
+    <li>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-medium text-foreground">{a.areaName}</span>
+        <span className="tabular-nums text-muted-foreground">
+          {euro(a.toDate)} di {euro(a.budget)}
+        </span>
+      </div>
+      <div className="relative mt-2 h-2 rounded-full bg-muted" aria-hidden="true">
+        <div
+          className={`h-2 rounded-full ${over ? "bg-[var(--status-amber-mark)]" : "bg-primary"}`}
+          style={{ width: `${Math.min(100, share * 100)}%` }}
+        />
+        {expected != null && (
+          <div className="absolute -top-1 h-4 w-0.5 rounded bg-foreground" style={{ left: `${expected * 100}%` }} />
+        )}
+      </div>
+      <p className={`mt-1 text-sm ${over || left < 0 ? "text-[var(--status-amber-fg)]" : "text-muted-foreground"}`}>
+        {areaLeftLabel(left, isCost)}
+        {yearUnderWay && left >= 0 && (over ? ", sopra il ritmo" : ", in linea")}
+      </p>
+    </li>
+  );
+}
+
+/** The contracts that weigh most in the year, each a link to its page. */
+function TopContracts({ contracts, isCost, year }: Readonly<{ contracts: readonly ContractRow[]; isCost: boolean; year: number }>) {
+  return (
+    <section aria-labelledby="costs-top" className="rounded-xl border border-border bg-card p-5">
+      <h2 id="costs-top" className="text-base font-semibold text-foreground">
+        I contratti che {isCost ? "costano" : "rendono"} di più nel {year}
+      </h2>
+      <ol className="mt-4 divide-y divide-border">
+        {contracts.map((c) => (
+          <li key={c.contractId}>
+            <Link
+              href={`/contracts/${c.contractId}`}
+              className="flex items-baseline justify-between gap-3 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-foreground">{c.name}</span>
+                {c.areaName && <span className="block text-xs text-muted-foreground">{c.areaName}</span>}
+              </span>
+              <span className="shrink-0 tabular-nums text-foreground">{euro(c.yearTotal)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 /**
@@ -92,23 +239,7 @@ export default function CostsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {(
-            <div role="group" aria-label="Costi o ricavi" className="inline-flex rounded-md border border-border bg-card p-0.5">
-              {(["COST", "REVENUE"] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={shown === c}
-                  onClick={() => setCategory(c)}
-                  className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    shown === c ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {c === "COST" ? "Costi" : "Ricavi"}
-                </button>
-              ))}
-            </div>
-          )}
+          <CategorySwitch shown={shown} onChange={setCategory} />
           <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
             <SelectTrigger aria-label="Anno" className="w-28">
               <SelectValue />
@@ -127,18 +258,7 @@ export default function CostsPage() {
       </div>
 
       {nothing ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <p className="font-medium text-foreground">Ancora niente da mostrare per il {year}</p>
-          <p className="mx-auto mt-1 max-w-xl text-sm text-muted-foreground">
-            {isCost
-              ? "I costi arrivano dal valore annuo dei contratti con i fornitori: aggiungilo a un contratto e compaiono qui mese per mese. Poi imposta un budget per vedere se sei in linea."
-              : "I ricavi arrivano dai contratti con i clienti: aggiungi il valore annuo a un contratto, poi imposta un obiettivo per vedere quanto manca."}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Button asChild><Link href="/contracts">Vai ai contratti</Link></Button>
-            <Button asChild variant="outline"><Link href="/budgets">{setTarget}</Link></Button>
-          </div>
-        </div>
+        <EmptyYear year={year} isCost={isCost} setTarget={setTarget} />
       ) : (
         <>
           {/* Three numbers, then the sentence that says what they mean. */}
@@ -161,24 +281,7 @@ export default function CostsPage() {
 
           {/* The sentence that answers "how much is left?", amber when it needs attention. */}
           {headline && (
-            <div
-              className={`rounded-xl border p-5 ${
-                headline.tone === "warn"
-                  ? "border-[var(--status-amber-mark)]/40 bg-[var(--status-amber-bg)]"
-                  : "border-[var(--status-green-fg)]/30 bg-[var(--status-green-bg)]"
-              }`}
-            >
-              <p className={`text-lg font-semibold ${headline.tone === "warn" ? "text-[var(--status-amber-fg)]" : "text-[var(--status-green-fg)]"}`}>
-                {headline.lead}
-              </p>
-              {headline.detail && <p className="mt-1 text-foreground">{headline.detail}</p>}
-              {yearUnderWay && (
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  {gap > 0 ? <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <TrendingDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  {worrying ? "Sopra il ritmo" : "In linea"}: {gap > 0 ? `${euro(gap)} sopra` : `${euro(-gap)} sotto`} quanto il budget prevede a oggi ({euro(o.paceToday)}).
-                </p>
-              )}
-            </div>
+            <HeadlineBox headline={headline} yearUnderWay={yearUnderWay} gap={gap} worrying={worrying} paceToday={o.paceToday} />
           )}
 
           <section aria-labelledby="costs-chart" className="rounded-xl border border-border bg-card p-5">
@@ -195,65 +298,19 @@ export default function CostsPage() {
                 <p className="mt-1 text-sm text-muted-foreground">La tacca è dove dovresti essere oggi.</p>
               )}
               <ul className="mt-4 space-y-4">
-                {o.areas.map((a) => {
-                  const share = a.budget ? a.toDate / a.budget : null;
-                  const expected = o.budget > 0 ? o.paceToday / o.budget : null;
-                  const over = share != null && expected != null && (isCost ? share > expected : share < expected);
-                  const left = (a.budget ?? 0) - a.toDate;
-                  return (
-                    <li key={a.areaName}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="font-medium text-foreground">{a.areaName}</span>
-                        <span className="tabular-nums text-muted-foreground">
-                          {euro(a.toDate)}{a.budget ? ` di ${euro(a.budget)}` : ""}
-                        </span>
-                      </div>
-                      {a.budget ? (
-                        <>
-                          <div className="relative mt-2 h-2 rounded-full bg-muted" aria-hidden="true">
-                            <div
-                              className={`h-2 rounded-full ${over ? "bg-[var(--status-amber-mark)]" : "bg-primary"}`}
-                              style={{ width: `${Math.min(100, (share ?? 0) * 100)}%` }}
-                            />
-                            {expected != null && (
-                              <div className="absolute -top-1 h-4 w-0.5 rounded bg-foreground" style={{ left: `${expected * 100}%` }} />
-                            )}
-                          </div>
-                          <p className={`mt-1 text-sm ${over || left < 0 ? "text-[var(--status-amber-fg)]" : "text-muted-foreground"}`}>
-                            {areaLeftLabel(left, isCost)}
-                            {yearUnderWay && left >= 0 && (over ? ", sopra il ritmo" : ", in linea")}
-                          </p>
-                        </>
-                      ) : (
-                        <p className="mt-1 text-xs text-muted-foreground">Nessun budget per questo reparto</p>
-                      )}
-                    </li>
-                  );
-                })}
+                {o.areas.map((a) => (
+                  <AreaBudget
+                    key={a.areaName}
+                    area={a}
+                    expected={o.budget > 0 ? o.paceToday / o.budget : null}
+                    isCost={isCost}
+                    yearUnderWay={yearUnderWay}
+                  />
+                ))}
               </ul>
             </section>
 
-            <section aria-labelledby="costs-top" className="rounded-xl border border-border bg-card p-5">
-              <h2 id="costs-top" className="text-base font-semibold text-foreground">
-                I contratti che {isCost ? "costano" : "rendono"} di più nel {year}
-              </h2>
-              <ol className="mt-4 divide-y divide-border">
-                {o.topContracts.map((c) => (
-                  <li key={c.contractId}>
-                    <Link
-                      href={`/contracts/${c.contractId}`}
-                      className="flex items-baseline justify-between gap-3 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-foreground">{c.name}</span>
-                        {c.areaName && <span className="block text-xs text-muted-foreground">{c.areaName}</span>}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-foreground">{euro(c.yearTotal)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <TopContracts contracts={o.topContracts} isCost={isCost} year={year} />
           </div>
         </>
       )}

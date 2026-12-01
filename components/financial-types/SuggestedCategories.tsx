@@ -43,8 +43,9 @@ export function SuggestedCategories() {
     setBusy(true);
     let added = 0;
     try {
+      // One at a time on purpose: the count of those added stays right when one fails, and the write budget is spared.
       for (const s of items) {
-        await upsert.mutateAsync({ payload: { name: s.name, description: "", category: s.category } });
+        await upsert.mutateAsync({ payload: { name: s.name, description: "", category: s.category } }); // NOSONAR
         added++;
       }
       toast.success(added === 1 ? `Categoria "${items[0].name}" aggiunta` : `${added} categorie aggiunte`);

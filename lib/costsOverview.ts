@@ -50,6 +50,12 @@ export interface CostsOverview {
 
 const MONTH_LABELS = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 
+/** The months of a year already lived: all of a past year, none of a future one. */
+function monthsLived(year: number, today: Date): number {
+  if (year < today.getFullYear()) return 12;
+  return year > today.getFullYear() ? 0 : today.getMonth() + 1;
+}
+
 /** The share of `year` gone by on `today`: 0 before it starts, 1 after it ends. */
 export function yearShare(year: number, today: Date): number {
   const start = new Date(year, 0, 1).getTime();
@@ -66,7 +72,7 @@ export function buildCostsOverview(
 ): CostsOverview {
   const ofYear = values.filter((v) => v.year === year && v.category === category);
   // The months already lived: all of a past year, none of a future one.
-  const lastLived = year < today.getFullYear() ? 12 : year > today.getFullYear() ? 0 : today.getMonth() + 1;
+  const lastLived = monthsLived(year, today);
 
   const byMonth = new Array<number>(12).fill(0);
   for (const v of ofYear) byMonth[v.month - 1] += v.financialAmount;
@@ -145,31 +151,39 @@ export function budgetHeadline(
 ): BudgetHeadline | null {
   if (o.budget <= 0) return null;
   const past = year < today.getFullYear();
+  return category === "COST" ? costHeadline(o, past, year, euro) : revenueHeadline(o, past, year, euro);
+}
+
+type HeadlineFigures = Pick<CostsOverview, "toDate" | "yearForecast" | "budget">;
+
+/** A cost budget is a ceiling: what is left of it, and what is really free once the contracts have taken their share. */
+function costHeadline(o: HeadlineFigures, past: boolean, year: number, euro: (n: number) => string): BudgetHeadline {
   const still = o.yearForecast - o.toDate;
-
-  if (category === "COST") {
-    if (past) {
-      const diff = o.budget - o.toDate;
-      return diff >= 0
-        ? { tone: "ok", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(diff)} meno del budget.`, detail: null }
-        : { tone: "warn", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(-diff)} oltre il budget.`, detail: null };
-    }
-    const left = o.budget - o.toDate;
-    if (left < 0) {
-      return {
-        tone: "warn",
-        lead: `Hai già superato il budget del ${year} di ${euro(-left)}.`,
-        detail: still > 0 ? `I contratti prevedono altri ${euro(still)} entro dicembre.` : null,
-      };
-    }
-    const lead = `Ti restano ${euro(left)} di budget per il ${year}.`;
-    if (still <= 0) return { tone: "ok", lead, detail: null };
-    const free = o.budget - o.yearForecast;
-    return free >= 0
-      ? { tone: "ok", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: ${euro(free)} sono liberi.` }
-      : { tone: "warn", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: a fine anno sarai oltre di ${euro(-free)}.` };
+  if (past) {
+    const diff = o.budget - o.toDate;
+    return diff >= 0
+      ? { tone: "ok", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(diff)} meno del budget.`, detail: null }
+      : { tone: "warn", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(-diff)} oltre il budget.`, detail: null };
   }
+  const left = o.budget - o.toDate;
+  if (left < 0) {
+    return {
+      tone: "warn",
+      lead: `Hai già superato il budget del ${year} di ${euro(-left)}.`,
+      detail: still > 0 ? `I contratti prevedono altri ${euro(still)} entro dicembre.` : null,
+    };
+  }
+  const lead = `Ti restano ${euro(left)} di budget per il ${year}.`;
+  if (still <= 0) return { tone: "ok", lead, detail: null };
+  const free = o.budget - o.yearForecast;
+  return free >= 0
+    ? { tone: "ok", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: ${euro(free)} sono liberi.` }
+    : { tone: "warn", lead, detail: `I contratti ne useranno altri ${euro(still)} entro dicembre: a fine anno sarai oltre di ${euro(-free)}.` };
+}
 
+/** A revenue budget is a target: how much is missing, and whether the contracts already cover it. */
+function revenueHeadline(o: HeadlineFigures, past: boolean, year: number, euro: (n: number) => string): BudgetHeadline {
+  const still = o.yearForecast - o.toDate;
   if (past) {
     const diff = o.toDate - o.budget;
     return diff >= 0

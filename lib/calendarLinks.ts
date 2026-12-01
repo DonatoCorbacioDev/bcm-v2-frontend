@@ -80,7 +80,11 @@ export function outlookEventUrl(event: CalendarEvent, work = false): string {
 }
 
 function icsText(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return value
+    .replace(/\\/g, String.raw`\\`)
+    .replace(/;/g, String.raw`\;`)
+    .replace(/,/g, String.raw`\,`)
+    .replace(/\r?\n/g, String.raw`\n`);
 }
 
 /**

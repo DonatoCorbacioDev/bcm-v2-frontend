@@ -110,7 +110,6 @@ function FinancialValuesPageContent() {
         description={<>Ricavi e costi per contratto, con l&apos;andamento rispetto al budget</>}
         back={{ href: "/costs", label: "Costi e budget" }}
         actions={
-          <>
             <div className="flex items-center gap-2">
           <Select value={yearFilter} onValueChange={setYearFilter}>
             <SelectTrigger id="year-filter" aria-label="Filtra per anno" className="w-44">
@@ -130,7 +129,6 @@ function FinancialValuesPageContent() {
             + Nuovo valore finanziario
           </Button>
         </div>
-          </>
         }
       />
 

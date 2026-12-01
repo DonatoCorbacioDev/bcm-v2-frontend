@@ -9,7 +9,7 @@ import { ErrorScreen } from "@/components/errors/ErrorScreen";
 import { Button } from "@/components/ui/button";
 import { logError } from "@/lib/logError";
 
-export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+export default function PageError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
   useEffect(() => {
     logError("Page error:", error);
   }, [error]);

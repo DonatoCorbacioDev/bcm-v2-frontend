@@ -59,6 +59,11 @@ function LoginContent() {
     if (success) router.push("/dashboard");
   };
 
+  // One step of signing in at a time: the 2FA setup, the 2FA code, or name and password.
+  let step: "setup" | "mfa" | "password" = "password";
+  if (setupToken) step = "setup";
+  else if (mfaToken) step = "mfa";
+
   return (
     <div className="flex-1 grid md:grid-cols-[1.08fr_1fr] min-h-screen">
       {/* ── Left brand panel ── */}
@@ -199,7 +204,7 @@ function LoginContent() {
             </div>
           )}
 
-          {setupToken ? (
+          {step === "setup" && setupToken && (
             <TwoFactorEnrollment
               setupToken={setupToken}
               onComplete={async (token) => {
@@ -209,7 +214,8 @@ function LoginContent() {
               onCancel={() => setSetupToken(null)}
               cancelLabel="Torna al login"
             />
-          ) : mfaToken ? (
+          )}
+          {step === "mfa" && (
             <form method="post" onSubmit={handleMfaSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="mfa-code" className="text-[13px] font-medium">
@@ -256,7 +262,8 @@ function LoginContent() {
                 Torna al login
               </Button>
             </form>
-          ) : (
+          )}
+          {step === "password" && (
             <form method="post" onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="username" className="text-[13px] font-medium">

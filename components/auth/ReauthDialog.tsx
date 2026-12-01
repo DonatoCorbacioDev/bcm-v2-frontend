@@ -44,7 +44,7 @@ export function ReauthDialog() {
     setBusy(false);
   };
 
-  const submit = async (event: React.FormEvent) => {
+  const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setError(null);

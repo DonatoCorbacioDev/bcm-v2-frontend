@@ -383,9 +383,19 @@ export interface ContractTerm {
   sentence: string;
 }
 
+/**
+ * Where the local AI reading of a document stands. DISABLED: off (or the demo),
+ * terms are the fixed rules' alone. Otherwise terms are only those the rules
+ * and the AI agree on, once DONE.
+ */
+export type ContractTermsAiStatus = "DISABLED" | "NOT_REQUESTED" | "PENDING" | "RUNNING" | "DONE" | "UNAVAILABLE";
+
 export interface ContractTerms {
   documentId: string;
   terms: ContractTerm[];
+  /** With the AI reading on: the sentences about renewal and notice, to check. */
+  clauses?: string[];
+  aiStatus?: ContractTermsAiStatus;
 }
 
 export interface DocumentAnalysis {

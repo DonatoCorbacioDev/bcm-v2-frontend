@@ -4,7 +4,7 @@
  * Copyright (c) 2025 Donato Corbacio. All rights reserved.
  * Licensed under the terms of the LICENSE file at the repository root.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -16,9 +16,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import api from "@/lib/api";
 import DocumentVersionsDialog from "@/components/contracts/DocumentVersionsDialog";
-import ContractTermsPanel from "@/components/contracts/ContractTermsPanel";
+import ContractTermsPanel, { isAiReading } from "@/components/contracts/ContractTermsPanel";
 import type { Contract, ContractDocument, ContractTerms, DocumentAnalysis, ClauseRiskAnalysis } from "@/types";
-import { SHOW_EXPERIMENTAL_AI } from "@/lib/featureFlags";
+import { SHOW_CONTRACT_TERMS_AI, SHOW_EXPERIMENTAL_AI } from "@/lib/featureFlags";
+import { isDemoUser } from "@/lib/demo";
+import { useAuthStore } from "@/store/authStore";
+
+/** How often an open panel asks again while the AI reads the document (about a minute). */
+const TERMS_POLL_MS = 10_000;
 
 const RISK_LEVEL_CONFIG = {
   HIGH: { badge: "destructive" as const, label: "Alto" },
@@ -163,17 +168,50 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
     onError: () => toast.error("Estrazione non riuscita"),
   });
 
+  const username = useAuthStore((state) => state.user?.username);
+  // The terms button: the old experimental flag, or the AI reading (never in the public demo).
+  const showTerms = SHOW_EXPERIMENTAL_AI || (SHOW_CONTRACT_TERMS_AI && !isDemoUser(username));
+
+  const storeTerms = (result: ContractTerms) => setTermsMap((prev) => ({ ...prev, [result.documentId]: result }));
+
+  const requestAiMutation = useMutation({
+    mutationFn: async (documentId: string) => {
+      const res = await api.post<ContractTerms>(`/contracts/${contractId}/documents/${documentId}/terms/analysis`);
+      return res.data;
+    },
+    onSuccess: storeTerms,
+    onError: async (error) => toast.error(await apiErrorMessage(error, "Analisi con l'AI non avviata")),
+  });
+
   const termsMutation = useMutation({
     mutationFn: async (documentId: string) => {
       const res = await api.get<ContractTerms>(`/contracts/${contractId}/documents/${documentId}/terms`);
       return res.data;
     },
     onSuccess: (result) => {
-      setTermsMap((prev) => ({ ...prev, [result.documentId]: result }));
+      storeTerms(result);
       setExpandedTermsDoc(result.documentId);
+      // The user asked to read the terms: the AI reading starts with them, no second click.
+      if (result.aiStatus === "NOT_REQUESTED") requestAiMutation.mutate(result.documentId);
     },
     onError: () => toast.error("Lettura del documento non riuscita"),
   });
+
+  // While the AI reads the open document, ask again every few seconds.
+  const openTerms = expandedTermsDoc ? termsMap[expandedTermsDoc] : undefined;
+  const openTermsReading = Boolean(openTerms && isAiReading(openTerms) && openTerms.aiStatus !== "NOT_REQUESTED");
+  useEffect(() => {
+    if (!expandedTermsDoc || !openTermsReading) return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const res = await api.get<ContractTerms>(`/contracts/${contractId}/documents/${expandedTermsDoc}/terms`);
+        storeTerms(res.data);
+      } catch {
+        // A missed refresh is retried at the next tick; the panel keeps its last state.
+      }
+    }, TERMS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [contractId, expandedTermsDoc, openTermsReading]);
 
   const toggleTerms = (documentId: string) => {
     if (termsMap[documentId]) {
@@ -391,7 +429,7 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
                     {/* Rule-based reading of renewal, notice and dates. Hidden with the
                         other document AI: on a blind test set it still misread some
                         exclusions of the renewal (see ContractTermsExtractorEvaluationTest). */}
-                    {SHOW_EXPERIMENTAL_AI && (
+                    {showTerms && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -496,7 +534,13 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
                 </div>
 
                 {terms && isTermsExpanded && (
-                  <ContractTermsPanel result={terms} isAdmin={isAdmin} onApply={onApply} />
+                  <ContractTermsPanel
+                    result={terms}
+                    isAdmin={isAdmin}
+                    onApply={onApply}
+                    onRetry={() => requestAiMutation.mutate(doc.id)}
+                    isRetrying={requestAiMutation.isPending && requestAiMutation.variables === doc.id}
+                  />
                 )}
 
                 {/* Analysis panel */}

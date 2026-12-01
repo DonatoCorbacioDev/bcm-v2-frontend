@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPageShell } from "@/components/legal/LegalPageShell";
+import { SHOW_CONTRACT_TERMS_AI } from "@/lib/featureFlags";
 
 export const metadata: Metadata = {
   title: "Trasparenza sull'uso dell'AI | BCM - Business Contracts Manager",
@@ -16,11 +17,12 @@ const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
 
 export default function TrasparenzaAiPage() {
   return (
-    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="25 novembre 2026">
+    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="1 dicembre 2026">
       <p className="rounded-md border border-border bg-muted px-4 py-3">
         <strong>
-          Le funzionalità di analisi AI descritte in questa pagina non sono attualmente disponibili
-          nell&apos;interfaccia pubblica di BCM.
+          {SHOW_CONTRACT_TERMS_AI
+            ? "Delle funzioni descritte qui è disponibile solo la lettura di rinnovo, preavviso e date dai documenti (sezione 3), non nella demo pubblica. Le altre non sono ancora disponibili nell'interfaccia di BCM."
+            : "Le funzionalità di analisi AI descritte in questa pagina non sono attualmente disponibili nell'interfaccia pubblica di BCM."}
         </strong>
       </p>
 
@@ -56,7 +58,45 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>3. Punteggio di rischio contrattuale</h2>
+        <h2>3. Lettura di rinnovo, preavviso e date dai documenti</h2>
+        <p>
+          Quando apri &ldquo;Rinnovo e scadenze nel documento&rdquo; su un PDF caricato, BCM cerca nel testo se il
+          contratto si rinnova da solo, il preavviso per la disdetta, la durata del rinnovo e le date di inizio e
+          fine. Lo fanno due sistemi diversi, che leggono il testo ciascuno per conto proprio:
+        </p>
+        <ul>
+          <li><strong>regole fisse</strong>, scritte a mano;</li>
+          <li>
+            <strong>un modello linguistico piccolo</strong> (Qwen3 4B, a pesi aperti), che gira sul server di BCM
+            con Ollama e riceve solo i passaggi del contratto su durata, rinnovo e disdetta.
+          </li>
+        </ul>
+        <p>
+          Un valore viene proposto <strong>solo se i due sistemi danno lo stesso risultato</strong> e se la frase
+          citata dal modello si trova davvero nel testo. Non viene proposto niente se il contratto indica valori
+          diversi per servizi diversi, se il preavviso riguarda i prezzi o il recesso anticipato, o se il documento
+          è un modello non compilato. In tutti questi casi vedi le clausole da controllare e compili tu.
+        </p>
+        <p>
+          Ogni valore proposto è segnato come <strong>&ldquo;Proposto dall&apos;AI, da confermare&rdquo;</strong>,
+          accanto alla frase da cui proviene, e diventa un dato del contratto solo quando un amministratore lo
+          conferma nel modulo.
+        </p>
+        <p className="mt-3">
+          <strong>Limiti misurati.</strong> Su 29 condizioni generali pubbliche di aziende italiane, anonimizzate e
+          lette tre volte, il sistema non ha proposto valori sbagliati, ma ha trovato solo una parte dei valori
+          presenti: da circa 1 su 5 a circa 4 su 5, secondo il tipo di contratto. Il modello non risponde sempre
+          allo stesso modo tra una lettura e l&apos;altra, per questo da solo non viene mai usato. Su contratti
+          diversi da quelli provati potrebbe sbagliare in modi nuovi: controlla sempre la frase.
+        </p>
+        <p className="mt-3">
+          <strong>Dati.</strong> Il testo del documento non esce dal server di BCM. Della lettura vengono conservati
+          solo i valori verificati e le brevi frasi citate, cancellati insieme al documento.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Punteggio di rischio contrattuale</h2>
         <p>
           Ogni contratto riceve un punteggio di rischio (Basso / Medio / Alto) calcolato da
           due componenti:
@@ -81,7 +121,7 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>4. Analisi delle clausole a rischio</h2>
+        <h2>5. Analisi delle clausole a rischio</h2>
         <p>
           Sui documenti contrattuali caricati, un modello linguistico può individuare ed
           evidenziare clausole potenzialmente rischiose (es. rinnovo automatico, penali, foro
@@ -95,9 +135,9 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>5. Dove girano i modelli</h2>
+        <h2>6. Dove girano i modelli</h2>
         <p>
-          Entrambe le funzioni usano modelli ospitati internamente (self-hosted), nella stessa
+          Tutte le funzioni usano modelli ospitati internamente (self-hosted), nella stessa
           infrastruttura del titolare/responsabile del trattamento. Non c&apos;è alcun invio
           di documenti a servizi cloud di intelligenza artificiale di terze parti: il testo
           del contratto non lascia mai il perimetro dell&apos;organizzazione. Dettagli sul
@@ -109,9 +149,9 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>6. Nessuna decisione automatizzata</h2>
+        <h2>7. Nessuna decisione automatizzata</h2>
         <p>
-          Né il punteggio di rischio né l&apos;analisi delle clausole modificano, approvano o
+          Né il punteggio di rischio, né l&apos;analisi delle clausole, né la lettura dei termini modificano, approvano o
           rifiutano un contratto in autonomia. Ogni azione sul contratto (approvazione,
           rifiuto, modifica) richiede sempre un intervento esplicito di una persona
           autorizzata. Il ruolo dell&apos;AI qui è segnalare, non decidere.
@@ -119,7 +159,7 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>7. Stato rispetto all&apos;AI Act</h2>
+        <h2>8. Stato rispetto all&apos;AI Act</h2>
         <p>
           Una classificazione formale ai sensi del Regolamento UE sull&apos;intelligenza
           artificiale (AI Act) non è ancora stata effettuata da un professionista legale.
@@ -132,7 +172,7 @@ export default function TrasparenzaAiPage() {
       </section>
 
       <section>
-        <h2>8. Domande</h2>
+        <h2>9. Domande</h2>
         <p>
           Per qualsiasi domanda su queste funzioni, scrivi a{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]">

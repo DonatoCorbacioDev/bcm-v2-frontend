@@ -18,3 +18,11 @@ export const SHOW_EXPERIMENTAL_AI = process.env.NEXT_PUBLIC_EXPERIMENTAL_AI === 
  */
 export const SHOW_CONTRACT_TEMPLATES = process.env.NEXT_PUBLIC_CONTRACT_TEMPLATES === "true";
 export const SHOW_APPROVAL_WORKFLOW = process.env.NEXT_PUBLIC_APPROVAL_WORKFLOW === "true";
+
+/**
+ * Reading renewal, notice and dates from a contract's PDF with the local AI
+ * (rules and model must agree; the user confirms). Off unless
+ * NEXT_PUBLIC_CONTRACT_TERMS_AI=true, and never shown to the public demo
+ * account (the backend refuses it there too).
+ */
+export const SHOW_CONTRACT_TERMS_AI = process.env.NEXT_PUBLIC_CONTRACT_TERMS_AI === "true";

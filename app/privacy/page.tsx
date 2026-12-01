@@ -16,7 +16,7 @@ const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Informativa sulla privacy" lastUpdated="26 novembre 2026">
+    <LegalPageShell title="Informativa sulla privacy" lastUpdated="1 dicembre 2026">
       <section>
         <h2>1. Titolare e responsabile del trattamento</h2>
         <p>
@@ -117,6 +117,11 @@ export default function PrivacyPage() {
             <strong>Estrazione clausole a rischio e analisi assistita</strong>: eseguita da un
             modello linguistico ospitato internamente (self-hosted). Il testo del documento non
             lascia mai questo perimetro.
+          </li>
+          <li>
+            <strong>Lettura di rinnovo, preavviso e date dai documenti</strong>: eseguita da un
+            modello linguistico ospitato internamente (self-hosted), insieme a regole fisse. Si
+            conservano solo i valori verificati e le brevi frasi citate, cancellati con il documento.
           </li>
           <li>
             <strong>Riconoscimento testo su documenti scansionati (OCR)</strong>: eseguito

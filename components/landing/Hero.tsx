@@ -13,6 +13,7 @@ import { LogoMark } from "@/components/layout/Logo";
 import { HomeAttentionList } from "@/components/dashboard/HomeAttentionList";
 import { DeadlineRunway } from "@/components/dashboard/DeadlineRunway";
 import type { HomeAttentionItem } from "@/types";
+import { HERO_COPY, type Locale } from "@/components/landing/copy";
 
 /**
  * The demo organization's real to-do list (Nortiva Solutions), with dates
@@ -46,16 +47,17 @@ const NAV = [
  * picture for the visitor: `inert` keeps its links out of the keyboard and
  * screen reader order, and the wrapper describes it in one sentence.
  */
-function ProductFrame() {
+function ProductFrame({ label }: { readonly label: string }) {
   const today = useToday();
 
   return (
     <div
       role="img"
-      aria-label="La Home di BCM: quattro attività nei prossimi 30 giorni, tra cui un IBAN cambiato da verificare e due disdette in scadenza."
+      aria-label={label}
       className="overflow-hidden rounded-xl border border-border bg-background shadow-[0_1px_0_var(--border),0_30px_60px_-30px_rgb(15_23_42/0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700"
     >
-      <div inert className="grid select-none md:grid-cols-[13.5rem_minmax(0,1fr)]">
+      {/* The real app, in Italian whatever the page's language; its label above is in the page's. */}
+      <div inert lang="it" className="grid select-none md:grid-cols-[13.5rem_minmax(0,1fr)]">
         <aside className="hidden border-r border-border bg-card md:block">
           <div className="flex items-center gap-2.5 border-b border-border px-4 py-3.5">
             <LogoMark size={26} />
@@ -112,27 +114,25 @@ function ProductFrame() {
   );
 }
 
-export function Hero() {
+export function Hero({ locale = "it" }: { readonly locale?: Locale }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const t = HERO_COPY[locale];
 
   return (
     <section className="pt-12 md:pt-16">
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <div className="grid items-end gap-8 md:grid-cols-12 md:gap-12">
           <h1 className="font-display text-balance text-[2.6rem] font-medium leading-[1.04] tracking-[-0.015em] text-foreground sm:text-5xl md:col-span-7 lg:text-[4.5rem]">
-            Gestione dei contratti e delle scadenze per le PMI
+            {t.title}
           </h1>
 
           <div className="space-y-6 md:col-span-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              BCM calcola l&apos;ultimo giorno per disdire ogni contratto e ti avvisa 30, 14, 7 e 1 giorno prima.
-              Controlla anche le fatture FatturaPA dei fornitori e l&apos;IBAN su cui chiedono di pagare.
-            </p>
+            <p className="text-lg leading-relaxed text-muted-foreground">{t.lead}</p>
 
             {isAuthenticated ? (
               <Button asChild size="lg">
                 <Link href="/dashboard">
-                  Apri BCM
+                  {t.open}
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
@@ -142,15 +142,13 @@ export function Hero() {
                     "Accedi" is already in the top bar. */}
                 <div className="flex flex-wrap gap-3">
                   <Button asChild size="lg">
-                    <Link href="/demo">Prova la demo</Link>
+                    <Link href="/demo">{t.demo}</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/register-org">Inizia gratis</Link>
+                    <Link href="/register-org">{t.start}</Link>
                   </Button>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  La demo non richiede registrazione. Gratis fino a 15 contratti, senza carta di credito.
-                </p>
+                <p className="text-sm text-muted-foreground">{t.note}</p>
               </div>
             )}
           </div>
@@ -161,8 +159,9 @@ export function Hero() {
       <div className="mt-12 border-t border-border bg-muted/50 pt-8 md:mt-14 md:pt-10">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
           <div className="max-h-[34rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_78%,transparent)] md:max-h-[40rem]">
-            <ProductFrame />
+            <ProductFrame label={t.frameLabel} />
           </div>
+          {t.frameNote && <p className="mt-3 text-sm text-muted-foreground">{t.frameNote}</p>}
         </div>
       </div>
     </section>

@@ -16,14 +16,17 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/come-e-fatto" },
+  alternates: {
+    canonical: "/come-e-fatto",
+    languages: { it: "/come-e-fatto", en: "/en/how-its-built", "x-default": "/come-e-fatto" },
+  },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/come-e-fatto", type: "website", siteName: "BCM", locale: "it_IT" },
 };
 
 export default function ComeEFattoPage() {
   return (
     <div className={`${displayFont.variable} flex min-h-screen flex-col bg-background text-foreground`}>
-      <LandingNav />
+      <LandingNav otherLanguageHref="/en/how-its-built" />
       <main className="flex-1">
         <section className="pb-16 pt-12 md:pb-20 md:pt-16">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
@@ -42,7 +45,7 @@ export default function ComeEFattoPage() {
           </div>
         </section>
       </main>
-      <LandingFooter headingLevel="h3" />
+      <LandingFooter headingLevel="h3" otherLanguageHref="/en/how-its-built" />
     </div>
   );
 }

@@ -11,24 +11,35 @@ import { useAuthStore } from "@/store/authStore";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { LogoMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
+import { BUILT_HREF, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
 
-export function LandingNav() {
+interface LandingNavProps {
+  readonly locale?: Locale;
+  /** The same page in the other language; the homepage of that language when not given. */
+  readonly otherLanguageHref?: string;
+}
+
+export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { isDark, toggle } = useDarkMode();
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = NAV_COPY[locale];
+  const home = HOME_HREF[locale];
+  const other: Locale = locale === "it" ? "en" : "it";
+  const switchHref = otherLanguageHref ?? HOME_HREF[other];
 
   const navLinks = [
-    // "/#…" so the links also work from the other public pages.
-    { href: "/#features", label: "Funzionalità" },
-    { href: "/calcolo-disdetta", label: "Calcolo disdetta" },
-    { href: "/#pricing", label: "Piani" },
-    { href: "/come-e-fatto", label: "Come è fatto" },
+    // "<home>#…" so the links also work from the other public pages.
+    { href: `${home}#features`, label: t.features },
+    { href: "/calcolo-disdetta", label: t.calculator },
+    { href: `${home}#pricing`, label: t.pricing },
+    { href: BUILT_HREF[locale], label: t.built },
   ];
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-        <Link href="/" aria-label="Home BCM" className="inline-flex items-center gap-2.5">
+        <Link href={home} aria-label={t.home} className="inline-flex items-center gap-2.5">
           <LogoMark size={32} />
           {/* The full name on three lines crowds a phone's bar: the short one there. */}
           <span className="text-[15px] font-bold leading-tight tracking-tight text-foreground" aria-hidden="true">
@@ -38,7 +49,7 @@ export function LandingNav() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6" aria-label="Navigazione principale">
+        <nav className="hidden md:flex items-center gap-6" aria-label={t.navLabel}>
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -51,11 +62,22 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* The other language: a short label, with its full name for screen readers. */}
+          <a
+            href={switchHref}
+            hrefLang={other}
+            lang={other}
+            className="rounded-md px-2 py-1 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          >
+            <span aria-hidden="true">{t.otherLanguageShort}</span>
+            <span className="sr-only">{t.otherLanguage}</span>
+          </a>
+
           <button
             type="button"
             onClick={toggle}
             className="p-2 rounded-lg hover:bg-accent transition-colors"
-            aria-label={isDark ? "Passa alla modalità chiara" : "Passa alla modalità scura"}
+            aria-label={isDark ? t.toLight : t.toDark}
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-muted-foreground" />
@@ -66,15 +88,15 @@ export function LandingNav() {
 
           {isAuthenticated ? (
             <Button asChild size="sm">
-              <Link href="/dashboard">Apri BCM</Link>
+              <Link href="/dashboard">{t.open}</Link>
             </Button>
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                <Link href="/login">Accedi</Link>
+                <Link href="/login">{t.login}</Link>
               </Button>
               <Button asChild size="sm">
-                <Link href="/register-org">Inizia gratis</Link>
+                <Link href="/register-org">{t.start}</Link>
               </Button>
             </>
           )}
@@ -84,7 +106,7 @@ export function LandingNav() {
             type="button"
             className="md:hidden p-2 rounded-lg hover:bg-accent"
             onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
+            aria-label={menuOpen ? t.closeMenu : t.openMenu}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -96,7 +118,7 @@ export function LandingNav() {
       {menuOpen && (
         <nav
           className="md:hidden border-t border-border bg-background px-4 py-2 flex flex-col"
-          aria-label="Navigazione mobile"
+          aria-label={t.mobileNavLabel}
         >
           {navLinks.map((link) => (
             <a
@@ -110,7 +132,7 @@ export function LandingNav() {
           ))}
           {!isAuthenticated && (
             <Link href="/login" className="py-3 text-base text-muted-foreground hover:text-foreground">
-              Accedi
+              {t.login}
             </Link>
           )}
         </nav>

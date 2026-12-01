@@ -7,6 +7,7 @@
 import Link from "next/link";
 import Logo from "@/components/layout/Logo";
 import { useAuthStore } from "@/store/authStore";
+import { BUILT_HREF, FOOTER_COPY, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
 
 interface LandingFooterProps {
   /** The homepage's last heading before the footer is h3 (Pricing plan
@@ -14,18 +15,30 @@ interface LandingFooterProps {
    * legal pages top out at h2, so they pass "h3" to keep heading levels
    * sequential instead of skipping one. */
   readonly headingLevel?: "h3" | "h4";
+  readonly locale?: Locale;
+  /** The same page in the other language; the homepage of that language when not given. */
+  readonly otherLanguageHref?: string;
 }
 
-export function LandingFooter({ headingLevel = "h4" }: LandingFooterProps) {
+const LEGAL_HREFS = ["/termini", "/privacy", "/cookie-policy", "/trasparenza-ai"];
+
+export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguageHref }: LandingFooterProps) {
   const year = new Date().getFullYear();
   const HeadingTag = headingLevel;
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const t = FOOTER_COPY[locale];
+  const nav = NAV_COPY[locale];
+  const home = HOME_HREF[locale];
   const accountLinks = isAuthenticated
     ? [{ href: "/dashboard", label: "Dashboard" }]
     : [
-        { href: "/register-org", label: "Registrati" },
-        { href: "/login", label: "Accedi" },
+        { href: "/register-org", label: t.register },
+        { href: "/login", label: t.login },
       ];
+  const languages = [
+    { code: "it" as const, label: "Italiano", href: locale === "it" ? HOME_HREF.it : (otherLanguageHref ?? HOME_HREF.it) },
+    { code: "en" as const, label: "English", href: locale === "en" ? HOME_HREF.en : (otherLanguageHref ?? HOME_HREF.en) },
+  ];
 
   return (
     <footer className="border-t border-border bg-muted/30 py-12">
@@ -34,22 +47,20 @@ export function LandingFooter({ headingLevel = "h4" }: LandingFooterProps) {
           {/* Brand */}
           <div className="space-y-3">
             <Logo />
-            <p className="text-sm text-muted-foreground max-w-xs">
-              Gestione dei contratti per piccole e medie imprese.
-            </p>
+            <p className="text-sm text-muted-foreground max-w-xs">{t.tagline}</p>
           </div>
 
           {/* Product links */}
           <div>
-            <HeadingTag className="text-sm font-semibold text-foreground mb-3">Prodotto</HeadingTag>
+            <HeadingTag className="text-sm font-semibold text-foreground mb-3">{t.product}</HeadingTag>
             <ul className="space-y-2">
               {[
-                // "/#…" so the links also work from the legal pages and the calculator.
-                { href: "/#features", label: "Funzionalità" },
-                { href: "/#how-it-works", label: "Come funziona" },
-                { href: "/calcolo-disdetta", label: "Calcolo disdetta" },
-                { href: "/#pricing", label: "Piani" },
-                { href: "/come-e-fatto", label: "Come è fatto" },
+                // "<home>#…" so the links also work from the legal pages and the calculator.
+                { href: `${home}#features`, label: nav.features },
+                { href: `${home}#how-it-works`, label: t.howItWorks },
+                { href: "/calcolo-disdetta", label: nav.calculator },
+                { href: `${home}#pricing`, label: nav.pricing },
+                { href: BUILT_HREF[locale], label: nav.built },
               ].map((link) => (
                 <li key={link.href}>
                   <a
@@ -63,9 +74,9 @@ export function LandingFooter({ headingLevel = "h4" }: LandingFooterProps) {
             </ul>
           </div>
 
-          {/* Account links */}
+          {/* Account and language */}
           <div>
-            <HeadingTag className="text-sm font-semibold text-foreground mb-3">Account</HeadingTag>
+            <HeadingTag className="text-sm font-semibold text-foreground mb-3">{t.account}</HeadingTag>
             <ul className="space-y-2">
               {accountLinks.map((link) => (
                 <li key={link.href}>
@@ -78,24 +89,41 @@ export function LandingFooter({ headingLevel = "h4" }: LandingFooterProps) {
                 </li>
               ))}
             </ul>
+            <HeadingTag className="text-sm font-semibold text-foreground mb-3 mt-6">{t.language}</HeadingTag>
+            <ul className="space-y-2">
+              {languages.map((language) => (
+                <li key={language.code}>
+                  {language.code === locale ? (
+                    <span className="text-sm font-medium text-foreground" aria-current="true" lang={language.code}>
+                      {language.label}
+                    </span>
+                  ) : (
+                    <a
+                      href={language.href}
+                      hrefLang={language.code}
+                      lang={language.code}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {language.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Legal links */}
+          {/* Legal links: the documents are in Italian */}
           <div>
-            <HeadingTag className="text-sm font-semibold text-foreground mb-3">Legale</HeadingTag>
+            <HeadingTag className="text-sm font-semibold text-foreground mb-3">{t.legal}</HeadingTag>
             <ul className="space-y-2">
-              {[
-                { href: "/termini", label: "Termini di servizio" },
-                { href: "/privacy", label: "Informativa Privacy" },
-                { href: "/cookie-policy", label: "Cookie Policy" },
-                { href: "/trasparenza-ai", label: "Trasparenza sull'AI" },
-              ].map((link) => (
-                <li key={link.href}>
+              {LEGAL_HREFS.map((href, i) => (
+                <li key={href}>
                   <Link
-                    href={link.href}
+                    href={href}
+                    hrefLang="it"
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {link.label}
+                    {t.legalLinks[i]}
                   </Link>
                 </li>
               ))}
@@ -105,10 +133,10 @@ export function LandingFooter({ headingLevel = "h4" }: LandingFooterProps) {
 
         <div className="border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            © {year} BCM — Business Contracts Manager. Tutti i diritti riservati.
+            © {year} BCM — Business Contracts Manager. {t.rights}
           </p>
           <p className="text-xs text-muted-foreground">
-            Sviluppato da{" "}
+            {t.by}{" "}
             <a
               href="mailto:donatocorbacio92@gmail.com"
               className="hover:text-foreground transition-colors"

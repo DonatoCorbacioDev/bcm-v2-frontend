@@ -6,6 +6,7 @@
  */
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const STORAGE_KEY = "bcm-cookie-notice-dismissed";
 
@@ -48,25 +49,44 @@ function dismiss() {
  * there is nothing here to opt in or out of, so this is a one-time
  * informational notice, not a consent gate.
  */
+const WORDS = {
+  it: {
+    label: "Informativa sui cookie",
+    text: "Usiamo solo un cookie tecnico essenziale per mantenere la sessione, nessun cookie di profilazione o di terze parti. Dettagli nella ",
+    policy: "Cookie Policy",
+    ok: "Capito",
+  },
+  en: {
+    label: "Cookie notice",
+    text: "We use only one essential technical cookie to keep you signed in: no profiling or third-party cookies. Details in the ",
+    policy: "Cookie Policy (in Italian)",
+    ok: "Got it",
+  },
+};
+
 export function CookieNotice() {
   const dismissed = useSyncExternalStore(subscribe, isDismissed, getServerSnapshot);
+  // The English public pages (/en, /en/...) get it in English; everywhere else in Italian.
+  const pathname = usePathname() ?? "";
+  const locale = pathname === "/en" || pathname.startsWith("/en/") ? "en" : "it";
+  const t = WORDS[locale];
 
   if (dismissed) return null;
 
   return (
     <section
-      aria-label="Informativa sui cookie"
+      lang={locale}
+      aria-label={t.label}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur-md px-4 py-4 md:px-8"
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
         <p className="text-sm text-muted-foreground flex-1">
-          Usiamo solo un cookie tecnico essenziale per mantenere la sessione, nessun cookie di
-          profilazione o di terze parti. Dettagli nella{" "}
+          {t.text}
           <Link
             href="/cookie-policy"
             className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]"
           >
-            Cookie Policy
+            {t.policy}
           </Link>.
         </p>
         <button
@@ -74,7 +94,7 @@ export function CookieNotice() {
           onClick={dismiss}
           className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
         >
-          Capito
+          {t.ok}
         </button>
       </div>
     </section>

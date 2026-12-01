@@ -2,6 +2,8 @@ import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
+jest.mock("next/navigation", () => ({ usePathname: jest.fn(() => "/") }));
+
 import { CookieNotice } from "@/components/legal/CookieNotice";
 
 describe("CookieNotice", () => {
@@ -60,5 +62,20 @@ describe("CookieNotice", () => {
     });
 
     getItemSpy.mockRestore();
+  });
+});
+
+describe("CookieNotice on the English pages", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("speaks English on /en, marked as English", async () => {
+    const navigation = jest.requireMock("next/navigation") as { usePathname: jest.Mock };
+    navigation.usePathname.mockReturnValue("/en/how-its-built");
+    render(<CookieNotice />);
+
+    const region = await screen.findByRole("region", { name: "Cookie notice" });
+    expect(region).toHaveAttribute("lang", "en");
+    expect(screen.getByRole("button", { name: "Got it" })).toBeInTheDocument();
+    navigation.usePathname.mockReturnValue("/");
   });
 });

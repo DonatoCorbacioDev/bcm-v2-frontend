@@ -29,6 +29,7 @@ const SHARE_IMAGE = {
 // Link previews for the public homepage only; the URLs are made absolute by
 // metadataBase in the root layout.
 export const metadata: Metadata = {
+  alternates: { canonical: "/", languages: { it: "/", en: "/en", "x-default": "/" } },
   openGraph: {
     title: SHARE_TITLE,
     description: SHARE_DESCRIPTION,
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "BCM",
     locale: "it_IT",
+    alternateLocale: ["en_GB"],
     images: [SHARE_IMAGE],
   },
   twitter: {

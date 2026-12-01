@@ -27,6 +27,20 @@ interface CostsVsBudgetChartProps {
   /** The monthly budget in euro. */
   readonly budget: number;
   readonly ariaLabel: string;
+  /** The words around the chart; Italian unless the landing's English page asks otherwise. */
+  readonly locale?: "it" | "en";
+}
+
+const LABELS = {
+  it: { costs: "Costi", overBudget: "sopra il budget", perMonth: "al mese", over: "Sopra il budget", none: "Nessun mese sopra il budget" },
+  en: { costs: "Costs", overBudget: "over budget", perMonth: "a month", over: "Over budget", none: "No month over budget" },
+};
+
+/** "4,5k €" in Italian, "€4.5k" in English; whole euros below 1000. */
+function euro(v: number, locale: "it" | "en", compact: boolean): string {
+  if (locale === "it") return compact ? compactEuro(v) : fullEuro(v);
+  if (compact && Math.abs(v) >= 1000) return `€${(v / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })}k`;
+  return `€${Math.round(v).toLocaleString("en-GB")}`;
 }
 
 // Over budget is a warning (amber), never red: in BCM red means a date to act by.
@@ -59,7 +73,8 @@ function axisTicks(max: number): number[] {
  * The bars rise once, when the chart scrolls into view (still under reduced
  * motion). Used on the Home and, with the demo's numbers, on the landing.
  */
-export function CostsVsBudgetChart({ data, budget, ariaLabel }: CostsVsBudgetChartProps) {
+export function CostsVsBudgetChart({ data, budget, ariaLabel, locale = "it" }: CostsVsBudgetChartProps) {
+  const words = LABELS[locale];
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<"waiting" | "still" | "rising">(() =>
     typeof IntersectionObserver === "undefined" ? "still" : "waiting",
@@ -78,7 +93,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel }: CostsVsBudgetCha
 
   const over = data.filter((d) => d.cost > budget).map((d) => d.label);
   const ticks = axisTicks(Math.max(budget, ...data.map((d) => d.cost)) * 1.1);
-  const overBy = (v: number) => `+${fullEuro(v - budget)}`;
+  const overBy = (v: number) => `+${euro(v - budget, locale, false)}`;
 
   return (
     <div>
@@ -93,7 +108,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel }: CostsVsBudgetCha
               <YAxis
                 domain={[0, ticks[3]]}
                 ticks={ticks}
-                tickFormatter={(v: number) => (v === 0 ? "0" : compactEuro(v))}
+                tickFormatter={(v: number) => (v === 0 ? "0" : euro(v, locale, true))}
                 tick={CHART_TICK_STYLE}
                 axisLine={false}
                 tickLine={false}
@@ -103,7 +118,7 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel }: CostsVsBudgetCha
                 cursor={{ fill: "var(--muted)", opacity: 0.5 }}
                 formatter={(value) => {
                   const v = value as number;
-                  return [`${fullEuro(v)}${v > budget ? `, ${overBy(v)} sopra il budget` : ""}`, "Costi"];
+                  return [`${euro(v, locale, false)}${v > budget ? `, ${overBy(v)} ${words.overBudget}` : ""}`, words.costs];
                 }}
                 contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
                 labelStyle={CHART_TOOLTIP_LABEL_STYLE}
@@ -142,11 +157,11 @@ export function CostsVsBudgetChart({ data, budget, ariaLabel }: CostsVsBudgetCha
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2">
           <span className="inline-block h-0 w-5 border-t-2 border-dashed border-foreground/60" aria-hidden="true" />
-          Budget {compactEuro(budget)} al mese
+          Budget {euro(budget, locale, true)} {words.perMonth}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="inline-block h-3 w-3 rounded-full" style={{ background: OVER }} aria-hidden="true" />
-          {over.length > 0 ? `Sopra il budget: ${over.join(", ")}` : "Nessun mese sopra il budget"}
+          {over.length > 0 ? `${words.over}: ${over.join(", ")}` : words.none}
         </span>
       </p>
     </div>

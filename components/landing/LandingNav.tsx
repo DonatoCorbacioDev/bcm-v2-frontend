@@ -5,7 +5,7 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 import Link from "next/link";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Globe, Moon, Sun, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useDarkMode } from "@/hooks/useDarkMode";
@@ -67,8 +67,9 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
             href={switchHref}
             hrefLang={other}
             lang={other}
-            className="rounded-md px-2 py-1 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-sm font-semibold text-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors"
           >
+            <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span aria-hidden="true">{t.otherLanguageShort}</span>
             <span className="sr-only">{t.otherLanguage}</span>
           </a>

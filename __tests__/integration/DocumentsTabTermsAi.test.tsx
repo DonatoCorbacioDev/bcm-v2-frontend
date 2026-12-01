@@ -98,12 +98,14 @@ describe('DocumentsTab — terms read with the local AI', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(/analisi in corso/i);
   });
 
-  it('is not offered to the public demo account', async () => {
+  it('in the public demo, shows the clauses and points to the examples, never starting a reading', async () => {
     useAuthStore.setState({ user: { username: 'demo', role: 'MANAGER' } as never });
-    mockGet(answer('DISABLED'));
+    mockGet(answer('EXAMPLES_ONLY'));
     render(<DocumentsTab contractId={uid(1)} isAdmin={false} onApply={jest.fn()} />, { wrapper: createWrapper() });
+    await openTerms();
 
-    expect(await screen.findByText('contratto.pdf')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Leggi rinnovo e scadenze dal documento' })).not.toBeInTheDocument();
+    expect(await screen.findByText(/l'AI ha già letto i contratti di esempio/i)).toBeInTheDocument();
+    expect(screen.getByText(clause)).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
   });
 });

@@ -388,7 +388,9 @@ export interface ContractTerm {
  * terms are the fixed rules' alone. Otherwise terms are only those the rules
  * and the AI agree on, once DONE.
  */
-export type ContractTermsAiStatus = "DISABLED" | "NOT_REQUESTED" | "PENDING" | "RUNNING" | "DONE" | "UNAVAILABLE";
+/** EXAMPLES_ONLY: the public demo, on a PDF that is not one of the examples the AI read at night. */
+export type ContractTermsAiStatus =
+  | "DISABLED" | "NOT_REQUESTED" | "PENDING" | "RUNNING" | "DONE" | "UNAVAILABLE" | "EXAMPLES_ONLY";
 
 export interface ContractTerms {
   documentId: string;

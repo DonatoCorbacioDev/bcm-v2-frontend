@@ -158,6 +158,12 @@ function AiTermsPanel({ result, isAdmin, onApply, onRetry, isRetrying }: Contrac
             )}
           </div>
         )}
+        {result.aiStatus === "EXAMPLES_ONLY" && (
+          <p className="text-muted-foreground">
+            Nella demo l&apos;AI ha già letto i contratti di esempio (NRT-117, NRT-118, NRT-119): aprili per vedere
+            cosa propone. Sui PDF caricati da te mostra solo le clausole da controllare.
+          </p>
+        )}
         {result.aiStatus === "DONE" && result.terms.length === 0 && (
           <p className="text-muted-foreground">
             Nessun valore sicuro: regole e AI non concordano o il testo non è chiaro. Compila guardando le clausole.

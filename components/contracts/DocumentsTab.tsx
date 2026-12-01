@@ -19,8 +19,6 @@ import DocumentVersionsDialog from "@/components/contracts/DocumentVersionsDialo
 import ContractTermsPanel, { isAiReading } from "@/components/contracts/ContractTermsPanel";
 import type { Contract, ContractDocument, ContractTerms, DocumentAnalysis, ClauseRiskAnalysis } from "@/types";
 import { SHOW_CONTRACT_TERMS_AI, SHOW_EXPERIMENTAL_AI } from "@/lib/featureFlags";
-import { isDemoUser } from "@/lib/demo";
-import { useAuthStore } from "@/store/authStore";
 
 /** How often an open panel asks again while the AI reads the document (about a minute). */
 const TERMS_POLL_MS = 10_000;
@@ -168,9 +166,9 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
     onError: () => toast.error("Estrazione non riuscita"),
   });
 
-  const username = useAuthStore((state) => state.user?.username);
-  // The terms button: the old experimental flag, or the AI reading (never in the public demo).
-  const showTerms = SHOW_EXPERIMENTAL_AI || (SHOW_CONTRACT_TERMS_AI && !isDemoUser(username));
+  // The terms button: the old experimental flag, or the AI reading. The public demo shows it too:
+  // it sees the examples the AI read at night, and never starts a reading (the backend refuses it).
+  const showTerms = SHOW_EXPERIMENTAL_AI || SHOW_CONTRACT_TERMS_AI;
 
   const storeTerms = (result: ContractTerms) => setTermsMap((prev) => ({ ...prev, [result.documentId]: result }));
 

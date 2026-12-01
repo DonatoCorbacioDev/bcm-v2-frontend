@@ -21,7 +21,7 @@ export default function TrasparenzaAiPage() {
       <p className="rounded-md border border-border bg-muted px-4 py-3">
         <strong>
           {SHOW_CONTRACT_TERMS_AI
-            ? "Delle funzioni descritte qui è disponibile solo la lettura di rinnovo, preavviso e date dai documenti (sezione 3), non nella demo pubblica. Le altre non sono ancora disponibili nell'interfaccia di BCM."
+            ? "Delle funzioni descritte qui è disponibile solo la lettura di rinnovo, preavviso e date dai documenti (sezione 3); nella demo pubblica, sui contratti di esempio letti ogni notte. Le altre non sono ancora disponibili nell'interfaccia di BCM."
             : "Le funzionalità di analisi AI descritte in questa pagina non sono attualmente disponibili nell'interfaccia pubblica di BCM."}
         </strong>
       </p>

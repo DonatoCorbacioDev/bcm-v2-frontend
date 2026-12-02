@@ -79,3 +79,16 @@ describe("CookieNotice on the English pages", () => {
     navigation.usePathname.mockReturnValue("/");
   });
 });
+
+describe("CookieNotice without a known path", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("speaks Italian", async () => {
+    const navigation = jest.requireMock("next/navigation") as { usePathname: jest.Mock };
+    navigation.usePathname.mockReturnValue(null);
+    render(<CookieNotice />);
+
+    expect(await screen.findByRole("button", { name: "Capito" })).toBeInTheDocument();
+    navigation.usePathname.mockReturnValue("/");
+  });
+});

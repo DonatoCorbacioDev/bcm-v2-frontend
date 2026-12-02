@@ -65,11 +65,10 @@ export function ReauthDialog() {
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          reset();
-          cancelled();
-        }
+      // No DialogTrigger: Radix calls this only to close the dialog (Escape, the X).
+      onOpenChange={() => {
+        reset();
+        cancelled();
       }}
     >
       <DialogContent onInteractOutside={keepOpenOnOutsideClick}>

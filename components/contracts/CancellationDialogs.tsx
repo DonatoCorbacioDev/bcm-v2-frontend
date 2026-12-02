@@ -48,12 +48,10 @@ export function CancellationLetterDialog({ open, onOpenChange, contract, senderN
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        // Closing forgets "copied"; opening or closing is always passed on.
-        if (!next) {
-          setCopied(false);
-        }
-        onOpenChange(next);
+      // No DialogTrigger: Radix calls this only to close the dialog (Escape, the X). Closing forgets "copied".
+      onOpenChange={() => {
+        setCopied(false);
+        onOpenChange(false);
       }}
     >
       <DialogContent className="sm:max-w-2xl">

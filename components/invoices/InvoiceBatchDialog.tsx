@@ -71,10 +71,11 @@ export function InvoiceBatchDialog({ open, onOpenChange }: InvoiceBatchDialogPro
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const close = (next: boolean) => {
+  // No DialogTrigger: Radix calls this only to close the dialog (Escape, the X). Never while the invoices are being sent.
+  const close = () => {
     if (upload.isPending) return;
-    if (!next) reset();
-    onOpenChange(next);
+    reset();
+    onOpenChange(false);
   };
 
   const report = upload.data ? groupReport(upload.data) : null;
@@ -90,7 +91,7 @@ export function InvoiceBatchDialog({ open, onOpenChange }: InvoiceBatchDialogPro
         </DialogHeader>
 
         {report ? (
-          <BatchReport report={report} total={upload.data?.length ?? 0} onMore={reset} onClose={() => close(false)} />
+          <BatchReport report={report} total={upload.data?.length ?? 0} onMore={reset} onClose={close} />
         ) : (
           <div className="space-y-4">
             <label
@@ -126,7 +127,7 @@ export function InvoiceBatchDialog({ open, onOpenChange }: InvoiceBatchDialogPro
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => close(false)} disabled={upload.isPending}>
+              <Button type="button" variant="outline" onClick={close} disabled={upload.isPending}>
                 Annulla
               </Button>
               <Button type="button" onClick={() => { setError(null); upload.mutate(); }} disabled={files.length === 0 || upload.isPending}>

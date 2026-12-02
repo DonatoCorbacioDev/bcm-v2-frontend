@@ -126,4 +126,9 @@ describe('usePasswordResetForm: why the server refused', () => {
     expect(await submitWith(refused('Token di invito già usato o scaduto'))).toBe('Link non valido o scaduto.');
     expect(await submitWith(new Error('network'))).toBe('Link non valido o scaduto.');
   });
+
+  it('a server error is about the link as far as the user can tell', async () => {
+    const serverError = new AxiosError('Error', '500', undefined, undefined, { status: 500, data: { message: 'Errore interno' } } as never);
+    expect(await submitWith(serverError)).toBe('Link non valido o scaduto.');
+  });
 });

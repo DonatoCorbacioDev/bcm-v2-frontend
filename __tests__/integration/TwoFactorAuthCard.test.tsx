@@ -13,9 +13,10 @@ jest.mock('next/navigation', () => ({
 const mockLogout = jest.fn().mockResolvedValue(undefined);
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ logout: mockLogout }) }));
 
-let mockRole = 'MANAGER';
+let mockRole: string | null = 'MANAGER';
 jest.mock('@/store/authStore', () => ({
-  useAuthStore: (select: (state: { user: { role: string } }) => unknown) => select({ user: { role: mockRole } }),
+  useAuthStore: (select: (state: { user: { role: string } | null }) => unknown) =>
+    select({ user: mockRole === null ? null : { role: mockRole } }),
 }));
 
 jest.mock('qrcode', () => ({
@@ -63,6 +64,15 @@ describe('TwoFactorAuthCard', () => {
 
     expect(await screen.findByText(/non attiva/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
+  });
+
+  it('before the account is loaded, offers what a non-administrator sees', async () => {
+    mockRole = null;
+    mockGetStatus.mockResolvedValue(true);
+    renderCard();
+
+    expect(await screen.findByRole('button', { name: /disattiva/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /cambia dispositivo/i })).not.toBeInTheDocument();
   });
 
   it('shows "Attiva" badge and a "Disattiva" button when 2FA is enabled', async () => {

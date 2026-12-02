@@ -83,7 +83,8 @@ export function PendingInvites() {
         ))}
       </ul>
 
-      <Dialog open={toCancel != null} onOpenChange={(open) => { if (!open && !cancel.isPending) setToCancel(null); }}>
+      {/* No DialogTrigger: Radix calls this only to close the dialog (Escape, the X). Not while cancelling. */}
+      <Dialog open={toCancel != null} onOpenChange={() => { if (!cancel.isPending) setToCancel(null); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Annullare l&apos;invito?</DialogTitle>

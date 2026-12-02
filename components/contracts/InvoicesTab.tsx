@@ -833,10 +833,8 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
       {/* Payment details edit Dialog */}
       <Dialog
         open={paymentDetailsInvoice !== null}
-        onOpenChange={
-          /* istanbul ignore next -- Radix only invokes this to request a close (open=false) since there is no DialogTrigger */
-          (open) => { if (!open) setPaymentDetailsInvoice(null); }
-        }
+        // No DialogTrigger: Radix calls this only to close the dialog (Escape, the X).
+        onOpenChange={() => setPaymentDetailsInvoice(null)}
       >
         <DialogContent onInteractOutside={keepOpenOnOutsideClick}>
           <DialogHeader>
@@ -908,7 +906,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
 
       <IbanCheckDialog
         open={ibanCheckInvoice != null}
-        onOpenChange={(open) => { if (!open) setIbanCheckInvoice(null); }}
+        onOpenChange={() => setIbanCheckInvoice(null)}
         invoiceNumber={ibanCheckInvoice?.invoiceNumber}
         invoiceIban={ibanCheckInvoice?.supplierIban}
         supplier={supplier}

@@ -110,7 +110,8 @@ export function IdleSessionGuard() {
   const seconds = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <Dialog open={warning} onOpenChange={(open) => { if (!open) stay(); }}>
+    // No DialogTrigger: Radix calls this only to close the dialog (Escape, the X).
+    <Dialog open={warning} onOpenChange={() => stay()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Sei ancora qui?</DialogTitle>

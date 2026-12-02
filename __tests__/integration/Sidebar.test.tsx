@@ -62,6 +62,13 @@ describe('Sidebar', () => {
   const navLinks = () =>
     screen.getAllByRole('link').filter((link) => link.closest('nav')).map((link) => link.textContent);
 
+  it('narrowed to its icons, hides the name and the organization switcher', () => {
+    const { container } = render(<Sidebar collapsed />, { wrapper: createWrapper() });
+
+    expect(screen.queryByText('Gestione contratti')).not.toBeInTheDocument();
+    expect(container.querySelector('aside')?.className).toContain('w-[70px]');
+  });
+
   it('shows ADMIN the six main entries, Costi e budget and Impostazioni included', () => {
     render(<Sidebar collapsed={false} />, { wrapper: createWrapper() });
     expect(navLinks()).toEqual(['Home', 'Contratti', 'Calendario', 'Controparti', 'Costi e budget', 'Impostazioni']);

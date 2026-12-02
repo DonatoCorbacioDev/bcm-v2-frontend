@@ -75,3 +75,11 @@ describe('HomeAttentionList — the remaining cases', () => {
     expect(container).toHaveTextContent('Niente da fare nei prossimi 30 giorni.');
   });
 });
+
+describe('HomeAttentionList — an invoice with all its data', () => {
+  it('names the invoice and says its amount', () => {
+    renderItems([item({ type: 'INVOICE_TO_MATCH', invoiceId: uid(8), invoiceNumber: 'FT-12', invoiceAmount: 1200 })]);
+    expect(screen.getByText('Fattura FT-12 da abbinare')).toBeInTheDocument();
+    expect(screen.getByText(/\+ IVA/)).toBeInTheDocument();
+  });
+});

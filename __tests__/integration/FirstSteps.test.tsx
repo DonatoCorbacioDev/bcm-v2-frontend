@@ -92,6 +92,17 @@ describe('FirstSteps', () => {
   });
 });
 
+describe('FirstSteps with nothing loaded yet', () => {
+  it('counts no supplier, contract or colleague when the lists come back empty-handed', async () => {
+    (useCounterparties as jest.Mock).mockReturnValue({ data: undefined, isLoading: false });
+    (useUsers as jest.Mock).mockReturnValue({ data: undefined, isLoading: false });
+    (organizationService.getUsage as jest.Mock).mockResolvedValue({});
+    render(<FirstSteps userId="u2" name="Luca" />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('0 di 4 fatti')).toBeInTheDocument();
+  });
+});
+
 describe('FirstSteps on the server', () => {
   it('renders nothing before the browser says what is hidden', () => {
     // The server snapshot: the card counts as hidden until the browser answers, so it never flashes.

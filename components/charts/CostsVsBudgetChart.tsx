@@ -96,7 +96,8 @@ function axisTicks(max: number): number[] {
   if (max <= 0) return [0, 1, 2, 3];
   const raw = max / 3;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? 10 * power;
+  // raw / power is between 1 and 10, so one of these steps always covers it.
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) as number;
   return [0, step, 2 * step, 3 * step];
 }
 

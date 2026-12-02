@@ -6,7 +6,7 @@ import { uid } from '../mocks/ids';
 
 jest.mock('@/services/invoiceBatch.service', () => ({ invoiceBatchService: { upload: jest.fn() } }));
 
-import { HomeInvoices, HomeNow } from '@/components/dashboard/HomeNow';
+import { HomeInvoices, HomeNow, summarySentence } from '@/components/dashboard/HomeNow';
 
 const item = (over: Partial<HomeAttentionItem>): HomeAttentionItem => ({
   type: 'EXPIRY', contractId: uid(1), contractNumber: 'NRT-1', counterpartyName: 'Rossi Impianti S.r.l.',
@@ -30,5 +30,30 @@ describe('HomeInvoices', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Carica fatture' }));
 
     expect(screen.getByRole('dialog', { name: 'Carica fatture' })).toBeInTheDocument();
+  });
+});
+
+describe('HomeNow: the rows with missing data', () => {
+  it('reads well without a supplier name, a due date or a long renewal', () => {
+    render(<HomeNow items={[
+      item({ type: 'IBAN_CHANGED', contractId: uid(3), counterpartyName: null, invoiceId: uid(9) }),
+      item({ type: 'NOTICE_DEADLINE', contractId: uid(4), dueDate: null, daysLeft: 1, renewalMonths: 1 }),
+    ]} />, { wrapper: createWrapper() });
+
+    expect(screen.getByText('IBAN cambiato: un fornitore')).toBeInTheDocument();
+    expect(screen.getByText(/^Disdici entro\s+\(domani\)/)).toBeInTheDocument();
+    expect(screen.getByText(/si rinnova per un altro mese/)).toBeInTheDocument();
+  });
+
+  it('names an invoice without a number and without an amount plainly', () => {
+    render(<HomeInvoices items={[item({ type: 'INVOICE_TO_MATCH', invoiceId: uid(8), invoiceNumber: null, invoiceAmount: null })]} />,
+      { wrapper: createWrapper() });
+
+    expect(screen.getByText('Fattura')).toBeInTheDocument();
+  });
+
+  it('counts several contracts ending this week in the plural', () => {
+    expect(summarySentence([item({ daysLeft: 2 }), item({ contractId: uid(5), daysLeft: 3 })], 30))
+      .toBe('Hai 2 contratti che scadono questa settimana.');
   });
 });

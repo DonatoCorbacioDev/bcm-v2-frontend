@@ -48,8 +48,9 @@ function tickLabel(d: number, today: Date | null | undefined): string {
 
 export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps) {
   const rows = items
-    .filter((i) => (i.type === "NOTICE_DEADLINE" || i.type === "EXPIRY") && i.daysLeft != null && i.daysLeft >= 0 && i.daysLeft <= windowDays)
-    .sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+    .filter((i): i is HomeAttentionItem & { daysLeft: number } =>
+      (i.type === "NOTICE_DEADLINE" || i.type === "EXPIRY") && i.daysLeft != null && i.daysLeft >= 0 && i.daysLeft <= windowDays)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
   if (rows.length === 0) return null;
 
   // The window ends at 72% of the line: the words after the farthest dot
@@ -91,7 +92,7 @@ export function DeadlineRunway({ items, windowDays, today }: DeadlineRunwayProps
 
       <ul className="mt-1 space-y-1">
         {rows.map((item) => {
-          const days = item.daysLeft ?? 0;
+          const days = item.daysLeft;
           const kind = item.type === "NOTICE_DEADLINE" ? KIND.notice : KIND.expiry;
           const name = item.projectName ?? item.counterpartyName ?? item.contractNumber;
           const when = inDays(days);

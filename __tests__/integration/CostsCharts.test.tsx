@@ -5,7 +5,7 @@ import type { MonthPoint } from '@/lib/costsOverview';
 // Recharts draws nothing in jsdom (no layout), so each part is replaced by a
 // stand-in that calls what the chart hands it: the bar shape for every month,
 // the label above every bar, the axis and tooltip formatters, the line's dot.
-const mockChart: { data: Record<string, unknown>[]; ticks: string[]; tooltip: unknown[] } = { data: [], ticks: [], tooltip: [] };
+const mockChart: { data: Record<string, unknown>[]; ticks: string[]; tooltip: unknown[]; bareShape?: boolean } = { data: [], ticks: [], tooltip: [] };
 
 jest.mock('recharts', () => {
   const chart = ({ data, children }: { data: Record<string, unknown>[]; children: React.ReactNode }) => {
@@ -35,6 +35,7 @@ jest.mock('recharts', () => {
     }) => (
       <g data-testid="bars" data-animated={String(isAnimationActive)}>
         {mockChart.data.map((d, i) => <Shape key={i} payload={d} />)}
+        {mockChart.bareShape && <Shape key="bare" payload={undefined} />}
         {children}
       </g>
     ),
@@ -50,6 +51,8 @@ jest.mock('recharts', () => {
         <g data-testid={`line-${name}`}>
           {mockChart.data.map((d, i) => <Dot key={i} index={i} cx={i * 10} cy={20} payload={d} />)}
           <Dot index={99} payload={mockChart.data[0]} />
+          <Dot index={98} cx={5} payload={mockChart.data[0]} />
+          <Dot index={97} cx={5} cy={5} />
         </g>
       );
     },
@@ -117,6 +120,16 @@ describe('CostsVsBudgetChart', () => {
     expect(screen.getByText('Nessun mese sopra il budget')).toBeInTheDocument();
   });
 
+  it('a bar drawn without its month stays quiet', () => {
+    mockChart.bareShape = true;
+    try {
+      render(<CostsVsBudgetChart data={MONTHS} budget={500} ariaLabel="Costi" />);
+      expect(screen.getAllByTestId('bar').at(-1)?.dataset.fill).toBe('var(--chart-1)');
+    } finally {
+      mockChart.bareShape = false;
+    }
+  });
+
   it('says so when no month went over the budget', () => {
     render(<CostsVsBudgetChart data={MONTHS} budget={1000} ariaLabel="Costi" />);
 
@@ -152,6 +165,14 @@ describe('CostsVsBudgetChart', () => {
       act(() => onSight([{ isIntersecting: true }]));
       expect(screen.getByTestId('bars').dataset.animated).toBe('true');
       expect(disconnect).toHaveBeenCalled();
+    });
+
+    it('makes them rise in a browser that cannot say whether motion is wanted', () => {
+      globalThis.matchMedia = undefined as unknown as typeof globalThis.matchMedia;
+      render(<CostsVsBudgetChart data={MONTHS} budget={500} ariaLabel="Costi" />);
+
+      act(() => onSight([{ isIntersecting: true }]));
+      expect(screen.getByTestId('bars').dataset.animated).toBe('true');
     });
 
     it('draws them still when the user asked for reduced motion', () => {

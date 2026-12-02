@@ -54,4 +54,20 @@ describe('DeadlineRunway', () => {
     expect(rows[0]).toMatch(/Oggi.*, oggi/);
     expect(rows[1]).toMatch(/Domani.*, domani/);
   });
+
+  it('before today is known, counts the ticks in days; names a row by project, else counterparty, else number', () => {
+    render(<DeadlineRunway
+      items={[
+        { ...base, type: 'EXPIRY', contractId: 'g', projectName: null, counterpartyName: 'Rossi', daysLeft: 3 },
+        { ...base, type: 'EXPIRY', contractId: 'h', projectName: null, counterpartyName: null, contractNumber: 'NRT-77', daysLeft: 5 },
+      ]}
+      windowDays={30}
+      today={null}
+    />);
+
+    expect(screen.getByText('+7 gg')).toBeInTheDocument();
+    const rows = screen.getAllByRole('listitem').map((li) => li.textContent ?? '');
+    expect(rows[0]).toMatch(/Rossi/);
+    expect(rows[1]).toMatch(/NRT-77/);
+  });
 });

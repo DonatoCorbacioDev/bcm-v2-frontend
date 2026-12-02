@@ -27,3 +27,12 @@ describe('cancellationLetter', () => {
     expect(body).toContain('[nome, cognome e ruolo di chi firma]');
   });
 });
+
+describe('cancellationLetter without a project name', () => {
+  it('names the contract by its number only', () => {
+    const { subject, body } = cancellationLetter({ ...contract, projectName: undefined } as unknown as Contract, 'Nortiva');
+
+    expect(subject).toBe('Disdetta del contratto NRT-123');
+    expect(body).toContain('contratto n. NRT-123, in scadenza');
+  });
+});

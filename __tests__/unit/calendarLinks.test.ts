@@ -60,3 +60,9 @@ describe('calendar links: adding one date', () => {
     expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR');
   });
 });
+
+describe('outlookEventUrl without details', () => {
+  it('sends no body', () => {
+    expect(new URL(outlookEventUrl({ title: 'x', date: '2026-12-31' })).searchParams.has('body')).toBe(false);
+  });
+});

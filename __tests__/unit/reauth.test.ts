@@ -61,4 +61,14 @@ describe('lib/reauth', () => {
     await expect(first).rejects.toThrow('Operazione annullata');
     await expect(second).rejects.toThrow('Operazione annullata');
   });
+
+  it('a confirmation or a cancel with nobody waiting just closes the dialog', () => {
+    useReauthStore.setState({ open: true, resolve: null, reject: null });
+    useReauthStore.getState().confirmed('reauth-nobody');
+    expect(useReauthStore.getState().open).toBe(false);
+
+    useReauthStore.setState({ open: true });
+    useReauthStore.getState().cancelled();
+    expect(useReauthStore.getState().open).toBe(false);
+  });
 });

@@ -46,3 +46,12 @@ describe('nextAction: the cost of letting a contract renew', () => {
     expect(nextAction(contract, [inv(500, 110)]).detail).toMatch(/: 6\.000,00\s€ \+ IVA \(7\.320,00\s€ con IVA al 22%\)\.$/);
   });
 });
+
+describe('vatRateFromInvoices: incomplete invoices', () => {
+  it('skips an invoice without amounts and orders undated ones last', () => {
+    expect(vatRateFromInvoices([inv(null, 220), inv(1000, null)])).toBeNull();
+    const undated = { ...inv(1000, 100), invoiceDate: undefined } as unknown as ElectronicInvoice;
+    expect(vatRateFromInvoices([undated, inv(1000, 220, '2026-01-01')])).toBe(22);
+    expect(vatRateFromInvoices([inv(1000, 220, '2026-01-01'), undated])).toBe(22);
+  });
+});

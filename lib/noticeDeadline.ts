@@ -75,12 +75,17 @@ export function addDays(iso: string, days: number): string {
   return format(new Date(date.getTime() + days * DAY_MS));
 }
 
+/** A date validateNotice has already checked, or one computed here: never malformed. */
+function checked(iso: string): Date {
+  return parse(iso) as Date;
+}
+
 function daysBetween(from: string, to: string): number {
-  return Math.round(((parse(to)?.getTime() ?? 0) - (parse(from)?.getTime() ?? 0)) / DAY_MS);
+  return Math.round((checked(to).getTime() - checked(from).getTime()) / DAY_MS);
 }
 
 function isWeekend(iso: string): boolean {
-  const day = parse(iso)?.getUTCDay();
+  const day = checked(iso).getUTCDay();
   return day === 0 || day === 6;
 }
 

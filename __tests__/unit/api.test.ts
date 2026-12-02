@@ -111,6 +111,15 @@ describe('lib/api', () => {
     }));
   });
 
+  it('on a 428 for a request without headers, adds them to carry the confirmation', async () => {
+    jest.doMock('@/lib/reauth', () => ({ requestReauth: jest.fn().mockResolvedValue('reauth-confirmation'), clearReauth: jest.fn() }));
+    const { instance } = loadModule('http://localhost:8080');
+    instance.request.mockResolvedValue({ data: 'ok' });
+
+    await expect(resErrorFn!({ response: { status: 428 }, config: {} })).resolves.toEqual({ data: 'ok' });
+    expect(instance.request).toHaveBeenCalledWith(expect.objectContaining({ headers: { 'X-Reauth-Token': 'reauth-confirmation' } }));
+  });
+
   it('a second 428 for the same request is not asked again: it fails', async () => {
     const requestReauth = jest.fn();
     jest.doMock('@/lib/reauth', () => ({ requestReauth, clearReauth: jest.fn() }));

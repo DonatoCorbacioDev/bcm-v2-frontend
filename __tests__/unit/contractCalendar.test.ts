@@ -46,3 +46,15 @@ describe('monthGrid', () => {
     expect(isoDay(weeks[0][0])).toBe('2027-02-01');
   });
 });
+
+describe('contractCalendarEntries: names and order', () => {
+  it('names an entry by project, else counterparty, else number, and orders a day by contract number', () => {
+    const entries = contractCalendarEntries([
+      contract({ id: 'a', contractNumber: 'NRT-9', projectName: '', counterparty: { name: 'Rossi' } as never, endDate: '2026-12-07' }),
+      contract({ id: 'b', contractNumber: 'NRT-1', projectName: undefined, counterparty: undefined, endDate: '2026-12-07' }),
+      contract({ id: 'c', contractNumber: 'NRT-5', endDate: '' }),
+    ]);
+
+    expect(entries.map((e) => `${e.contractNumber} ${e.name}`)).toEqual(['NRT-1 NRT-1', 'NRT-9 Rossi']);
+  });
+});

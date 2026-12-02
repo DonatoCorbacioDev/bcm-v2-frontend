@@ -80,7 +80,8 @@ function postRefresh(): Promise<string> {
 // Raw axios prevents recursive refresh when the refresh cookie has expired.
 // Callers own state updates, including ignoring results after unmount.
 export function refreshAccessToken(): Promise<string> {
-  const locks = globalThis.navigator?.locks;
+  // A browser, or Node 21+ for the tests and the server: navigator is always there, locks maybe not.
+  const locks = globalThis.navigator.locks;
   refreshInFlight ??= (locks ? locks.request(REFRESH_LOCK, postRefresh) : postRefresh()).finally(() => {
     refreshInFlight = null;
   });

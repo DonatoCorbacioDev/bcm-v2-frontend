@@ -164,3 +164,10 @@ describe("budgetHeadline: the remaining cases", () => {
       .toBe("Nessun contratto ne prevede altri: vanno trovati con nuovi clienti.");
   });
 });
+
+describe("costsCsv: what is missing", () => {
+  it("leaves an empty cell for a value without area or category", () => {
+    const csv = costsCsv([value(3, 10, { areaName: undefined, typeName: undefined })], 2026, "COST");
+    expect(csv.split("\r\n")[1]).toBe('03/2026;"Ferri";"";"";10,00');
+  });
+});

@@ -94,3 +94,73 @@ describe("budgetHeadline: how much is left", () => {
       .toBe("Hai già raggiunto l'obiettivo del 2026, con 1000 € in più.");
   });
 });
+
+describe("buildCostsOverview: years other than this one", () => {
+  const values = [value(1, 1000), value(11, 2000), value(3, 500, { areaName: undefined })];
+
+  it("counts a past year whole, as already lived", () => {
+    const o = buildCostsOverview(values, [], 2026, "COST", new Date(2027, 2, 1));
+    expect(o.toDate).toBe(3500);
+    expect(o.months.every((m) => m.actual != null)).toBe(true);
+  });
+
+  it("counts nothing yet of a future year, and draws it all as forecast", () => {
+    const o = buildCostsOverview(values, [budget(6000)], 2026, "COST", new Date(2025, 5, 1));
+    expect(o.toDate).toBe(0);
+    expect(o.paceToday).toBe(0);
+    expect(o.months.every((m) => m.actual == null && m.forecast != null)).toBe(true);
+  });
+
+  it("puts values without an area under 'Senza reparto', and an area with only a budget too, most spent first", () => {
+    const o = buildCostsOverview(values, [budget(6000), { ...budget(900), areaName: "Vendite" }], 2026, "COST", june30);
+    expect(o.areas.map((a) => [a.areaName, a.toDate, a.budget])).toEqual([
+      ["IT", 1000, 6000],
+      ["Senza reparto", 500, null],
+      ["Vendite", 0, 900],
+    ]);
+  });
+});
+
+describe("costsCsv: order", () => {
+  it("lists month by month, then by counterparty, those without one first", () => {
+    const csv = costsCsv(
+      [value(2, 1, { customerName: "Rossi" }), value(1, 1), value(2, 1, { customerName: undefined }), value(2, 1, { customerName: "Bianchi" })],
+      2026,
+      "COST",
+    );
+    expect(csv.split("\r\n").slice(1).map((l) => l.split(";").slice(0, 2).join(" "))).toEqual([
+      '01/2026 "Ferri"', '02/2026 ""', '02/2026 "Bianchi"', '02/2026 "Rossi"',
+    ]);
+  });
+});
+
+describe("budgetHeadline: the remaining cases", () => {
+  const e = (n: number) => `${n} €`;
+  const now = new Date(2026, 10, 30);
+
+  it("costs: a closed year over the budget", () => {
+    expect(budgetHeadline({ toDate: 21000, yearForecast: 21000, budget: 20000 }, "COST", 2025, now, e)).toEqual({
+      tone: "warn", lead: "Nel 2025 hai speso 21000 €: 1000 € oltre il budget.", detail: null,
+    });
+  });
+
+  it("costs: over the budget with nothing more foreseen, and within it with nothing more foreseen", () => {
+    expect(budgetHeadline({ toDate: 21000, yearForecast: 21000, budget: 20000 }, "COST", 2026, now, e)?.detail).toBeNull();
+    expect(budgetHeadline({ toDate: 15000, yearForecast: 15000, budget: 20000 }, "COST", 2026, now, e)).toEqual({
+      tone: "ok", lead: "Ti restano 5000 € di budget per il 2026.", detail: null,
+    });
+  });
+
+  it("revenues: a closed year above or below the target", () => {
+    expect(budgetHeadline({ toDate: 52000, yearForecast: 52000, budget: 50000 }, "REVENUE", 2025, now, e)?.lead)
+      .toBe("Nel 2025 hai incassato 52000 €: 2000 € oltre l'obiettivo.");
+    expect(budgetHeadline({ toDate: 47000, yearForecast: 47000, budget: 50000 }, "REVENUE", 2025, now, e)).toEqual({
+      tone: "warn", lead: "Nel 2025 hai incassato 47000 €: 3000 € sotto l'obiettivo.", detail: null,
+    });
+  });
+
+  it("revenues: short of the target with no contract foreseeing more", () => {
+    expect(budgetHeadline({ toDate: 30000, yearForecast: 30000, budget: 50000 }, "REVENUE", 2026, now, e)?.detail)
+      .toBe("Nessun contratto ne prevede altri: vanno trovati con nuovi clienti.");
+  });
+});

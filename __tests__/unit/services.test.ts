@@ -31,6 +31,7 @@ import { organizationService } from '@/services/organization.service';
 import { twoFactorAuthService } from '@/services/twoFactorAuth.service';
 import { budgetsService } from '@/services/budgets.service';
 import { invoiceMatchingService } from '@/services/invoiceMatching.service';
+import { invoiceBatchService } from '@/services/invoiceBatch.service';
 import { uid } from "../mocks/ids";
 
 const mockGet = api.get as jest.Mock;
@@ -326,6 +327,39 @@ describe('usersService', () => {
     mockPost.mockResolvedValue({ data: undefined });
     await usersService.invite(invitePayload);
     expect(mockPost).toHaveBeenCalledWith('/users/invite', invitePayload);
+  });
+
+  it('pendingInvites() calls GET /users/invites', async () => {
+    const data = [{ id: uid(2), email: 'nuovo@studio.example' }];
+    mockGet.mockResolvedValue({ data });
+    expect(await usersService.pendingInvites()).toEqual(data);
+    expect(mockGet).toHaveBeenCalledWith('/users/invites');
+  });
+
+  it('cancelInvite() calls DELETE /users/invites/:id', async () => {
+    mockDelete.mockResolvedValue({});
+    await usersService.cancelInvite(uid(2));
+    expect(mockDelete).toHaveBeenCalledWith(`/users/invites/${uid(2)}`);
+  });
+});
+
+// ─── invoiceBatchService ─────────────────────────────────────────────────────
+
+describe('invoiceBatchService', () => {
+  it('upload() sends every file as "files" in one multipart request, with time for up to 100 invoices', async () => {
+    const data = [{ fileName: 'IT01234567890_00001.xml', status: 'IMPORTED' }];
+    mockPost.mockResolvedValue({ data });
+    const files = [
+      new File(['<xml/>'], 'IT01234567890_00001.xml', { type: 'text/xml' }),
+      new File(['zip'], 'cassetto.zip', { type: 'application/zip' }),
+    ];
+
+    expect(await invoiceBatchService.upload(files)).toEqual(data);
+
+    const [url, form, config] = mockPost.mock.calls[0];
+    expect(url).toBe('/invoices/batch');
+    expect((form as FormData).getAll('files').map((f) => (f as File).name)).toEqual(['IT01234567890_00001.xml', 'cassetto.zip']);
+    expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' }, timeout: 180_000 });
   });
 });
 

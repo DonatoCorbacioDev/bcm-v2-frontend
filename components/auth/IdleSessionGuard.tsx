@@ -32,10 +32,6 @@ const CHECK_EVERY_MS = 15_000;
 const RECORD_EVERY_MS = 5_000;
 
 /**
- * Signs the user out after 30 minutes without input, warning two minutes
- * before (lib/idleSession.ts). Mounted once in the dashboard layout.
- */
-/**
  * The session ended by inactivity: revoked on the server, forgotten here, and
  * a full page load to the login, which also drops every cached response.
  */
@@ -49,6 +45,10 @@ async function signOutForInactivity(): Promise<void> {
   window.location.assign("/login?reason=idle");
 }
 
+/**
+ * Signs the user out after 30 minutes without input, warning two minutes
+ * before (lib/idleSession.ts). Mounted once in the dashboard layout.
+ */
 export function IdleSessionGuard() {
   // Set when the guard starts (below): the session was just restored or opened.
   const lastActivity = useRef(0);

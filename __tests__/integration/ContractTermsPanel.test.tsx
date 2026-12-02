@@ -39,3 +39,15 @@ describe('ContractTermsPanel — how each value is written', () => {
     expect(screen.getByText('Solo un amministratore può riportare questi valori nel contratto.')).toBeInTheDocument();
   });
 });
+
+describe('ContractTermsPanel — read by the AI', () => {
+  it('without clauses to show, still tells a non-admin that only an admin can apply the values', () => {
+    render(<ContractTermsPanel
+      result={{ documentId: uid(1), terms: [term('NOTICE_DAYS', '60', '60 giorni')], aiStatus: 'DONE' } as never}
+      isAdmin={false}
+      onApply={jest.fn()}
+    />);
+
+    expect(screen.getByText('Solo un amministratore può riportare questi valori nel contratto.')).toBeInTheDocument();
+  });
+});

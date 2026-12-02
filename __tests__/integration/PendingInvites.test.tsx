@@ -54,6 +54,27 @@ describe('PendingInvites', () => {
     expect(usersService.cancelInvite).not.toHaveBeenCalled();
   });
 
+  it('leaves out the responsabile when the invitation has none', async () => {
+    (usersService.pendingInvites as jest.Mock).mockResolvedValue([{ ...giorgio, managerName: null }]);
+    render(<PendingInvites />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('giorgio@acme.example')).toBeInTheDocument();
+    expect(screen.queryByText(/responsabile:/i)).not.toBeInTheDocument();
+  });
+
+  it('stays open with Escape while the cancel is on its way', async () => {
+    (usersService.pendingInvites as jest.Mock).mockResolvedValue([giorgio]);
+    (usersService.cancelInvite as jest.Mock).mockReturnValue(new Promise(() => undefined));
+    render(<PendingInvites />, { wrapper: createWrapper() });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Annulla invito' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Annulla invito' }).at(-1)!);
+    await waitFor(() => expect(usersService.cancelInvite).toHaveBeenCalled());
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('says so when cancelling fails, and closes with Escape', async () => {
     (usersService.pendingInvites as jest.Mock).mockResolvedValue([giorgio]);
     (usersService.cancelInvite as jest.Mock).mockRejectedValue(new Error('500'));

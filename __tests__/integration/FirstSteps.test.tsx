@@ -96,7 +96,7 @@ describe('FirstSteps with nothing loaded yet', () => {
   it('counts no supplier, contract or colleague when the lists come back empty-handed', async () => {
     (useCounterparties as jest.Mock).mockReturnValue({ data: undefined, isLoading: false });
     (useUsers as jest.Mock).mockReturnValue({ data: undefined, isLoading: false });
-    (organizationService.getUsage as jest.Mock).mockResolvedValue({});
+    (organizationService.getUsage as jest.Mock).mockResolvedValue(null);
     render(<FirstSteps userId="u2" name="Luca" />, { wrapper: createWrapper() });
 
     expect(await screen.findByText('0 di 4 fatti')).toBeInTheDocument();

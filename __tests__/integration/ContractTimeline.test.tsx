@@ -31,4 +31,9 @@ describe('ContractTimeline', () => {
 
     expect(screen.getByText('Si rinnova automaticamente')).toBeInTheDocument();
   });
+
+  it('without a given day, reads the timeline against today', () => {
+    render(<ContractTimeline {...props} startDate="2020-01-01" endDate="2020-12-31" noticeDeadline="2020-12-01" />);
+    expect(screen.getByText('1 dicembre 2020, passato')).toBeInTheDocument();
+  });
 });

@@ -111,6 +111,13 @@ describe('Header', () => {
     expect(screen.getByText('giorgio.bianchi')).toBeInTheDocument();
   });
 
+  it("names the user's organization in the user menu", async () => {
+    (useAuthStore as unknown as jest.Mock).mockReturnValue({ username: 'testuser', role: 'ADMIN', organizationName: 'Nortiva Solutions S.r.l.' });
+    render(<Header {...defaultProps} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Menu utente' }));
+    expect(await screen.findByText('Nortiva Solutions S.r.l.')).toBeInTheDocument();
+  });
+
   it('falls back to "Utente" when no user is set', () => {
     (useAuthStore as unknown as jest.Mock).mockReturnValue(null);
     render(<Header {...defaultProps} />);

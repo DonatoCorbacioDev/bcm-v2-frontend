@@ -94,4 +94,41 @@ describe('TwoFactorEnrollment', () => {
 
     expect(screen.getByRole('button', { name: /copia tutti/i })).toBeInTheDocument();
   });
+
+  it("prefers the app's own message, else the server's, else its own words", async () => {
+    mockConfirm.mockRejectedValueOnce({ userMessage: 'Troppi tentativi: riprova tra un minuto' })
+      .mockRejectedValueOnce(new Error('Network Error'));
+    renderEnrollment();
+    const input = await screen.findByLabelText(/codice di verifica/i);
+    await userEvent.type(input, '123456');
+
+    await userEvent.click(screen.getByRole('button', { name: /attiva e accedi/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Troppi tentativi: riprova tra un minuto');
+    await userEvent.click(screen.getByRole('button', { name: /attiva e accedi/i }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Codice non valido. Riprova.'));
+  });
+
+  it('says it is checking while the code is on its way', async () => {
+    mockConfirm.mockReturnValue(new Promise(() => undefined));
+    renderEnrollment();
+    await userEvent.type(await screen.findByLabelText(/codice di verifica/i), '123456');
+
+    await userEvent.click(screen.getByRole('button', { name: /attiva e accedi/i }));
+
+    expect(await screen.findByRole('button', { name: 'Verifica in corso…' })).toBeDisabled();
+  });
+
+  it('drops a QR code that arrives after the setup was left', async () => {
+    let draw!: (url: string) => void;
+    mockQr.mockReturnValue(new Promise((resolve) => { draw = resolve; }));
+    const view = render(<TwoFactorEnrollment setupToken="setup-2" onComplete={jest.fn()} onCancel={jest.fn()} />,
+      { wrapper: createWrapper() });
+    await waitFor(() => expect(mockQr).toHaveBeenCalled());
+
+    view.unmount();
+    draw('data:image/png;base64,late');
+    await Promise.resolve();
+
+    expect(mockQr).toHaveBeenCalledTimes(1);
+  });
 });

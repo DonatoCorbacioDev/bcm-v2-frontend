@@ -149,6 +149,16 @@ describe('SubscribeCalendar', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Copia negli appunti non riuscita'));
   });
 
+  it('says it is regenerating while the new link is on its way', async () => {
+    (calendarFeedService.getUrl as jest.Mock).mockResolvedValue(FEED);
+    (calendarFeedService.regenerate as jest.Mock).mockReturnValue(new Promise(() => undefined));
+    render(<SubscribeCalendar />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rigenera link' }));
+
+    expect(await screen.findByRole('button', { name: 'Rigenerazione...' })).toBeDisabled();
+  });
+
   it('regenerates the link and shows the new one at once', async () => {
     (calendarFeedService.getUrl as jest.Mock).mockResolvedValue(FEED);
     (calendarFeedService.regenerate as jest.Mock).mockResolvedValue('https://bcm.example/api/v1/calendar/feed/test-new-link.ics');

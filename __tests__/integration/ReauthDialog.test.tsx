@@ -97,6 +97,18 @@ describe('ReauthDialog', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Conferma non riuscita, riprova');
   });
 
+  it('a refusal that never got an answer (no network) gets the generic message', async () => {
+    const headers = new AxiosHeaders();
+    post.mockRejectedValueOnce(new AxiosError('Network Error', 'ERR_NETWORK', { headers }));
+    render(<ReauthDialog />);
+    ask();
+
+    await userEvent.type(screen.getByLabelText('Password'), 'not-a-real-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Conferma' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Conferma non riuscita, riprova');
+  });
+
   it('cancels the waiting operation with "Annulla" and forgets what was typed', async () => {
     render(<ReauthDialog />);
     // Caught at once: the rejection comes during the click, before the assertion below.

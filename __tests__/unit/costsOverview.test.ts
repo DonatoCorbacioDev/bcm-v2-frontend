@@ -171,3 +171,9 @@ describe("costsCsv: what is missing", () => {
     expect(csv.split("\r\n")[1]).toBe('03/2026;"Ferri";"";"";10,00');
   });
 });
+
+describe("costsCsv: the category column", () => {
+  it("writes the category when the value has one", () => {
+    expect(costsCsv([value(4, 10, { typeName: "Affitto" })], 2026, "COST").split("\r\n")[1]).toBe('04/2026;"Ferri";"IT";"Affitto";10,00');
+  });
+});

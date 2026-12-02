@@ -23,4 +23,9 @@ describe('NavLink', () => {
     expect(link).not.toHaveAttribute('aria-current');
     expect(link).not.toHaveTextContent('da fare');
   });
+
+  it('in the narrow sidebar puts the count on the icon', () => {
+    render(<NavLink item={home} isActive collapsed count={2} />);
+    expect(screen.getByText('2').className).toContain('absolute');
+  });
 });

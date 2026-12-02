@@ -135,6 +135,19 @@ describe('UserTable', () => {
     expect(bobCells[3]).toHaveTextContent('No');
   });
 
+  it('shows a dash for a creation date that is missing or unreadable', () => {
+    (useUsers as jest.Mock).mockReturnValue({
+      data: [{ ...mockUsers[0], createdAt: 'non una data' }, { ...mockUsers[1], createdAt: undefined }],
+      isLoading: false,
+      isError: false,
+    });
+    render(<UserTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
+
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('—');
+    expect(rows[2]).toHaveTextContent('—');
+  });
+
   it('shows the approver badge per user', () => {
     (useUsers as jest.Mock).mockReturnValue({
       data: [

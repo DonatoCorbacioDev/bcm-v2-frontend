@@ -119,4 +119,26 @@ describe('DocumentsTab — terms read with the local AI', () => {
     expect(screen.getByText(clause)).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
   });
+
+  it('retrying one document never shows the other one as retrying', async () => {
+    const other = { ...doc, id: uid(2), fileName: 'allegato.pdf' };
+    (api.get as jest.Mock).mockImplementation((url: string) => {
+      if (url.endsWith('/terms')) {
+        const id = url.includes(`/documents/${uid(2)}/`) ? uid(2) : uid(1);
+        return Promise.resolve({ data: { documentId: id, terms: [], clauses: [clause], aiStatus: 'UNAVAILABLE' } });
+      }
+      return Promise.resolve({ data: [doc, other] });
+    });
+    (api.post as jest.Mock).mockReturnValue(new Promise(() => undefined));
+    render(<DocumentsTab contractId={uid(1)} isAdmin onApply={jest.fn()} />, { wrapper: createWrapper() });
+
+    const [first, second] = await screen.findAllByRole('button', { name: 'Leggi rinnovo e scadenze dal documento' });
+    await userEvent.click(first);
+    await userEvent.click(await screen.findByRole('button', { name: 'Riprova' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+
+    // The first one is still being retried; the second one's panel offers its own retry.
+    await userEvent.click(second);
+    expect(await screen.findByRole('button', { name: 'Riprova' })).toBeEnabled();
+  });
 });

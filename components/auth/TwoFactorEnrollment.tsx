@@ -25,7 +25,8 @@ interface TwoFactorEnrollmentProps {
 
 function messageOf(err: unknown, fallback: string): string {
   const e = err as AxiosError<{ message?: string }> & { userMessage?: string };
-  return e?.userMessage || e?.response?.data?.message || fallback;
+  // Called only with the error of a failed query or mutation: never null.
+  return e.userMessage || e.response?.data?.message || fallback;
 }
 
 /**

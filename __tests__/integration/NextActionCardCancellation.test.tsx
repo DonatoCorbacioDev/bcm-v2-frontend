@@ -67,4 +67,13 @@ describe('NextActionCard: cancellation', () => {
 
     expect(onIbanCheck).toHaveBeenCalledWith(changed);
   });
+
+  it('offers recording the cancellation as sent even without the letter', async () => {
+    const markSent = jest.fn();
+    render(<NextActionCard contract={open} onMarkCancellationSent={markSent} />);
+
+    expect(screen.queryByRole('button', { name: 'Prepara la disdetta' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Segna disdetta inviata' }));
+    expect(markSent).toHaveBeenCalled();
+  });
 });

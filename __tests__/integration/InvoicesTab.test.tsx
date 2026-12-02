@@ -534,6 +534,16 @@ describe('InvoicesTab', () => {
     expect(screen.getByRole('checkbox', { name: /seleziona fattura/i })).toBeDisabled();
   });
 
+  it('says when the invoice gives no IBAN at all, next to the verified one', async () => {
+    mockApiGet({ invoices: [{ ...invoice, ibanChanged: true, supplierIban: null }] });
+    render(<InvoicesTab contractId={uid(1)} isAdmin supplier={{ id: uid(70), name: 'Ferri', verifiedIban: 'IT...8400' }} />,
+      { wrapper: createWrapper() });
+
+    expect(await screen.findByText('IBAN cambiato: da verificare')).toBeInTheDocument();
+    expect(screen.getByText('IT...8400')).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+  });
+
   it('blocks an invoice whose IBAN differs from the verified one instead of calling it ready', async () => {
     mockApiGet({ invoices: [{ ...invoice, ibanChanged: true }] });
     renderTab();

@@ -13,5 +13,6 @@ describe('conflictMessage', () => {
     expect(conflictMessage(answer(409))).toBeUndefined();
     expect(conflictMessage(answer(400, { message: 'no' }))).toBeUndefined();
     expect(conflictMessage(new Error('network'))).toBeUndefined();
+    expect(conflictMessage(new AxiosError('Network Error', 'ERR_NETWORK'))).toBeUndefined();
   });
 });

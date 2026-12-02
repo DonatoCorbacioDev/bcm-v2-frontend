@@ -13,6 +13,7 @@ jest.mock('@/hooks/useCounterparties', () => ({
   useCounterparties: () => loaded([
     { id: uid(10), name: 'Ferri Forniture', type: 'SUPPLIER' },
     { id: uid(11), name: 'Rossi Clienti', type: 'CUSTOMER' },
+    { id: uid(12), name: 'Bianchi Misto', type: 'BOTH' },
   ]),
 }));
 const mockTwoTypes = [
@@ -61,6 +62,24 @@ describe('ContractForm — the category follows the counterparty', () => {
     await chooseCounterparty('Rossi Clienti');
 
     expect(screen.getByRole('combobox', { name: /categoria/i })).toHaveTextContent('Ricavi');
+  });
+
+  it('leaves the choice open for a counterparty that is both supplier and customer, and lists costs first', async () => {
+    mockTypes = [
+      { id: uid(20), name: 'Vendite', category: 'REVENUE' },
+      { id: uid(21), name: 'Utenze', category: 'COST' },
+      { id: uid(22), name: 'Affitto', category: 'COST' },
+      { id: uid(23), name: 'Canoni', category: 'REVENUE' },
+    ];
+    render(<ContractForm onClose={jest.fn()} />, { wrapper: createWrapper() });
+    await chooseCounterparty('Bianchi Misto');
+
+    const category = screen.getByRole('combobox', { name: /categoria/i });
+    expect(category).not.toHaveTextContent(/Utenze|Affitto|Vendite|Canoni/);
+    await userEvent.click(category);
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(
+      ['Affitto (costo)', 'Utenze (costo)', 'Canoni (ricavo)', 'Vendite (ricavo)'],
+    );
   });
 
   it('keeps a category already chosen', async () => {

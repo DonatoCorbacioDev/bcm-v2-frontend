@@ -78,7 +78,7 @@ export function InvoiceBatchDialog({ open, onOpenChange }: InvoiceBatchDialogPro
     onOpenChange(false);
   };
 
-  const report = upload.data ? groupReport(upload.data) : null;
+  const items = upload.data;
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -90,8 +90,8 @@ export function InvoiceBatchDialog({ open, onOpenChange }: InvoiceBatchDialogPro
           </DialogDescription>
         </DialogHeader>
 
-        {report ? (
-          <BatchReport report={report} total={upload.data?.length ?? 0} onMore={reset} onClose={close} />
+        {items ? (
+          <BatchReport report={groupReport(items)} total={items.length} onMore={reset} onClose={close} />
         ) : (
           <div className="space-y-4">
             <label

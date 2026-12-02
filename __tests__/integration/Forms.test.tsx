@@ -237,6 +237,12 @@ describe('CounterpartyForm', () => {
     (useCounterparties as jest.Mock).mockReturnValue({ data: [ferri], isLoading: false, isError: false });
   });
 
+  it('works before the other counterparties are loaded', () => {
+    (useCounterparties as jest.Mock).mockReturnValue({ data: undefined, isLoading: true, isError: false });
+    render(<CounterpartyForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
+    expect(screen.getByLabelText(/partita iva/i)).toBeInTheDocument();
+  });
+
   it('refuses the VAT number of another counterparty, with a link to it, whatever the prefix and spaces', async () => {
     render(<CounterpartyForm onClose={onClose} onSuccess={onSuccess} />, { wrapper: createWrapper() });
     await userEvent.type(screen.getByLabelText(/partita iva/i), '0123 4567 890');
@@ -433,6 +439,21 @@ describe('FinancialTypeForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useUpsertFinancialType as jest.Mock).mockReturnValue(mockMutation());
+  });
+
+  it('edits a category without a description as an empty one, and refuses a description too long', async () => {
+    render(
+      <FinancialTypeForm onClose={onClose} onSuccess={onSuccess} financialType={{ id: uid(1), name: 'Affitto', description: undefined as never, category: 'COST' }} />,
+      { wrapper: createWrapper() },
+    );
+    const description = screen.getByLabelText(/descrizione/i);
+    expect(description).toHaveValue('');
+
+    fireEvent.change(description, { target: { value: 'x'.repeat(501) } });
+    await userEvent.click(screen.getByRole('button', { name: /aggiorna/i }));
+
+    expect(await screen.findByText('La descrizione non può superare i 500 caratteri')).toBeInTheDocument();
+    expect(description.className).toContain('border-destructive');
   });
 
   it('renders Create button in create mode', () => {
@@ -770,6 +791,21 @@ describe('UserForm', () => {
     render(<UserForm onClose={onClose} onSuccess={onSuccess} user={validUser} />, { wrapper: createWrapper() });
     await userEvent.click(screen.getByRole('button', { name: /aggiorna/i }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+  });
+
+  it('falls back to its own message when an axios error carries no answer, or an answer without data', async () => {
+    const noAnswer = Object.assign(new Error('Network Error'), { isAxiosError: true });
+    const noData = Object.assign(new Error('Request failed'), { isAxiosError: true, response: { status: 500 } });
+    const mutateAsync = jest.fn().mockRejectedValueOnce(noAnswer).mockRejectedValueOnce(noData);
+    (useUpsertUser as jest.Mock).mockReturnValue(mockMutation({ mutateAsync }));
+    render(<UserForm onClose={onClose} onSuccess={onSuccess} user={validUser} />, { wrapper: createWrapper() });
+
+    await userEvent.click(screen.getByRole('button', { name: /aggiorna/i }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    await userEvent.click(screen.getByRole('button', { name: /aggiorna/i }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
+    expect(toast.error).toHaveBeenNthCalledWith(1, "Aggiornamento dell'utente non riuscito");
+    expect(toast.error).toHaveBeenNthCalledWith(2, "Aggiornamento dell'utente non riuscito");
   });
 
   it('shows validation error when submitting empty create form', async () => {

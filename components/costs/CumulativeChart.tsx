@@ -30,7 +30,7 @@ const euro = (v: number) => `${Math.round(v).toLocaleString("it-IT")} €`;
  * line continues dashed: what the contracts still foresee.
  */
 /** A month spent so far: larger and amber when it ran ahead of the budget's pace. */
-function ActualDot({ cx, cy, payload, index }: { cx?: number; cy?: number; payload?: MonthPoint; index?: number }) {
+function ActualDot({ cx, cy, payload, index }: Readonly<{ cx?: number; cy?: number; payload?: MonthPoint; index?: number }>) {
   if (cx == null || cy == null || payload?.actual == null) return <g key={index} />;
   const over = payload.pace != null && payload.actual > payload.pace;
   return <circle key={index} cx={cx} cy={cy} r={over ? 5 : 3.5} fill={over ? OVER : BLUE} stroke="var(--card)" strokeWidth={2} />;

@@ -36,8 +36,8 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
     <>
       <nav aria-label="Navigazione principale" className="flex-1 overflow-y-auto py-3">
         {navGroups.filter((group) => !group.bottom).map((group) => {
+          // Every role sees the everyday pages: no group is ever left empty.
           const visibleItems = group.items.filter((item) => !item.adminOnly || isAdmin);
-          if (visibleItems.length === 0) return null;
           return (
             <div key={group.title} className="space-y-1 px-2">
               {visibleItems.map((item) => (

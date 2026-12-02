@@ -53,6 +53,19 @@ describe('PendingInvites', () => {
 
     expect(usersService.cancelInvite).not.toHaveBeenCalled();
   });
+
+  it('says so when cancelling fails, and closes with Escape', async () => {
+    (usersService.pendingInvites as jest.Mock).mockResolvedValue([giorgio]);
+    (usersService.cancelInvite as jest.Mock).mockRejectedValue(new Error('500'));
+    render(<PendingInvites />, { wrapper: createWrapper() });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Annulla invito' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Annulla invito' }).at(-1)!);
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Annullamento dell'invito non riuscito"));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
 });
 
 describe('expiresLabel', () => {

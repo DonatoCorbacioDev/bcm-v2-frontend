@@ -35,4 +35,17 @@ describe('IbanCheckDialog', () => {
     expect(screen.getByText(/chiedi all'amministratore/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Apri la scheda del fornitore' })).not.toBeInTheDocument();
   });
+  it('closes with its "Chiudi" button', () => {
+    const onOpenChange = jest.fn();
+    render(
+      <IbanCheckDialog open onOpenChange={onOpenChange} invoiceNumber={null} invoiceIban={null} supplier={null} isAdmin={false} />,
+    );
+
+    const footerClose = screen.getAllByRole('button', { name: 'Chiudi' }).find((b) => b.textContent === 'Chiudi');
+    footerClose!.click();
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.getByText('non indicato')).toBeInTheDocument();
+    expect(screen.getByText('nessuno')).toBeInTheDocument();
+  });
 });

@@ -62,3 +62,16 @@ describe('HomeAttentionList — sentences with missing data', () => {
     expect(screen.getByText(/Nessun responsabile/)).toBeInTheDocument();
   });
 });
+
+describe('HomeAttentionList — the remaining cases', () => {
+  it('asks to check a renewal with no notice or period, and links to the contract', () => {
+    renderItems([item({ type: 'RENEWAL_TO_CHECK' })]);
+    expect(screen.getByText('Verifica il rinnovo')).toBeInTheDocument();
+    expect(screen.getByText(/si rinnova da solo, ma mancano il preavviso o la durata del rinnovo/)).toBeInTheDocument();
+  });
+
+  it('says there is nothing to do in the window when the list is empty', () => {
+    const { container } = renderItems([]);
+    expect(container).toHaveTextContent('Niente da fare nei prossimi 30 giorni.');
+  });
+});

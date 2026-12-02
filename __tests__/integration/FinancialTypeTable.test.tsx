@@ -118,6 +118,23 @@ describe('FinancialTypeTable', () => {
     expect(within(groups[1]).getByText('Revenue')).toBeInTheDocument();
   });
 
+  it('sorts each group by name, in Italian order', () => {
+    (useFinancialTypes as jest.Mock).mockReturnValue({
+      data: [
+        { id: uid(3), name: 'Utenze', description: '', category: 'COST' },
+        { id: uid(4), name: 'Affitto', description: '', category: 'COST' },
+        type2,
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    render(<FinancialTypeTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
+
+    const costs = screen.getByRole('region', { name: 'Costi' }).textContent ?? '';
+    expect(costs.indexOf('Affitto')).toBeLessThan(costs.indexOf('Expense'));
+    expect(costs.indexOf('Expense')).toBeLessThan(costs.indexOf('Utenze'));
+  });
+
   // ── Search ────────────────────────────────────────────────────────────────
 
   it('filters types by name on search', async () => {

@@ -11,6 +11,7 @@ jest.mock('@/hooks/useFinancialTypes', () => ({ useFinancialTypes: () => ({ data
 import { useBusinessAreas } from '@/hooks/useBusinessAreas';
 import { useManagers } from '@/hooks/useManagers';
 import ContractForm from '@/components/contracts/ContractForm';
+import { useAuthStore } from '@/store/authStore';
 import { uid } from "../mocks/ids";
 
 const area = { id: uid(1), name: 'Acquisti', description: '' };
@@ -47,5 +48,18 @@ describe('ContractForm — single area or responsabile', () => {
 
     expect(screen.getByRole('combobox', { name: /reparto/i })).toHaveTextContent(/seleziona/i);
     expect(screen.getByRole('combobox', { name: /responsabile/i })).toHaveTextContent('Lucia Verdi');
+  });
+  it('a responsabile creating a contract starts as its responsabile, among several', async () => {
+    const other = { id: uid(5), firstName: 'Marco', lastName: 'Bellini', email: 'm@b.it' };
+    (useBusinessAreas as jest.Mock).mockReturnValue(loaded([area]));
+    (useManagers as jest.Mock).mockReturnValue(loaded([manager, other]));
+    useAuthStore.setState({ user: { managerId: uid(5), role: 'MANAGER' } as never });
+    try {
+      render(<ContractForm onClose={jest.fn()} />, { wrapper: createWrapper() });
+
+      await waitFor(() => expect(screen.getByRole('combobox', { name: /responsabile/i })).toHaveTextContent('Marco Bellini'));
+    } finally {
+      useAuthStore.setState({ user: null });
+    }
   });
 });

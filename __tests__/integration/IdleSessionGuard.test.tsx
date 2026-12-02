@@ -71,6 +71,18 @@ describe('IdleSessionGuard', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('stays signed in on screen even when the renewal behind "Resta collegato" fails', async () => {
+    render(<IdleSessionGuard />);
+    wait(28 * MINUTE);
+    refresh.mockRejectedValue(new Error('401'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resta collegato' }));
+    await act(async () => undefined);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+  });
+
   it('keeps the session too when the warning is closed with Escape', () => {
     render(<IdleSessionGuard />);
     wait(28 * MINUTE);

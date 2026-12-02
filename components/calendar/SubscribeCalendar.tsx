@@ -54,10 +54,9 @@ export function SubscribeCalendar() {
     onError: () => toast.error("Rigenerazione del link non riuscita"),
   });
 
-  const copy = async () => {
-    if (!feedUrl) return;
+  const copy = async (link: string) => {
     try {
-      await navigator.clipboard.writeText(feedUrl);
+      await navigator.clipboard.writeText(link);
       toast.success("Link del calendario copiato");
     } catch {
       toast.error("Copia negli appunti non riuscita");
@@ -111,7 +110,7 @@ export function SubscribeCalendar() {
       {feedUrl && (
         <p className="mt-3 text-sm text-muted-foreground">
           Usi un altro calendario?{" "}
-          <button type="button" onClick={copy} className="font-medium text-primary underline-offset-4 hover:underline">
+          <button type="button" onClick={() => void copy(feedUrl)} className="font-medium text-primary underline-offset-4 hover:underline">
             Copia il link
           </button>{" "}
           e aggiungilo come &quot;calendario da URL&quot;.

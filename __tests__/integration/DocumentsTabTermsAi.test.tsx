@@ -12,6 +12,7 @@ jest.mock('@/lib/api', () => ({
 }));
 
 import api from '@/lib/api';
+import { toast } from 'sonner';
 import DocumentsTab from '@/components/contracts/DocumentsTab';
 import { useAuthStore } from '@/store/authStore';
 import { uid } from '../mocks/ids';
@@ -84,6 +85,16 @@ describe('DocumentsTab — terms read with the local AI', () => {
     expect(await screen.findByText(/nessun valore sicuro/i)).toBeInTheDocument();
     expect(screen.getByText(clause)).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('says so when the AI reading cannot be started', async () => {
+    mockGet(answer('NOT_REQUESTED'));
+    (api.post as jest.Mock).mockRejectedValue(new Error('500'));
+    render(<DocumentsTab contractId={uid(1)} isAdmin onApply={jest.fn()} />, { wrapper: createWrapper() });
+    await openTerms();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Analisi con l'AI non avviata"));
+    expect(screen.getByText(clause)).toBeInTheDocument();
   });
 
   it('offers to try again when the AI could not read the document', async () => {

@@ -110,6 +110,13 @@ describe('CostsVsBudgetChart', () => {
     expect(mockChart.tooltip[0]).toEqual(['€800, +€300 over budget', 'Costs']);
   });
 
+  it('draws a readable axis when there is nothing yet, no cost and no budget', () => {
+    render(<CostsVsBudgetChart data={[{ label: 'gen', cost: 0 }]} budget={0} ariaLabel="Costi" />);
+
+    expect(mockChart.ticks[0]).toBe('0');
+    expect(screen.getByText('Nessun mese sopra il budget')).toBeInTheDocument();
+  });
+
   it('says so when no month went over the budget', () => {
     render(<CostsVsBudgetChart data={MONTHS} budget={1000} ariaLabel="Costi" />);
 

@@ -53,8 +53,8 @@ function getPageTitle(pathname: string) {
   return "Business Contracts Manager";
 }
 
-function getUserInitials(username?: string): string {
-  if (!username) return "U";
+/** Never blank: the name shown falls back to "Utente". */
+function getUserInitials(username: string): string {
   const parts = username.split(/[\s._-]/);
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return username.slice(0, 2).toUpperCase();

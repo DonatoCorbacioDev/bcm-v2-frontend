@@ -545,6 +545,9 @@ describe('InvoicesTab', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Verifica IBAN' }));
     expect(await screen.findByRole('dialog', { name: 'IBAN cambiato: come verificarlo' })).toBeInTheDocument();
     expect(screen.getByText(/numero che conosci già/)).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('allows selecting an eligible invoice and shows the generate button with the count', async () => {

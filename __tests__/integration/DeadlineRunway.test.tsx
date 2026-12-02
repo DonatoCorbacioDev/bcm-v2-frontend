@@ -40,4 +40,18 @@ describe('DeadlineRunway', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+  it('says today and tomorrow in words', () => {
+    render(<DeadlineRunway
+      items={[
+        { ...base, type: 'NOTICE_DEADLINE', contractId: 'e', projectName: 'Oggi', dueDate: '2026-11-25', daysLeft: 0 },
+        { ...base, type: 'EXPIRY', contractId: 'f', projectName: 'Domani', dueDate: '2026-11-26', daysLeft: 1 },
+      ]}
+      windowDays={30}
+      today={new Date(2026, 10, 25)}
+    />);
+
+    const rows = screen.getAllByRole('listitem').map((li) => li.textContent ?? '');
+    expect(rows[0]).toMatch(/Oggi.*, oggi/);
+    expect(rows[1]).toMatch(/Domani.*, domani/);
+  });
 });

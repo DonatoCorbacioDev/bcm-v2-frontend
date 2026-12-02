@@ -57,4 +57,14 @@ describe('NextActionCard: cancellation', () => {
 
     expect(screen.queryByRole('button', { name: 'Prepara la disdetta' })).not.toBeInTheDocument();
   });
+
+  it('opens the IBAN check for an invoice asking to be paid on another account', async () => {
+    const onIbanCheck = jest.fn();
+    const changed = { id: 'i2', invoiceNumber: 'FA-2026-4T', ibanChanged: true, sepaBatchId: null, supplierIban: 'IT...5519' } as never;
+    render(<NextActionCard contract={open} invoices={[changed]} onIbanCheck={onIbanCheck} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Come verificarlo' }));
+
+    expect(onIbanCheck).toHaveBeenCalledWith(changed);
+  });
 });

@@ -91,3 +91,21 @@ describe('FirstSteps', () => {
     expect(screen.getByText('0 di 4 fatti')).toBeInTheDocument();
   });
 });
+
+describe('FirstSteps on the server', () => {
+  it('renders nothing before the browser says what is hidden', () => {
+    // The server snapshot: the card counts as hidden until the browser answers, so it never flashes.
+    (useCounterparties as jest.Mock).mockReturnValue({ data: [], isLoading: false });
+    (useUsers as jest.Mock).mockReturnValue({ data: [], isLoading: false });
+    const { renderToString } = jest.requireActual('react-dom/server') as typeof import('react-dom/server');
+    const { QueryClient, QueryClientProvider } = jest.requireActual('@tanstack/react-query') as typeof import('@tanstack/react-query');
+
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <FirstSteps userId="u1" name="Anna" />
+      </QueryClientProvider>,
+    );
+
+    expect(html).toBe('');
+  });
+});

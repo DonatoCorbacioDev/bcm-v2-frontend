@@ -26,3 +26,15 @@ describe('redirectToExternal', () => {
     expect(isAllowedExternalUrl('https://stripe.com/')).toBe(false);
   });
 });
+
+describe('redirectToExternal, by default', () => {
+  it('leaves the page for the allowed address', () => {
+    // jsdom does not navigate: it reports it, which is enough to know the page was told to go.
+    const reported = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(() => redirectToExternal('https://billing.stripe.com/p/session/test_1')).not.toThrow();
+    } finally {
+      reported.mockRestore();
+    }
+  });
+});

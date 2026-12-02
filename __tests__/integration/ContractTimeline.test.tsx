@@ -19,6 +19,9 @@ describe('ContractTimeline', () => {
     const { rerender } = render(<ContractTimeline {...props} today={new Date(2026, 11, 1)} />);
     expect(screen.getByText('1 dicembre 2026, oggi')).toBeInTheDocument();
 
+    rerender(<ContractTimeline {...props} today={new Date(2026, 10, 30)} />);
+    expect(screen.getByText('1 dicembre 2026, domani')).toBeInTheDocument();
+
     rerender(<ContractTimeline {...props} today={new Date(2026, 11, 5)} />);
     expect(screen.getByText('1 dicembre 2026, passato')).toBeInTheDocument();
   });

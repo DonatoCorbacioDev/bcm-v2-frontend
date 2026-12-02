@@ -50,10 +50,9 @@ export default function InviteUserForm({ onClose }: InviteUserFormProps) {
     },
   });
 
-  const copyLink = async () => {
-    if (!sent) return;
+  const copyLink = async (link: string) => {
     try {
-      await navigator.clipboard.writeText(sent.inviteLink);
+      await navigator.clipboard.writeText(link);
       toast.success("Link copiato");
     } catch {
       toast.error("Copia non riuscita: seleziona il link e copialo a mano");
@@ -76,7 +75,7 @@ export default function InviteUserForm({ onClose }: InviteUserFormProps) {
           </Label>
           <div className="flex gap-2">
             <Input id="invite-link" readOnly value={sent.inviteLink} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
-            <Button type="button" variant="outline" onClick={() => void copyLink()}>
+            <Button type="button" variant="outline" onClick={() => void copyLink(sent.inviteLink)}>
               Copia link
             </Button>
           </div>

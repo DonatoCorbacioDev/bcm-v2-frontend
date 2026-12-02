@@ -52,4 +52,13 @@ describe('lib/reauth', () => {
     useReauthStore.getState().cancelled();
     await expect(again).rejects.toThrow('Operazione annullata');
   });
+  it('two requests asking at once are both refused when the dialog is closed', async () => {
+    const first = requestReauth();
+    const second = requestReauth();
+
+    useReauthStore.getState().cancelled();
+
+    await expect(first).rejects.toThrow('Operazione annullata');
+    await expect(second).rejects.toThrow('Operazione annullata');
+  });
 });

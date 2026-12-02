@@ -69,7 +69,7 @@ export function addMonths(iso: string, months: number): string {
   return format(new Date(Date.UTC(y, m, Math.min(date.getUTCDate(), lastDay))));
 }
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   const date = parse(iso);
   if (!date) throw new Error(`Not a date: ${iso}`);
   return format(new Date(date.getTime() + days * DAY_MS));

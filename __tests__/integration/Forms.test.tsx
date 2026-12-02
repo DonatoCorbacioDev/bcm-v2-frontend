@@ -673,6 +673,26 @@ describe('InviteUserForm', () => {
     expect(screen.getByLabelText(/link di invito/i)).toHaveValue('https://bcm.test/complete-invite?token=t');
   });
 
+  it('copies the link, selects it on focus, and says how to copy by hand when the browser refuses', async () => {
+    (usersService.invite as jest.Mock).mockResolvedValue({ inviteLink: 'https://bcm.test/complete-invite?token=t', emailSent: true });
+    render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
+    await fillAndSend();
+    const field = (await screen.findByLabelText(/se l'email non arriva/i)) as HTMLInputElement;
+    const writeText = jest.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    fireEvent.focus(field);
+    expect(field.selectionStart).toBe(0);
+    expect(field.selectionEnd).toBe(field.value.length);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copia link' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Link copiato'));
+    expect(writeText).toHaveBeenCalledWith('https://bcm.test/complete-invite?token=t');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copia link' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Copia non riuscita: seleziona il link e copialo a mano'));
+  });
+
   it('shows error toast when invitation fails', async () => {
     (usersService.invite as jest.Mock).mockRejectedValue(new Error('fail'));
     render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });

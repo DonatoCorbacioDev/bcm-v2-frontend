@@ -1,4 +1,4 @@
-import { addMonths, computeNoticeDeadline, validateNotice } from '@/lib/noticeDeadline';
+import { addDays, addMonths, computeNoticeDeadline, validateNotice } from '@/lib/noticeDeadline';
 
 describe('computeNoticeDeadline', () => {
   it('in days, matches the backend rule: end date minus the notice', () => {
@@ -81,5 +81,21 @@ describe('addMonths', () => {
     expect(addMonths('2026-03-31', -1)).toBe('2026-02-28');
     expect(addMonths('2026-12-15', 2)).toBe('2027-02-15');
     expect(addMonths('2026-02-15', -14)).toBe('2024-12-15');
+  });
+});
+
+describe('the date helpers refuse what is not a date', () => {
+  it('addMonths and addDays throw on a malformed date instead of computing from nothing', () => {
+    expect(() => addMonths('31/12/2026', 1)).toThrow('Not a date: 31/12/2026');
+    expect(() => addDays('', -30)).toThrow('Not a date: ');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('computeNoticeDeadline: a contract renewed for longer than the calculator looks ahead', () => {
+  it('says the deadline has passed when a thousand renewals still end before today', () => {
+    const r = computeNoticeDeadline({ endDate: '1900-01-31', notice: 30, unit: 'days', renewalMonths: 1, today: '2026-12-02' });
+    expect(r.passed).toBe(true);
+    expect(r.renewed).toBeNull();
   });
 });

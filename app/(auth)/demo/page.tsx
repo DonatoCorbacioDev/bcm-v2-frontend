@@ -10,23 +10,27 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/layout/Logo";
 import { useAuth } from "@/hooks/useAuth";
-import { DEMO_CREDENTIALS } from "@/lib/demo";
+import { demoCredentials, demoRoleFrom } from "@/lib/demo";
 
 /**
  * The landing's "Prova la demo" lands here and goes straight in: no form,
- * the demo's credentials are public. If signing in fails (the nightly reset
+ * the demo's credentials are public. As the responsabile, or as the
+ * administrator who only looks when the link says so (/demo?as=admin, the
+ * switch in the demo's banner): whoever is signed in is signed out first,
+ * so the two demo sessions never mix. If signing in fails (the nightly reset
  * running, the rate limit), it says so and offers to retry or to use the
  * login page.
  */
 export default function DemoPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, logout, isAuthenticated } = useAuth();
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
 
   const enter = async () => {
     setFailed(false);
-    const result = await login(DEMO_CREDENTIALS);
+    if (isAuthenticated) await logout();
+    const result = await login(demoCredentials(demoRoleFrom(window.location.search)));
     if (result.success) router.replace("/dashboard");
     else setFailed(true);
   };

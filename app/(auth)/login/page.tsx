@@ -15,7 +15,7 @@ import { LogoMark } from "@/components/layout/Logo";
 import { TwoFactorEnrollment } from "@/components/auth/TwoFactorEnrollment";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { ArrowLeft, ArrowRight, Lock, Moon, Sun } from "lucide-react";
-import { DEMO_CREDENTIALS } from "@/lib/demo";
+import { DEMO_ADMIN_CREDENTIALS, DEMO_CREDENTIALS, demoCredentials, type DemoRole } from "@/lib/demo";
 
 
 function LoginContent() {
@@ -47,8 +47,8 @@ function LoginContent() {
 
   // The public demo, one click from the landing's "Prova la demo". The
   // credentials are public: they are printed on this page and on the landing.
-  const enterDemo = async () => {
-    const result = await login(DEMO_CREDENTIALS);
+  const enterDemo = async (role: DemoRole) => {
+    const result = await login(demoCredentials(role));
     if (result.success) router.push("/dashboard");
   };
 
@@ -162,15 +162,27 @@ function LoginContent() {
               </p>
               <Button
                 type="button"
-                onClick={enterDemo}
+                onClick={() => enterDemo("manager")}
                 disabled={isLoading}
                 className="w-full h-[44px] text-[14px] font-semibold"
               >
                 {isLoading ? "Accesso in corso…" : "Entra nella demo"}
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => enterDemo("admin")}
+                disabled={isLoading}
+                className="mt-2 w-full h-[44px] text-[14px]"
+              >
+                Guarda come amministratore
+              </Button>
               <p className="mt-3 text-[12px] text-muted-foreground">
                 Oppure accedi qui sotto con utente <span className="font-mono font-semibold">{DEMO_CREDENTIALS.username}</span>{" "}
                 e password <span className="font-mono font-semibold">{DEMO_CREDENTIALS.password}</span>.
+                L&apos;amministratore, che può solo guardare: utente{" "}
+                <span className="font-mono font-semibold">{DEMO_ADMIN_CREDENTIALS.username}</span>, password{" "}
+                <span className="font-mono font-semibold">{DEMO_ADMIN_CREDENTIALS.password}</span>.
               </p>
             </div>
           )}

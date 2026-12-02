@@ -63,6 +63,23 @@ describe('LoginPage', () => {
     });
   });
 
+  it('opens the demo as the administrator who only looks, and prints both public logins', async () => {
+    mockSearch = 'demo=1';
+    mockPost.mockResolvedValueOnce({ data: { token: 'fake-jwt-token' } });
+    mockGet.mockResolvedValueOnce({
+      data: { id: uid(3), username: 'demo-admin', managerId: null, role: 'ADMIN', roleId: uid(1), verified: true, createdAt: '2024-01-01T00:00:00Z' },
+    });
+
+    render(<LoginPage />, { wrapper: createWrapper() });
+    expect(screen.getByText('demo-admin')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Guarda come amministratore' }));
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/auth/login', { username: 'demo-admin', password: 'Guarda#SenzaToccare26' });
+      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+    });
+  });
+
   it('shows the demo button only when the visitor came for the demo', () => {
     render(<LoginPage />, { wrapper: createWrapper() });
 

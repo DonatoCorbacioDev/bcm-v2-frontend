@@ -9,13 +9,19 @@ const replace = jest.fn();
 jest.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: jest.fn() }) }));
 
 const login = jest.fn();
-jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ login }) }));
+const logout = jest.fn();
+let mockSignedIn = false;
+jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ login, logout, isAuthenticated: mockSignedIn }) }));
 
 jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
 
 /** "Prova la demo" goes straight in, and inside, the demo says what it is. */
 describe('demo entry', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSignedIn = false;
+    window.history.replaceState(null, '', '/demo');
+  });
 
   it('signs in with the public demo account once and goes to the Home', async () => {
     login.mockResolvedValue({ success: true });
@@ -25,6 +31,18 @@ describe('demo entry', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
     expect(login).toHaveBeenCalledTimes(1);
     expect(login).toHaveBeenCalledWith({ username: 'demo', password: expect.any(String) });
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('opens as the administrator who only looks when the link asks, signing out whoever was in', async () => {
+    login.mockResolvedValue({ success: true });
+    mockSignedIn = true;
+    window.history.replaceState(null, '', '/demo?as=admin');
+    render(<DemoPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(login).toHaveBeenCalledWith({ username: 'demo-admin', password: expect.any(String) });
   });
 
   it('when signing in fails, says so and offers to retry or to use the login page', async () => {
@@ -44,7 +62,14 @@ describe('demo entry', () => {
     const { unmount } = render(<DemoBanner />);
     expect(screen.getByText(/Stai usando la demo/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Crea il tuo account gratuito' })).toHaveAttribute('href', '/register-org');
+    expect(screen.getByRole('link', { name: 'Guarda come amministratore' })).toHaveAttribute('href', '/demo?as=admin');
     unmount();
+
+    store.mockImplementation((selector) => selector({ user: { username: 'demo-admin' } }));
+    const admin = render(<DemoBanner />);
+    expect(screen.getByText(/vedi tutto, ma non puoi modificare nulla/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Torna al responsabile' })).toHaveAttribute('href', '/demo');
+    admin.unmount();
 
     store.mockImplementation((selector) => selector({ user: { username: 'mario.rossi' } }));
     const { container } = render(<DemoBanner />);

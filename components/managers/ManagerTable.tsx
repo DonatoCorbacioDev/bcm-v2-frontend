@@ -167,7 +167,7 @@ export default function ManagerTable({ onEditClick }: ManagerTableProps) {
 
       {/* Table with Responsive Columns */}
       {filteredManagers.length > 0 && (
-        <div className="bg-card rounded-lg border border-border overflow-x-auto">
+        <div className="relative bg-card rounded-lg border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

@@ -432,7 +432,7 @@ export default function ContractDetailPage() {
     return (
       <div>
         {renderRegenerateButton()}
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
         <table className="min-w-full divide-y divide-border">
           <thead className="bg-muted/60">
             <tr>
@@ -831,7 +831,7 @@ export default function ContractDetailPage() {
         <div
           role="tablist"
           aria-label="Sezioni del contratto"
-          className="flex overflow-x-auto border-b border-border"
+          className="relative flex overflow-x-auto border-b border-border"
         >
           {tabs.map((tab) => {
             const selected = activeTab === tab.id;

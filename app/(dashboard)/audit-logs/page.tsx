@@ -193,7 +193,7 @@ function AuditLogsContent({
     if (!data || data.content.length === 0) return <EmptyState />;
     return (
       <>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="min-w-full divide-y divide-border">
             <thead className="bg-muted">
               <tr>

@@ -164,7 +164,7 @@ export default function CounterpartyTable({ onEditClick }: CounterpartyTableProp
       )}
 
       {filteredCounterparties.length > 0 && (
-        <div className="bg-card rounded-lg border border-border overflow-x-auto">
+        <div className="relative bg-card rounded-lg border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

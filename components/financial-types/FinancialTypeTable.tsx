@@ -126,7 +126,7 @@ export default function FinancialTypeTable({ onEditClick }: FinancialTypeTablePr
             <h2 className="mb-2 text-base font-semibold text-foreground">
               {title} <span className="font-normal text-muted-foreground">({rows.length})</span>
             </h2>
-            <div className="bg-card rounded-lg border border-border overflow-x-auto">
+            <div className="relative bg-card rounded-lg border border-border overflow-x-auto">
               <Table className="table-fixed">
                 <TableHeader>
                   <TableRow>

@@ -541,7 +541,7 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
       )}
 
       {/* Table with Responsive Columns; on a phone, one card per contract */}
-      <div className="bg-card rounded-lg border border-border overflow-x-auto">
+      <div className="relative bg-card rounded-lg border border-border overflow-x-auto">
         {isMobile ? (
           <ul aria-label="Contratti" className="divide-y divide-border">
             {contracts.map((c) => (

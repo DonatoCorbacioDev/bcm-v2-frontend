@@ -96,7 +96,7 @@ export default function DashboardPage() {
         {isAdmin && user?.id && <FirstSteps userId={String(user.id)} name={name ?? ""} />}
         <HomeNow items={attention.items} />
         <DeadlineRunway items={attention.items} windowDays={windowDays} today={new Date()} />
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <HomeInvoices items={attention.items} />
           {isAdmin && <HomeCostsCard />}
         </div>

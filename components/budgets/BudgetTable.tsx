@@ -117,7 +117,7 @@ export default function BudgetTable({ onEditClick }: BudgetTableProps) {
       )}
 
       {filtered.length > 0 && (
-        <div className="bg-card rounded-lg border border-border overflow-x-auto">
+        <div className="relative bg-card rounded-lg border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

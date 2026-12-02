@@ -441,7 +441,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="min-w-full divide-y divide-border">
             <thead className="bg-muted">
               <tr>
@@ -685,7 +685,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
           <h3 className="text-sm font-semibold text-foreground mb-3">
             Pagamenti SEPA generati
           </h3>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="min-w-full divide-y divide-border text-sm">
               <thead className="bg-muted">
                 <tr>
@@ -780,7 +780,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                   <h3 className="text-sm font-semibold text-foreground mb-3">
                     Voci di dettaglio
                   </h3>
-                  <div className="overflow-x-auto">
+                  <div className="relative overflow-x-auto">
                     <table className="min-w-full divide-y divide-border text-sm">
                       <thead className="bg-muted">
                         <tr>

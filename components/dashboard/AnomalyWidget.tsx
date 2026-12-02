@@ -84,7 +84,7 @@ export function AnomalyWidget() {
         )}
 
         {!isLoading && !isError && anomalies && anomalies.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground">

@@ -33,6 +33,27 @@ describe('NoticeCalculator', () => {
     expect(screen.getByRole('link', { name: 'Prova la demo' })).toHaveAttribute('href', '/demo');
   });
 
+  it('says today and tomorrow in words', () => {
+    render(<NoticeCalculator />);
+    fill('Preavviso scritto nel contratto', '30');
+    fill('Scadenza del contratto', '2026-12-25');
+    expect(screen.getByText('oggi')).toBeInTheDocument();
+
+    fill('Scadenza del contratto', '2026-12-26');
+    expect(screen.getByText('domani')).toBeInTheDocument();
+  });
+
+  it('counts the notice in months when the unit is changed', () => {
+    render(<NoticeCalculator />);
+    fill('Scadenza del contratto', '2027-06-30');
+    fill('Preavviso scritto nel contratto', '3');
+
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Unità del preavviso' }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('option', { name: 'mesi' }));
+
+    expect(screen.getByText(/30 marzo 2027/)).toBeInTheDocument();
+  });
+
   it('warns when the last day is a Saturday or a Sunday', () => {
     render(<NoticeCalculator />);
     fill('Scadenza del contratto', '2027-01-05');

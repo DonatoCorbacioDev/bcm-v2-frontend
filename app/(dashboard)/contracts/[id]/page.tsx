@@ -386,6 +386,13 @@ export default function ContractDetailPage() {
     tabRefs.current[next]?.focus();
   };
 
+  // A link to a tab from the page above: open it, bring it into view, move the focus there.
+  const openTab = (tab: Tab) => {
+    setActiveTab(tab);
+    tabRefs.current[tab]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    tabRefs.current[tab]?.focus({ preventScroll: true });
+  };
+
   const hasFinancialTerms = hasAmountTerms(contract);
 
   const renderRegenerateButton = () => (
@@ -715,11 +722,7 @@ export default function ContractDetailPage() {
         onIbanCheck={setIbanCheckInvoice}
         onPrepareCancellation={() => setLetterOpen(true)}
         onMarkCancellationSent={isAdmin ? () => setMarkSentOpen(true) : undefined}
-        onOpenInvoices={() => {
-          setActiveTab("invoices");
-          tabRefs.current.invoices?.scrollIntoView({ behavior: "smooth", block: "start" });
-          tabRefs.current.invoices?.focus({ preventScroll: true });
-        }}
+        onOpenInvoices={() => openTab("invoices")}
       />
       <CancellationLetterDialog open={letterOpen} onOpenChange={setLetterOpen} contract={contract} senderName={user?.organizationName} />
       <MarkCancellationSentDialog
@@ -764,21 +767,44 @@ export default function ContractDetailPage() {
                 </div>
               </>
             ) : (
-              <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted-foreground">Dal</dt>
-                  <dd className="text-base font-medium text-foreground">{longDay(contract.startDate)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Al</dt>
-                  <dd className="text-base font-medium text-foreground">{longDay(contract.endDate)}</dd>
-                </div>
+              <div className="space-y-4">
+                <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-muted-foreground">Dal</dt>
+                    <dd className="text-base font-medium text-foreground">{longDay(contract.startDate)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Al</dt>
+                    <dd className="text-base font-medium text-foreground">{longDay(contract.endDate)}</dd>
+                  </div>
+                </dl>
                 {contract.autoRenew === true && !contract.noticeDeadline && (
-                  <p className="text-sm text-muted-foreground sm:col-span-2">
+                  <p className="text-sm text-muted-foreground">
                     Si rinnova da solo: indica il preavviso nel contratto e BCM calcola l&apos;ultimo giorno per disdire.
                   </p>
                 )}
-              </dl>
+                {contract.autoRenew === false && (
+                  <p className="text-sm text-muted-foreground">
+                    Non si rinnova da solo: alla scadenza finisce, non c&apos;è niente da disdire.
+                  </p>
+                )}
+                {contract.autoRenew == null && (
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Non è indicato se si rinnova da solo, quindi BCM non può calcolare l&apos;ultimo giorno per disdire.
+                      {documents?.length
+                        ? " Il contratto ha un documento: aprilo per controllare rinnovo e preavviso."
+                        : " Indicalo modificando il contratto."}
+                    </p>
+                    {Boolean(documents?.length) && (
+                      <Button variant="outline" size="sm" onClick={() => openTab("documents")}>
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                        Apri i documenti
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </section>

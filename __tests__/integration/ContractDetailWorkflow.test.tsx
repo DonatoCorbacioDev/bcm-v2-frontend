@@ -103,6 +103,7 @@ const baseContract = {
   annualValue: null as number | null,
   billingFrequency: null as string | null,
   daysUntilExpiry: undefined as number | undefined,
+  autoRenew: undefined as boolean | undefined,
 };
 
 const mockAuthAs = (overrides: Partial<{ role: string; managerId: string; canApproveContracts: boolean }>) => {
@@ -542,5 +543,38 @@ describe('ContractDetailPage — regenerate financial values button', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Rigenerazione degli importi previsti non riuscita')
     );
+  });
+});
+
+describe('ContractDetailPage — the period card says what BCM needs about the renewal', () => {
+  beforeEach(() => mockAuthAs({ role: 'MANAGER' }));
+  afterEach(() => (api.get as jest.Mock).mockResolvedValue({ data: [] }));
+
+  it('a contract that does not renew has nothing to cancel', () => {
+    mockContract({ autoRenew: false });
+    render(<ContractDetailPage />, { wrapper: createWrapper() });
+
+    expect(screen.getByText(/alla scadenza finisce, non c.è niente da disdire/)).toBeInTheDocument();
+  });
+
+  it('without the renewal and without a document, asks to fill it in', () => {
+    mockContract({ autoRenew: undefined });
+    render(<ContractDetailPage />, { wrapper: createWrapper() });
+
+    expect(screen.getByText(/Non è indicato se si rinnova da solo.*Indicalo modificando il contratto/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apri i documenti' })).not.toBeInTheDocument();
+  });
+
+  it('without the renewal but with a document, opens the documents to check it', async () => {
+    (api.get as jest.Mock).mockImplementation((url: string) =>
+      Promise.resolve({ data: url.endsWith('/documents') ? [{ id: uid(7) }] : [] }));
+    mockContract({ autoRenew: undefined });
+    render(<ContractDetailPage />, { wrapper: createWrapper() });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Apri i documenti' }));
+
+    expect(screen.getByText(/Il contratto ha un documento: aprilo per controllare rinnovo e preavviso/)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Documenti/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Documents Tab Stub')).toBeInTheDocument();
   });
 });

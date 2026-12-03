@@ -178,6 +178,48 @@ function InstalmentInvoice({ invoice, missing }: Readonly<{ invoice: ElectronicI
   return <span className="text-muted-foreground">{missing ? "Nessuna fattura" : "—"}</span>;
 }
 
+/**
+ * Under the period, when there is no notice deadline to show: why not, and
+ * what to do about it (nothing, set the notice, or check the document).
+ */
+function RenewalNote({ autoRenew, hasNoticeDeadline, hasDocuments, onOpenDocuments }: Readonly<{
+  autoRenew: boolean | null | undefined;
+  hasNoticeDeadline: boolean;
+  hasDocuments: boolean;
+  onOpenDocuments: () => void;
+}>) {
+  if (autoRenew === true) {
+    return hasNoticeDeadline ? null : (
+      <p className="text-sm text-muted-foreground">
+        Si rinnova da solo: indica il preavviso nel contratto e BCM calcola l&apos;ultimo giorno per disdire.
+      </p>
+    );
+  }
+  if (autoRenew === false) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Non si rinnova da solo: alla scadenza finisce, non c&apos;è niente da disdire.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        Non è indicato se si rinnova da solo, quindi BCM non può calcolare l&apos;ultimo giorno per disdire.
+        {hasDocuments
+          ? " Il contratto ha un documento: aprilo per controllare rinnovo e preavviso."
+          : " Indicalo modificando il contratto."}
+      </p>
+      {hasDocuments && (
+        <Button variant="outline" size="sm" onClick={onOpenDocuments}>
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          Apri i documenti
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export default function ContractDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -778,32 +820,12 @@ export default function ContractDetailPage() {
                     <dd className="text-base font-medium text-foreground">{longDay(contract.endDate)}</dd>
                   </div>
                 </dl>
-                {contract.autoRenew === true && !contract.noticeDeadline && (
-                  <p className="text-sm text-muted-foreground">
-                    Si rinnova da solo: indica il preavviso nel contratto e BCM calcola l&apos;ultimo giorno per disdire.
-                  </p>
-                )}
-                {contract.autoRenew === false && (
-                  <p className="text-sm text-muted-foreground">
-                    Non si rinnova da solo: alla scadenza finisce, non c&apos;è niente da disdire.
-                  </p>
-                )}
-                {contract.autoRenew == null && (
-                  <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground">
-                      Non è indicato se si rinnova da solo, quindi BCM non può calcolare l&apos;ultimo giorno per disdire.
-                      {documents?.length
-                        ? " Il contratto ha un documento: aprilo per controllare rinnovo e preavviso."
-                        : " Indicalo modificando il contratto."}
-                    </p>
-                    {Boolean(documents?.length) && (
-                      <Button variant="outline" size="sm" onClick={() => openTab("documents")}>
-                        <FileText className="h-4 w-4" aria-hidden="true" />
-                        Apri i documenti
-                      </Button>
-                    )}
-                  </div>
-                )}
+                <RenewalNote
+                  autoRenew={contract.autoRenew}
+                  hasNoticeDeadline={Boolean(contract.noticeDeadline)}
+                  hasDocuments={Boolean(documents?.length)}
+                  onOpenDocuments={() => openTab("documents")}
+                />
               </div>
             )}
           </div>

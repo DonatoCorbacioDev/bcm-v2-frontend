@@ -41,7 +41,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Create non-root user. npm, npx and corepack go: the server runs with node
 # alone, and npm's own dependencies were the image's only known
 # vulnerabilities (undici, brace-expansion; Trivy, 2026-11-18).
-RUN addgroup --system --gid 1001 nodejs && \
+# Alpine's fixes first: the base image is rebuilt only now and then, and the
+# image scan found fixed OpenSSL and BusyBox vulnerabilities in it (2026-12-02).
+RUN apk upgrade --no-cache && \
+    addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack

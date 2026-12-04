@@ -143,7 +143,7 @@ export default function Header({
       <form
         method="post"
         onSubmit={handleSearchSubmit}
-        className="hidden lg:flex items-center gap-2 h-9 w-[240px] px-3 rounded-lg border border-border bg-background text-[13px] focus-within:ring-1 focus-within:ring-ring"
+        className="hidden lg:flex items-center gap-2 h-9 w-[240px] px-3 rounded-lg border border-border bg-background text-[13px] focus-within:ring-2 focus-within:ring-ring"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input

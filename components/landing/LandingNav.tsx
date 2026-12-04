@@ -38,7 +38,7 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
-      <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-3 min-[400px]:px-4 md:px-8 h-16 flex items-center justify-between">
         <Link href={home} aria-label={t.home} className="inline-flex items-center gap-2.5">
           <LogoMark size={32} />
           {/* The full name on three lines crowds a phone's bar: the short one there. */}
@@ -61,7 +61,8 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        {/* Tighter on narrow phones (320-399px), so the menu button stays on screen (WCAG 1.4.10). */}
+        <div className="flex items-center gap-1 min-[400px]:gap-3">
           {/* The other language: a short label, with its full name for screen readers. */}
           <a
             href={switchHref}
@@ -69,7 +70,7 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
             lang={other}
             className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-sm font-semibold text-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors"
           >
-            <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Globe className="hidden min-[400px]:block h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span aria-hidden="true">{t.otherLanguageShort}</span>
             <span className="sr-only">{t.otherLanguage}</span>
           </a>

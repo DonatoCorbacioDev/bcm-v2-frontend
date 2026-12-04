@@ -135,7 +135,7 @@ function entityTypeLabel(entityType: string): string {
 /** The kind of event, for the badge: four words to scan the list by. */
 function kindOf(action: string): { label: string; className: string } {
   if (action === "CREATE") return { label: "Creazione", className: "bg-[var(--status-green-bg)] text-[var(--status-green-fg)]" };
-  if (action === "UPDATE") return { label: "Modifica", className: "bg-primary/10 text-primary" };
+  if (action === "UPDATE") return { label: "Modifica", className: "bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" };
   if (action === "DELETE") return { label: "Eliminazione", className: "bg-[var(--status-red-bg)] text-[var(--status-red-fg)]" };
   if (action.startsWith("SECURITY_") || action.startsWith("SEPA_")) {
     return { label: "Sicurezza", className: "bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)]" };
@@ -193,7 +193,12 @@ function AuditLogsContent({
     if (!data || data.content.length === 0) return <EmptyState />;
     return (
       <>
-        <div className="relative overflow-x-auto">
+        {/* Reachable by keyboard: on a phone the table scrolls sideways (WCAG 2.1.1). */}
+        <section
+          aria-label="Registro attività"
+          tabIndex={0}
+          className="relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
           <table className="min-w-full divide-y divide-border">
             <thead className="bg-muted">
               <tr>
@@ -235,7 +240,7 @@ function AuditLogsContent({
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
 
         {/* Pagination */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-border">

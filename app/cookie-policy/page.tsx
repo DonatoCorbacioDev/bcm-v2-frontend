@@ -16,7 +16,7 @@ const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
 
 export default function CookiePolicyPage() {
   return (
-    <LegalPageShell title="Cookie Policy" lastUpdated="5 settembre 2026">
+    <LegalPageShell title="Cookie Policy" lastUpdated="4 dicembre 2026">
       <section>
         <h2>1. Perché questa pagina</h2>
         <p>
@@ -57,13 +57,31 @@ export default function CookiePolicyPage() {
           documentiamo con la stessa trasparenza:
         </p>
         <ul>
-          <li><strong>Token di accesso</strong>: necessario per autenticare le richieste all&apos;API mentre la pagina è aperta.</li>
+          <li>
+            <strong>Profilo della sessione</strong>: nome, nome utente, ruolo e organizzazione
+            dell&apos;utente collegato, per mostrare l&apos;interfaccia giusta senza chiederli al
+            server a ogni pagina. Si cancella all&apos;uscita.
+          </li>
+          <li>
+            <strong>Ultima attività</strong>: data e ora dell&apos;ultima azione, per chiudere la
+            sessione dopo un periodo di inattività anche quando BCM è aperto in più schede.
+          </li>
+          <li>
+            <strong>Viste salvate</strong> della tabella contratti e <strong>promemoria della
+            configurazione iniziale</strong> (passaggi completati o nascosti): per ritrovare le
+            proprie scelte alla visita successiva.
+          </li>
           <li><strong>Preferenza tema</strong> (chiaro/scuro): solo per ricordare la scelta visiva.</li>
           <li><strong>Promemoria banner cookie</strong>: per non mostrare più questo avviso dopo la prima chiusura.</li>
         </ul>
         <p className="mt-3">
-          Questi dati restano solo nel tuo browser: puoi cancellarli in qualsiasi momento dalle
-          impostazioni del browser stesso, senza contattarci.
+          Il token di accesso non viene mai salvato nel browser: resta solo nella memoria della
+          pagina aperta e sparisce quando la chiudi.
+        </p>
+        <p className="mt-3">
+          Sono tutti dati tecnici necessari al funzionamento richiesto dall&apos;utente, quindi
+          non richiedono consenso. Restano solo nel tuo browser, non vengono usati per profilazione
+          e puoi cancellarli in qualsiasi momento dalle impostazioni del browser, senza contattarci.
         </p>
       </section>
 

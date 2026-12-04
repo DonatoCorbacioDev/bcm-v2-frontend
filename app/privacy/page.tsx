@@ -13,10 +13,12 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const LINK =
+  "text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Informativa sulla privacy" lastUpdated="1 dicembre 2026">
+    <LegalPageShell title="Informativa sulla privacy" lastUpdated="4 dicembre 2026">
       <section>
         <h2>1. Titolare e responsabile del trattamento</h2>
         <p>
@@ -26,9 +28,17 @@ export default function PrivacyPage() {
         </p>
         <p>
           Ogni organizzazione che utilizza BCM è <strong>titolare autonoma</strong> dei
-          propri dati (contratti, controparti, dipendenti). Chi opera o distribuisce BCM
-          come software agisce come <strong>responsabile del trattamento</strong> per conto
-          delle organizzazioni clienti, ai sensi dell&apos;art. 28 GDPR.
+          propri dati (contratti, controparti, dipendenti). Il fornitore di BCM,{" "}
+          <strong>Donato Corbacio</strong>, agisce come <strong>responsabile del trattamento</strong>{" "}
+          per conto delle organizzazioni clienti, ai sensi dell&apos;art. 28 GDPR, alle condizioni
+          della sezione 7 dei <Link href="/termini" className={LINK}>Termini di servizio</Link>.
+        </p>
+        <p className="mt-3">
+          Per i soli dati che BCM tratta per conto proprio (registrazione delle organizzazioni,
+          prova dell&apos;accettazione dei Termini, log di sicurezza e registro tecnico delle
+          richieste al sito) il <strong>titolare del trattamento</strong> è Donato Corbacio,
+          contattabile all&apos;indirizzo{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>{CONTACT_EMAIL}</a>.
         </p>
       </section>
 
@@ -38,7 +48,17 @@ export default function PrivacyPage() {
           <li>Dati identificativi di dipendenti e responsabili (nome, cognome, email, telefono, reparto)</li>
           <li>Credenziali utente (nome utente, password protetta con hash, secret per l&apos;autenticazione a due fattori cifrato)</li>
           <li>Dati delle controparti contrattuali (in genere ragione sociale, raramente persona fisica)</li>
-          <li>Coordinate bancarie dell&apos;organizzazione (IBAN/BIC), non di singole persone fisiche</li>
+          <li>
+            Coordinate bancarie (IBAN/BIC) dell&apos;organizzazione e dei suoi fornitori. Quelle di un
+            fornitore che è una ditta individuale o un professionista sono dati di una persona fisica.
+            Nelle schermate e nelle risposte del Servizio l&apos;IBAN compare sempre mascherato
+            (per esempio IT...3456); per intero solo nei file di pagamento SEPA e
+            nell&apos;esportazione completa dei dati
+          </li>
+          <li>
+            Fatture elettroniche dei fornitori (FatturaPA) caricate dall&apos;organizzazione: dati del
+            fornitore, importi, scadenze e coordinate di pagamento
+          </li>
           <li>Contenuto dei documenti contrattuali caricati: può includere qualunque dato personale presente nel contratto stesso</li>
           <li>Log applicativi di sicurezza (azione, tipo di operazione, utente, organizzazione; mai il contenuto dei documenti)</li>
           <li>
@@ -141,11 +161,28 @@ export default function PrivacyPage() {
           <li>I documenti restano archiviati finché non vengono eliminati esplicitamente dall&apos;organizzazione titolare.</li>
           <li>Utenti e responsabili possono essere rimossi su richiesta dell&apos;organizzazione titolare, salvo obblighi di conservazione fiscale o contrattuale su dati storici collegati.</li>
           <li>I refresh token di accesso hanno una durata limitata e vengono ruotati automaticamente per motivi di sicurezza.</li>
-          <li>Il registro tecnico delle richieste al sito e le segnalazioni di attacchi conservate sul server vengono cancellati automaticamente dopo 14 giorni.</li>
+          <li>
+            Il registro tecnico delle richieste al sito e le segnalazioni di attacchi conservate sul
+            server vengono cancellati automaticamente dopo 14 giorni. Una copia cifrata di questi
+            registri, tenuta per ricostruire eventuali incidenti, è conservata nello spazio di backup
+            su Oracle Cloud (Milano) e cancellata automaticamente dopo 180 giorni.
+          </li>
+          <li>I log applicativi di sicurezza (registro attività) vengono cancellati automaticamente dopo 180 giorni.</li>
+          <li>
+            I file di pagamento SEPA generati, che contengono gli IBAN per intero, vengono cancellati
+            automaticamente dopo 2 anni, in linea con la conservazione dei documenti di pagamento.
+          </li>
           <li>
             Alla chiusura dell&apos;account dell&apos;organizzazione i dati restano esportabili per 30
-            giorni, poi vengono cancellati definitivamente. Le copie di backup sono eliminate
-            automaticamente entro 35 giorni dalla loro creazione.
+            giorni, poi vengono cancellati definitivamente.
+          </li>
+          <li>
+            Le copie di backup cifrate sono conservate su Oracle Cloud (Milano) e cancellate
+            automaticamente: quelle giornaliere dopo 10 giorni, quelle settimanali dopo 35 giorni.
+            Per poter ripristinare il Servizio anche se l&apos;account cloud non fosse più
+            disponibile, il fornitore conserva inoltre in Italia, su un proprio dispositivo, una
+            copia cifrata mensile dei backup: si tengono solo le ultime tre, quindi un dato
+            cancellato sparisce anche da queste entro circa 3 mesi.
           </li>
           <li>
             Una registrazione non confermata con il codice inviato via email viene cancellata entro
@@ -165,13 +202,22 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           La rettifica dei tuoi dati principali è disponibile direttamente dal tuo profilo
-          utente. Per richiedere l&apos;esportazione dei tuoi dati, la cancellazione
-          dell&apos;account o qualsiasi altro diritto, scrivi a{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]">
-            {CONTACT_EMAIL}
+          utente. L&apos;amministratore dell&apos;organizzazione può scaricare in qualsiasi
+          momento tutti i dati dell&apos;organizzazione in un file ZIP (portabilità, art. 20 GDPR),
+          rimuovere utenti e responsabili dalle rispettive pagine e chiudere l&apos;account dalla
+          pagina Organizzazione.
+          Per qualsiasi altra richiesta, o se non riesci a ottenere risposta dalla tua
+          organizzazione, scrivi a{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>{CONTACT_EMAIL}</a>{" "}
+          indicando l&apos;organizzazione di appartenenza: la inoltreremo al titolare e lo
+          assisteremo nella risposta.
+        </p>
+        <p className="mt-3">
+          Hai inoltre il diritto di proporre reclamo all&apos;autorità di controllo: in Italia il{" "}
+          <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer" className={LINK}>
+            Garante per la protezione dei dati personali
           </a>{" "}
-          indicando l&apos;organizzazione di appartenenza: oggi la richiesta viene gestita
-          manualmente dal titolare, non esiste ancora un self-service automatico.
+          (art. 77 GDPR).
         </p>
       </section>
 
@@ -199,9 +245,7 @@ export default function PrivacyPage() {
         <p>
           Per qualsiasi domanda su questa informativa o sul trattamento dei tuoi dati,
           scrivi a{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]">
-            {CONTACT_EMAIL}
-          </a>.
+          <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>{CONTACT_EMAIL}</a>.
         </p>
       </section>
     </LegalPageShell>

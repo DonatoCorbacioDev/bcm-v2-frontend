@@ -120,6 +120,7 @@ export default function TerminiPage() {
           <li>utilizzare il Servizio per attività illecite o per trattare dati senza una valida base giuridica;</li>
           <li>caricare malware o contenuti che violino diritti di terzi;</li>
           <li>tentare di accedere ai dati di altre organizzazioni, aggirare le misure di sicurezza o sovraccaricare il Servizio;</li>
+          <li>usare il Servizio, e in particolare le funzionalità di intelligenza artificiale, per valutare, selezionare o controllare persone (per esempio dipendenti, candidati o collaboratori) o per valutare l&apos;affidabilità creditizia di persone fisiche;</li>
           <li>decompilare il software, salvo i casi consentiti dalla legge, o rivendere il Servizio senza accordo scritto.</li>
         </ul>
       </section>

@@ -10,10 +10,10 @@
  * backend's LegalTerms.CURRENT_VERSION, which must match) whenever the
  * Terms change in substance.
  */
-export const TERMS_VERSION = "2026-10-28";
+export const TERMS_VERSION = "2026-12-04";
 
 /** Human-readable date of TERMS_VERSION, shown on the page. */
-export const TERMS_LAST_UPDATED = "28 ottobre 2026";
+export const TERMS_LAST_UPDATED = "4 dicembre 2026";
 
 /**
  * Clauses that, under arts. 1341-1342 of the Italian Civil Code, are only

@@ -17,11 +17,11 @@ const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
 
 export default function TrasparenzaAiPage() {
   return (
-    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="1 dicembre 2026">
+    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="4 dicembre 2026">
       <p className="rounded-md border border-border bg-muted px-4 py-3">
         <strong>
           {SHOW_CONTRACT_TERMS_AI
-            ? "Delle funzioni descritte qui è disponibile solo la lettura di rinnovo, preavviso e date dai documenti (sezione 3); nella demo pubblica, sui contratti di esempio letti ogni notte. Le altre non sono ancora disponibili nell'interfaccia di BCM."
+            ? "Delle funzioni descritte qui è attiva solo la lettura di rinnovo, preavviso e date dai documenti (sezione 3), per ogni organizzazione registrata; nella demo pubblica la vedi sui contratti di esempio letti ogni notte. Le altre (sezioni 4 e 5) sono spente, anche sul server, finché i loro risultati non saranno affidabili."
             : "Le funzionalità di analisi AI descritte in questa pagina non sono attualmente disponibili nell'interfaccia pubblica di BCM."}
         </strong>
       </p>
@@ -50,10 +50,10 @@ export default function TrasparenzaAiPage() {
           <li>prendere decisioni con effetti giuridici al posto di una persona.</li>
         </ul>
         <p>
-          Quando queste funzioni saranno disponibili, i valori proposti da un modello, per esempio una
-          data o un preavviso letti da un documento, verranno mostrati come proposte, accanto alla frase
-          da cui provengono, e diventeranno dati del contratto solo dopo la conferma di una persona. Le
-          risposte scritte da un modello linguistico saranno indicate come tali.
+          I valori proposti da un modello, per esempio una data o un preavviso letti da un documento, sono
+          mostrati come proposte, accanto alla frase da cui provengono, e diventano dati del contratto solo
+          dopo la conferma di una persona. Quando le altre funzioni saranno attive, le risposte scritte da
+          un modello linguistico saranno indicate come tali.
         </p>
       </section>
 
@@ -91,7 +91,9 @@ export default function TrasparenzaAiPage() {
         </p>
         <p className="mt-3">
           <strong>Dati.</strong> Il testo del documento non esce dal server di BCM. Della lettura vengono conservati
-          solo i valori verificati e le brevi frasi citate, cancellati insieme al documento.
+          solo i valori verificati e le brevi frasi citate, cancellati insieme al documento. Nell&apos;esportazione
+          dei dati dell&apos;organizzazione le letture sono in un file a parte, segnate come proposte dell&apos;AI;
+          chi ha confermato un valore e quando risulta dalla cronologia del contratto.
         </p>
       </section>
 
@@ -161,13 +163,16 @@ export default function TrasparenzaAiPage() {
       <section>
         <h2>8. Stato rispetto all&apos;AI Act</h2>
         <p>
-          Una classificazione formale ai sensi del Regolamento UE sull&apos;intelligenza
-          artificiale (AI Act) non è ancora stata effettuata da un professionista legale.
-          Gli elementi tecnici raccolti finora (nessuna decisione automatizzata con effetti
-          giuridici, supervisione umana sempre richiesta, nessun trattamento di categorie
-          particolari di dati come parte del modello previsto) sono un punto di partenza
-          favorevole, ma non sostituiscono una valutazione formale, che verrà effettuata prima
-          di un utilizzo su clienti reali con dati reali.
+          Secondo l&apos;analisi tecnica fatta finora, la lettura dei termini non è pensata per nessuno
+          degli usi che il Regolamento UE sull&apos;intelligenza artificiale (AI Act) considera ad alto
+          rischio: non valuta persone, non decide al loro posto, e ogni valore proposto va confermato da
+          chi usa BCM. I valori proposti sono segnati come tali nell&apos;interfaccia e
+          nell&apos;esportazione. Non usare BCM per valutare dipendenti, candidati o collaboratori: i
+          Termini di servizio lo escludono.
+        </p>
+        <p className="mt-3">
+          Questa analisi non è un parere legale. Una valutazione formale da parte di un professionista
+          verrà fatta prima dell&apos;avvio dei piani a pagamento.
         </p>
       </section>
 

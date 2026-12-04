@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/layout/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { demoCredentials, demoRoleFrom } from "@/lib/demo";
+import { refreshAccessToken } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 /**
  * The landing's "Prova la demo" lands here and goes straight in: no form,
@@ -29,7 +31,18 @@ export default function DemoPage() {
 
   const enter = async () => {
     setFailed(false);
-    if (isAuthenticated) await logout();
+    const session = useAuthStore.getState();
+    if (isAuthenticated || session.isAuthenticated) {
+      // Loaded from scratch over a session from before (the other demo
+      // account), which SessionGuard is restoring with the refresh cookie:
+      // join that refresh (refreshAccessToken shares the one in flight) and
+      // end it before this login, or its answer, arriving after the login,
+      // brings the previous account back.
+      if (!session.accessToken) {
+        await refreshAccessToken().then(session.setAccessToken).catch(() => undefined);
+      }
+      await logout();
+    }
     const result = await login(demoCredentials(demoRoleFrom(window.location.search)));
     if (result.success) router.replace("/dashboard");
     else setFailed(true);

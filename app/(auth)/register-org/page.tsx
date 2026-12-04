@@ -333,6 +333,7 @@ export default function RegisterOrgPage() {
               id="organizationName"
               name="organizationName"
               type="text"
+              autoComplete="organization"
               placeholder="Acme S.p.A."
               value={form.organizationName}
               onChange={handleChange}
@@ -347,6 +348,7 @@ export default function RegisterOrgPage() {
                 id="adminFirstName"
                 name="adminFirstName"
                 type="text"
+                autoComplete="given-name"
                 placeholder="Mario"
                 value={form.adminFirstName}
                 onChange={handleChange}
@@ -359,6 +361,7 @@ export default function RegisterOrgPage() {
                 id="adminLastName"
                 name="adminLastName"
                 type="text"
+                autoComplete="family-name"
                 placeholder="Rossi"
                 value={form.adminLastName}
                 onChange={handleChange}
@@ -373,6 +376,7 @@ export default function RegisterOrgPage() {
               id="adminEmail"
               name="adminEmail"
               type="email"
+              autoComplete="email"
               placeholder="admin@acme.com"
               value={form.adminEmail}
               onChange={handleChange}

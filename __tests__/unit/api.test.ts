@@ -212,6 +212,14 @@ describe('lib/api', () => {
     expect(result.headers.Authorization).toBe('Bearer mytoken');
   });
 
+  it('request interceptor keeps an Authorization the caller set on purpose', () => {
+    loadModule('http://localhost:8080');
+    mockGetToken.mockReturnValue('previous-session');
+    const config = { headers: { Authorization: 'Bearer new-session' } as Record<string, string> };
+    const result = reqSuccessFn!(config) as typeof config;
+    expect(result.headers.Authorization).toBe('Bearer new-session');
+  });
+
   it('request interceptor skips Authorization when no token', () => {
     loadModule('http://localhost:8080');
     mockGetToken.mockReturnValue(null);

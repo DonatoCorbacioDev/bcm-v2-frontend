@@ -52,7 +52,10 @@ export const EXPORT_REQUEST_TIMEOUT_MS = 15 * 60_000;
 api.interceptors.request.use(
   (config) => {
     const token = useAuthStore.getState().getToken();
-    if (token) {
+    // A token the caller set on purpose wins: completing a login asks /auth/me
+    // with the new session's token, while the store may still hold the
+    // previous session's, just restored at page load (the demo's switch).
+    if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;

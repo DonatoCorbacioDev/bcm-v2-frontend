@@ -13,14 +13,50 @@ const logout = jest.fn();
 let mockSignedIn = false;
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ login, logout, isAuthenticated: mockSignedIn }) }));
 
-jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
+const mockRefresh = jest.fn();
+jest.mock('@/lib/api', () => ({ refreshAccessToken: () => mockRefresh() }));
+
+const mockSetAccessToken = jest.fn();
+let mockStored = { isAuthenticated: false, accessToken: null as string | null };
+jest.mock('@/store/authStore', () => ({
+  useAuthStore: Object.assign(jest.fn(), {
+    getState: () => ({ ...mockStored, setAccessToken: mockSetAccessToken }),
+  }),
+}));
 
 /** "Prova la demo" goes straight in, and inside, the demo says what it is. */
 describe('demo entry', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSignedIn = false;
+    mockStored = { isAuthenticated: false, accessToken: null };
+    mockRefresh.mockResolvedValue('restored-session');
+    logout.mockResolvedValue(undefined);
     window.history.replaceState(null, '', '/demo');
+  });
+
+  it('loaded from scratch over the other demo account, ends that session before signing in', async () => {
+    const order: string[] = [];
+    mockStored = { isAuthenticated: true, accessToken: null };
+    mockRefresh.mockImplementation(async () => { order.push('refresh'); return 'previous-session'; });
+    logout.mockImplementation(async () => { order.push('logout'); });
+    login.mockImplementation(async () => { order.push('login'); return { success: true }; });
+    render(<DemoPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
+    expect(order).toEqual(['refresh', 'logout', 'login']);
+    expect(mockSetAccessToken).toHaveBeenCalledWith('previous-session');
+  });
+
+  it('a previous session that can no longer be restored is still signed out', async () => {
+    mockStored = { isAuthenticated: true, accessToken: null };
+    mockRefresh.mockRejectedValue(new Error('expired'));
+    login.mockResolvedValue({ success: true });
+    render(<DemoPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(mockSetAccessToken).not.toHaveBeenCalled();
   });
 
   it('signs in with the public demo account once and goes to the Home', async () => {

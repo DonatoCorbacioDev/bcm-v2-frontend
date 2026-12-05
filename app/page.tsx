@@ -22,7 +22,7 @@ const SHARE_DESCRIPTION =
 // raised whenever the picture changes: LinkedIn and others cache a preview by
 // its URL, so a new picture under the same address keeps showing the old one.
 const SHARE_IMAGE = {
-  url: "/og-image.png?v=2",
+  url: "/og-image.png?v=3",
   width: 1200,
   height: 627,
   alt: "La Home di BCM: le prossime scadenze su una linea, con gli ultimi giorni per disdire, e le cose da fare",

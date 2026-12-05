@@ -192,7 +192,8 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
       // The user asked to read the terms: the AI reading starts with them, no second click.
       if (result.aiStatus === "NOT_REQUESTED") requestAiMutation.mutate(result.documentId);
     },
-    onError: () => toast.error("Lettura del documento non riuscita"),
+    // The server says why when it can: OCR busy (503) or over the per-minute budget (429).
+    onError: async (error) => toast.error(await apiErrorMessage(error, "Lettura del documento non riuscita")),
   });
 
   // While the AI reads the open document, ask again every few seconds.

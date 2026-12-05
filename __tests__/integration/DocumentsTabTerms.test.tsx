@@ -16,6 +16,7 @@ import api from '@/lib/api';
 import DocumentsTab from '@/components/contracts/DocumentsTab';
 import { termsToContract } from '@/components/contracts/ContractTermsPanel';
 import { uid } from "../mocks/ids";
+import { AxiosError } from 'axios';
 
 const doc = {
   id: uid(1), contractId: uid(1), fileName: 'contratto.pdf',
@@ -110,6 +111,17 @@ describe('DocumentsTab — renewal and dates read from the document', () => {
     await openTerms();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Lettura del documento non riuscita'));
+  });
+
+  it("shows the server's reason when the scan could not be read now", async () => {
+    const message = 'Lettura del documento occupata: riprova tra qualche minuto';
+    mockApi(new AxiosError('Request failed', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      status: 503, statusText: '', headers: {}, config: {} as never, data: { message },
+    }));
+    render(<DocumentsTab contractId={uid(1)} isAdmin onApply={jest.fn()} />, { wrapper: createWrapper() });
+    await openTerms();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
   });
 });
 

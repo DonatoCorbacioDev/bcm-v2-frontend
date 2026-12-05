@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     siteName: "BCM",
     locale: "en_GB",
     alternateLocale: ["it_IT"],
-    images: [{ url: "/og-image.png", width: 1200, height: 627, alt: "BCM's home page: the next deadlines on one line, and what to do" }],
+    images: [{ url: "/og-image.png?v=2", width: 1200, height: 627, alt: "BCM's home page: the next deadlines on one line, and what to do" }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-image.png?v=2"] },
 };
 
 /** The homepage in English, for readers outside Italy (the app itself stays in Italian). */

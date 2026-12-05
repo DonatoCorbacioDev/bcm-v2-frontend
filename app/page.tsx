@@ -18,9 +18,11 @@ import { displayFont } from "@/components/landing/fonts";
 const SHARE_TITLE = "BCM - Business Contracts Manager";
 const SHARE_DESCRIPTION =
   "Contratti, scadenze e fatture fornitori in un unico posto. Prova la demo pubblica con dati di esempio.";
-// 1200x627 is LinkedIn's recommended share image size (1.91:1).
+// 1200x627 is LinkedIn's recommended share image size (1.91:1). The ?v= is
+// raised whenever the picture changes: LinkedIn and others cache a preview by
+// its URL, so a new picture under the same address keeps showing the old one.
 const SHARE_IMAGE = {
-  url: "/og-image.png",
+  url: "/og-image.png?v=2",
   width: 1200,
   height: 627,
   alt: "La Home di BCM: le prossime scadenze su una linea, con gli ultimi giorni per disdire, e le cose da fare",

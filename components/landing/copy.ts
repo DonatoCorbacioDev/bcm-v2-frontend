@@ -206,7 +206,7 @@ export const STEPS_COPY = {
       {
         title: "Carica i tuoi contratti",
         description:
-          "Se li hai già in Excel, scarichi il modello, lo compili e li carichi tutti insieme: le righe da correggere te le indica una per una. Poi colleghi a ogni contratto i suoi PDF e le fatture.",
+          "Se li hai già in Excel, scarichi il modello, lo compili e li carichi tutti insieme: le righe da correggere te le indica una per una. Poi colleghi a ogni contratto i suoi PDF e le fatture: dal PDF BCM ti propone rinnovo tacito, preavviso e scadenza, con la frase del contratto da cui li ha letti, e li confermi tu.",
       },
       {
         title: "Ricevi gli avvisi",
@@ -228,7 +228,7 @@ export const STEPS_COPY = {
       {
         title: "Upload your contracts",
         description:
-          "If you already keep them in Excel, download the template, fill it in and upload them all at once: BCM points out the rows to fix one by one. Then attach each contract's PDFs and invoices.",
+          "If you already keep them in Excel, download the template, fill it in and upload them all at once: BCM points out the rows to fix one by one. Then attach each contract's PDFs and invoices: from the PDF, BCM proposes the tacit renewal, notice period and end date, with the contract's sentence it read them from, and you confirm them.",
       },
       {
         title: "Get the reminders",
@@ -246,7 +246,7 @@ export const TRUST_COPY = {
     terms: "Termini di servizio",
     middle: " e nell'",
     privacy: "Informativa privacy",
-    after: ", non solo promesse di questa pagina.",
+    after: ", non solo promesse di questa pagina. Accettando i Termini nomini BCM responsabile del trattamento dei dati (art. 28 GDPR): non serve un contratto a parte.",
     promises: [
       {
         title: "Restano in Italia",
@@ -262,7 +262,7 @@ export const TRUST_COPY = {
       },
       {
         title: "Nessuna AI esterna sui documenti",
-        text: "Restano sui server di BCM: non vengono mandati a servizi di intelligenza artificiale di altre aziende.",
+        text: "Anche l'AI che legge rinnovo e preavviso dai PDF gira sui server di BCM: i documenti non vengono mandati a servizi di intelligenza artificiale di altre aziende.",
       },
     ],
   },
@@ -272,7 +272,7 @@ export const TRUST_COPY = {
     terms: "Terms of Service",
     middle: " and the ",
     privacy: "Privacy Notice",
-    after: " (in Italian), not just promises on this page.",
+    after: " (in Italian), not just promises on this page. Accepting the Terms appoints BCM as your data processor (Art. 28 GDPR): no separate agreement is needed.",
     promises: [
       {
         title: "It stays in Italy",
@@ -288,7 +288,7 @@ export const TRUST_COPY = {
       },
       {
         title: "No outside AI on your documents",
-        text: "They stay on BCM's servers: they are never sent to other companies' artificial intelligence services.",
+        text: "The AI that reads renewal and notice from your PDFs runs on BCM's servers too: documents are never sent to other companies' artificial intelligence services.",
       },
     ],
   },

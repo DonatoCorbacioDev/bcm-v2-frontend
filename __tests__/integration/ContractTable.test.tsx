@@ -697,9 +697,10 @@ describe('ContractTable', () => {
     render(<ContractTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
 
     await userEvent.click(screen.getByRole('combobox', { name: /righe per pagina/i }));
-    await userEvent.click(await screen.findByRole('option', { name: '25' }));
+    // 25 is the default now: pick another size, so the change really happens.
+    await userEvent.click(await screen.findByRole('option', { name: '50' }));
 
-    expect(screen.getByRole('combobox', { name: /righe per pagina/i })).toHaveTextContent('25');
+    expect(screen.getByRole('combobox', { name: /righe per pagina/i })).toHaveTextContent('50');
   });
 
   it('navigates to page 1 when page 1 button is clicked', async () => {

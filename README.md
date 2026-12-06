@@ -6,17 +6,17 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/Tests-1%2C300%2B-success)](#-quality)
+[![Tests](https://img.shields.io/badge/Tests-1%2C900%2B-success)](#-quality)
 [![License](https://img.shields.io/badge/License-Custom-blue)](./LICENSE)
 
-**Live demo:** [bcm.donatocorbacio.dev](https://bcm.donatocorbacio.dev) — log in with `demo` / `BcmDemo#2026`.
+**Live demo:** [bcm.donatocorbacio.dev](https://bcm.donatocorbacio.dev) — click **Prova la demo**, no sign-up (or log in with `demo` / `BcmDemo#2026`).
 **Author:** Donato Corbacio · donatocorbacio92@gmail.com · [LinkedIn](https://www.linkedin.com/in/donato-corbacio/)
 
 ---
 
 ## 📸 Screenshots
 
-**Home — what needs attention in the next 30 days.** A changed IBAN first, then the last days to cancel a tacit renewal, contracts ending, invoices to match.
+**Home — what to do now.** A changed IBAN first, then the last day to cancel a tacit renewal; below, the coming deadlines on a timeline.
 
 ![Home page](./docs/screenshots/home.png)
 
@@ -24,7 +24,11 @@
 
 ![Invoices of a contract, one flagged for a changed IBAN](./docs/screenshots/invoices-iban-changed.png)
 
-**Contracts, with the date to act on.** For a tacit renewal that's the last day to give notice, not the end date.
+**Renewal terms read from the contract's PDF.** The AI on BCM's own server proposes a value only where it agrees with the fixed rules, next to the sentence it read; the user confirms.
+
+![Renewal terms read from a contract PDF, with the source sentence](./docs/screenshots/ai-terms-reading.png)
+
+**Contracts, nearest deadline first.** For a tacit renewal the date is the last day to give notice, not the end date.
 
 ![Contract list](./docs/screenshots/contracts.png)
 
@@ -44,8 +48,9 @@
 - **Counterparties** — customers and suppliers, verified IBAN, address filled in from the supplier's invoices
 - **First-run setup** — business area, managers and first counterparty, so the first contract can be created right away
 - **Account** — two-factor login, calendar feed of deadlines, data export and account deletion
+- **Renewal terms read from the PDF** — "Leggi rinnovo e scadenze dal PDF" on a contract: tacit renewal, notice and renewal length proposed with the sentence they come from, applied only when the user confirms (how it works: [backend README](https://github.com/DonatoCorbacioDev/bcm-v2-backend#reading-renewal-terms-with-ai-and-what-is-switched-off))
 
-Features that aren't reliable yet (semantic search, document AI, the old analytics dashboard) are behind flags and off: see [Configuration](#-configuration).
+Features that aren't reliable yet (semantic search, the other document AI, the old analytics dashboard) are behind flags and off: see [Configuration](#-configuration).
 
 ---
 
@@ -102,7 +107,7 @@ e2e/            Playwright, including automated accessibility checks
 
 | | |
 |---|---|
-| **Tests** | 1,300+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
+| **Tests** | 1,900+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
 | **End-to-end and accessibility** | Playwright with axe on the main pages (`npm run test:e2e`) |
 | **Types and lint** | `npm run typecheck`, `npm run lint`, both clean |
 
@@ -128,7 +133,8 @@ npm run dev                   # http://localhost:3000
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | — | Backend base URL, e.g. `http://localhost:8090/api/v1` |
 | `NEXT_PUBLIC_SITE_URL` | `https://bcm.donatocorbacio.dev` | Absolute URL for link previews (Open Graph) |
-| `NEXT_PUBLIC_EXPERIMENTAL_AI` | off | Semantic search and document AI: not reliable enough yet |
+| `NEXT_PUBLIC_CONTRACT_TERMS_AI` | off (on in production) | Reading renewal and notice terms from the contract's PDF with the local AI |
+| `NEXT_PUBLIC_EXPERIMENTAL_AI` | off | Semantic search and the other document AI: not reliable enough yet |
 | `NEXT_PUBLIC_HOME_ANALYTICS` | off | The former charts dashboard under the home page |
 
 ---

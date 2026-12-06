@@ -887,6 +887,23 @@ describe('ContractForm', () => {
     expect(screen.getByText(/impossibile caricare reparti/i)).toBeInTheDocument();
   });
 
+  it('says renewal and notice matter, and points to the PDF reading only when it is on', () => {
+    const flags = jest.requireMock('@/lib/featureFlags');
+    const pdfHint = /carica il PDF e BCM la legge per te/;
+    const { unmount } = render(<ContractForm onClose={onClose} />, { wrapper: createWrapper() });
+    expect(screen.getByText(/Senza questa informazione BCM non può avvisarti in tempo/)).toBeInTheDocument();
+    expect(screen.queryByText(pdfHint)).not.toBeInTheDocument();
+    unmount();
+
+    flags.SHOW_TERMS_READING = true;
+    try {
+      render(<ContractForm onClose={onClose} />, { wrapper: createWrapper() });
+      expect(screen.getByText(pdfHint)).toBeInTheDocument();
+    } finally {
+      flags.SHOW_TERMS_READING = false;
+    }
+  });
+
   it('renders form fields in create mode', () => {
     render(<ContractForm onClose={onClose} />, { wrapper: createWrapper() });
     expect(screen.getByLabelText(/controparte/i)).toBeInTheDocument();

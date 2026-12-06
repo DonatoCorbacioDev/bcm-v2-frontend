@@ -146,11 +146,13 @@ function deadlineSortValue(c: Contract): string {
  */
 function sortContracts(
   contracts: Contract[],
-  sortKey: SortableColumn | null,
+  sortKey: SortableColumn,
   direction: SortDirection
 ): Contract[] {
-  const getValue = sortKey ? SORT_VALUE[sortKey] : undefined;
+  const getValue = SORT_VALUE[sortKey];
   // A view saved before a column was removed (e.g. "wbsCode") sorts by nothing.
+  // Only a saved view gets here, applied from a Select jsdom can't open (see handleApplyView).
+  /* istanbul ignore if */
   if (!getValue) return contracts;
   const sorted = [...contracts].sort((a, b) => {
     /* istanbul ignore next */
@@ -236,7 +238,7 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
 
   // Sort state (client-side, current page only — see sortContracts)
   // The most urgent first: what to do next, not the order contracts were numbered in.
-  const [sortKey, setSortKey] = useState<SortableColumn | null>("nextDeadline");
+  const [sortKey, setSortKey] = useState<SortableColumn>("nextDeadline");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   // Saved views (localStorage, per user). Read once at mount via a lazy
@@ -265,7 +267,8 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
     setSearchQuery(view.searchQuery);
     setStatusFilter(view.statusFilter);
     setPageSize(view.pageSize);
-    setSortKey(view.sortKey);
+    // A view saved when the list had no default order: it gets today's default.
+    setSortKey(view.sortKey ?? "nextDeadline");
     setSortDirection(view.sortDirection);
     setPage(0);
   };

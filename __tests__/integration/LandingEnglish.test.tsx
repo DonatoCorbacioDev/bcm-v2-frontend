@@ -54,7 +54,7 @@ describe('Landing in English', () => {
     const card = (name: string) => screen.getByRole('heading', { level: 3, name }).closest('div')!.parentElement!;
 
     expect(within(card('Free')).getByText('Up to 15 contracts')).toBeInTheDocument();
-    expect(within(card('Pro')).getByText('Not yet for sale')).toBeInTheDocument();
+    expect(within(card('Pro')).getByText('€29 a month + VAT')).toBeInTheDocument();
     expect(PRICING_COPY.en.free.features).toHaveLength(PRICING_COPY.it.free.features.length);
     expect(PRICING_COPY.en.pro.features).toHaveLength(PRICING_COPY.it.pro.features.length);
   });

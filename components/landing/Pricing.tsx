@@ -31,7 +31,8 @@ function plans(locale: Locale) {
       ...t.pro,
       ctaHref: mailto(t.proSubject),
       ctaVariant: "outline" as const,
-      // Not for sale yet: it must not look like the plan to pick.
+      // No online checkout yet: Pro is granted by hand on request (the
+      // first 5 companies free for 12 months), so Free stays the plan to pick.
       highlighted: false,
     },
   ];

@@ -193,29 +193,20 @@ function AuditLogsContent({
     if (!data || data.content.length === 0) return <EmptyState />;
     return (
       <>
-        {/* Reachable by keyboard: on a phone the table scrolls sideways (WCAG 2.1.1). */}
-        <section
-          aria-label="Registro attività"
-          tabIndex={0}
-          className="relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          <table className="min-w-full divide-y divide-border">
-            <thead className="bg-muted">
-              <tr>
-                {["Quando", "Chi", "Cosa è successo", "Tipo"].map((h) => (
-                  <th
-                    key={h}
-                    className="px-4 py-3 text-left text-xs font-medium text-muted-foreground"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="bg-card divide-y divide-border">
-              {data.content.map((log) => (
-                <tr key={log.id} className="hover:bg-accent">
-                  <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">
+        {/* A list, not a wide table: it fits a phone without scrolling sideways. */}
+        <ul aria-label="Registro attività" className="divide-y divide-border bg-card">
+          {data.content.map((log) => (
+            <li
+              key={log.id}
+              className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  <span title={technicalHint(log)}>{sentenceOf(log)}</span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {log.username} ·{" "}
+                  <time dateTime={log.timestamp}>
                     {new Date(log.timestamp).toLocaleString("it-IT", {
                       year: "numeric",
                       month: "short",
@@ -224,26 +215,18 @@ function AuditLogsContent({
                       minute: "2-digit",
                       second: "2-digit",
                     })}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-foreground whitespace-nowrap">
-                    {log.username}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-foreground">
-                    <span title={technicalHint(log)}>{sentenceOf(log)}</span>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <Badge variant="secondary" className={kindOf(log.action).className}>
-                      {kindOf(log.action).label}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+                  </time>
+                </p>
+              </div>
+              <Badge variant="secondary" className={`self-start shrink-0 ${kindOf(log.action).className}`}>
+                {kindOf(log.action).label}
+              </Badge>
+            </li>
+          ))}
+        </ul>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+        <div className="flex flex-col gap-3 px-4 py-3 border-t border-border sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
             {data.totalElements === 1
               ? "1 risultato totale"

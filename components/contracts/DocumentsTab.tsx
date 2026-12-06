@@ -18,7 +18,7 @@ import api from "@/lib/api";
 import DocumentVersionsDialog from "@/components/contracts/DocumentVersionsDialog";
 import ContractTermsPanel, { isAiReading } from "@/components/contracts/ContractTermsPanel";
 import type { Contract, ContractDocument, ContractTerms, DocumentAnalysis, ClauseRiskAnalysis } from "@/types";
-import { SHOW_CONTRACT_TERMS_AI, SHOW_EXPERIMENTAL_AI } from "@/lib/featureFlags";
+import { SHOW_EXPERIMENTAL_AI, SHOW_TERMS_READING } from "@/lib/featureFlags";
 
 /** How often an open panel asks again while the AI reads the document (about a minute). */
 const TERMS_POLL_MS = 10_000;
@@ -33,6 +33,8 @@ interface DocumentsTabProps {
   readonly contractId: string;
   readonly isAdmin: boolean;
   readonly onApply: (detected: Partial<Contract>) => void;
+  /** Opened from "Leggi rinnovo e scadenze" above the tabs: read the first document at once. */
+  readonly readTermsOnOpen?: boolean;
 }
 
 function formatBytes(bytes: number) {
@@ -81,7 +83,7 @@ function ClauseRiskContent({ riskAnalysis }: { readonly riskAnalysis: ClauseRisk
   );
 }
 
-export default function DocumentsTab({ contractId, isAdmin, onApply }: DocumentsTabProps) {
+export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOnOpen = false }: DocumentsTabProps) {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const versionInputRef = useRef<HTMLInputElement>(null);
@@ -168,7 +170,7 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
 
   // The terms button: the old experimental flag, or the AI reading. The public demo shows it too:
   // it sees the examples the AI read at night, and never starts a reading (the backend refuses it).
-  const showTerms = SHOW_EXPERIMENTAL_AI || SHOW_CONTRACT_TERMS_AI;
+  const showTerms = SHOW_TERMS_READING;
 
   const storeTerms = (result: ContractTerms) => setTermsMap((prev) => ({ ...prev, [result.documentId]: result }));
 
@@ -219,6 +221,17 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
       termsMutation.mutate(documentId);
     }
   };
+
+  // Asked from the period card: read the first document once its list arrives, no second click.
+  const firstDocumentId = documents?.[0]?.id;
+  const readOnOpenDone = useRef(false);
+  useEffect(() => {
+    if (!readTermsOnOpen || !showTerms || !firstDocumentId || readOnOpenDone.current) return;
+    readOnOpenDone.current = true;
+    termsMutation.mutate(firstDocumentId);
+    // termsMutation is a new object every render; the ref makes this run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readTermsOnOpen, showTerms, firstDocumentId]);
 
   const clauseRiskMutation = useMutation({
     mutationFn: async (documentId: string) => {
@@ -430,7 +443,7 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
                         exclusions of the renewal (see ContractTermsExtractorEvaluationTest). */}
                     {showTerms && (
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => toggleTerms(doc.id)}
                         disabled={isReadingTerms}
@@ -443,6 +456,8 @@ export default function DocumentsTab({ contractId, isAdmin, onApply }: Documents
                         ) : (
                           <CalendarClock className="h-4 w-4 text-primary" />
                         )}
+                        {/* The new feature must be found, not guessed from an icon; on a phone the icon stays. */}
+                        <span className="hidden sm:inline">Leggi rinnovo e scadenze</span>
                       </Button>
                     )}
 

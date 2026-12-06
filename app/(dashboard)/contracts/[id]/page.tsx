@@ -41,7 +41,7 @@ import api from "@/lib/api";
 import { BILLING_FREQUENCY_LABELS, CONTRACT_STATUS_LABELS, getContractStatusVariant, WORKFLOW_STAGE_CONFIG } from "@/lib/statusConfig";
 import { ExpiringSoonBadge } from "@/components/contracts/ExpiringSoonBadge";
 import { NextActionCard } from "@/components/contracts/NextActionCard";
-import { SHOW_APPROVAL_WORKFLOW } from "@/lib/featureFlags";
+import { SHOW_APPROVAL_WORKFLOW, SHOW_TERMS_READING } from "@/lib/featureFlags";
 import { IbanCheckDialog, type IbanCheckSupplier } from "@/components/contracts/IbanCheckDialog";
 import { ContractTimeline } from "@/components/contracts/ContractTimeline";
 import { AddToCalendarMenu } from "@/components/calendar/AddToCalendarMenu";
@@ -178,14 +178,23 @@ function InstalmentInvoice({ invoice, missing }: Readonly<{ invoice: ElectronicI
   return <span className="text-muted-foreground">{missing ? "Nessuna fattura" : "—"}</span>;
 }
 
+function documentHint(hasDocuments: boolean, canReadTerms: boolean): string {
+  if (!hasDocuments) return " Indicalo modificando il contratto.";
+  return canReadTerms
+    ? " Il contratto ha un documento: BCM può leggere rinnovo e preavviso dal PDF e proporteli da confermare."
+    : " Il contratto ha un documento: aprilo per controllare rinnovo e preavviso.";
+}
+
 /**
  * Under the period, when there is no notice deadline to show: why not, and
  * what to do about it (nothing, set the notice, or check the document).
  */
-function RenewalNote({ autoRenew, hasNoticeDeadline, hasDocuments, onOpenDocuments }: Readonly<{
+function RenewalNote({ autoRenew, hasNoticeDeadline, hasDocuments, canReadTerms, onOpenDocuments }: Readonly<{
   autoRenew: boolean | null | undefined;
   hasNoticeDeadline: boolean;
   hasDocuments: boolean;
+  /** BCM can read renewal and notice from the PDF (the terms reading is switched on). */
+  canReadTerms: boolean;
   onOpenDocuments: () => void;
 }>) {
   if (autoRenew === true) {
@@ -206,14 +215,12 @@ function RenewalNote({ autoRenew, hasNoticeDeadline, hasDocuments, onOpenDocumen
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
         Non è indicato se si rinnova da solo, quindi BCM non può calcolare l&apos;ultimo giorno per disdire.
-        {hasDocuments
-          ? " Il contratto ha un documento: aprilo per controllare rinnovo e preavviso."
-          : " Indicalo modificando il contratto."}
+        {documentHint(hasDocuments, canReadTerms)}
       </p>
       {hasDocuments && (
         <Button variant="outline" size="sm" onClick={onOpenDocuments}>
           <FileText className="h-4 w-4" aria-hidden="true" />
-          Apri i documenti
+          {canReadTerms ? "Leggi rinnovo e scadenze dal PDF" : "Apri i documenti"}
         </Button>
       )}
     </div>
@@ -239,6 +246,8 @@ export default function ContractDetailPage() {
   const [prefilledContract, setPrefilledContract] = useState<Contract | null>(null);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectComment, setRejectComment] = useState("");
+  // Set by the period card's "Leggi rinnovo e scadenze dal PDF": the documents tab starts the reading.
+  const [readTermsOnOpen, setReadTermsOnOpen] = useState(false);
 
   const canApprove = isAdmin || Boolean(user?.canApproveContracts);
   const isOwnContract = isAdmin || (contract && user?.managerId === contract.managerId);
@@ -257,7 +266,8 @@ export default function ContractDetailPage() {
     void queryClient.invalidateQueries({ queryKey: ["contract-workflow-events", contractId] });
   };
 
-  const [letterOpen, setLetterOpen] = useState(false);
+  // From the home page's "Prepara la disdetta" (?action=disdetta): the letter opens at once.
+  const [letterOpen, setLetterOpen] = useState(() => searchParams.get("action") === "disdetta");
   const [markSentOpen, setMarkSentOpen] = useState(false);
 
   // "Segna disdetta inviata": the tacit renewal off, through the ordinary
@@ -824,7 +834,11 @@ export default function ContractDetailPage() {
                   autoRenew={contract.autoRenew}
                   hasNoticeDeadline={Boolean(contract.noticeDeadline)}
                   hasDocuments={Boolean(documents?.length)}
-                  onOpenDocuments={() => openTab("documents")}
+                  canReadTerms={SHOW_TERMS_READING}
+                  onOpenDocuments={() => {
+                    setReadTermsOnOpen(SHOW_TERMS_READING);
+                    openTab("documents");
+                  }}
                 />
               </div>
             )}
@@ -927,6 +941,7 @@ export default function ContractDetailPage() {
               contractId={contractId}
               isAdmin={isAdmin}
               onApply={handleApplyAnalysis}
+              readTermsOnOpen={readTermsOnOpen}
             />
           )}
           {activeTab === "financials" && renderFinancialValues()}

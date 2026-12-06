@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { AxiosError } from "axios";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
@@ -22,7 +23,7 @@ import {
 import { LogoMark } from "@/components/layout/Logo";
 import { TwoFactorEnrollment } from "@/components/auth/TwoFactorEnrollment";
 import { ONEROUS_CLAUSE_LIST, ONEROUS_CLAUSES, TERMS_VERSION } from "@/lib/legal";
-import { passwordViolation } from "@/lib/validations/password";
+import { PASSWORD_MIN_LENGTH, passwordViolation } from "@/lib/validations/password";
 
 interface RegisterOrgForm {
   organizationName: string;
@@ -315,14 +316,23 @@ export default function RegisterOrgPage() {
   return (
     <main id="main-content" className="flex-1 flex items-center justify-center p-8">
     <div className="w-full max-w-md">
+    {/* The way back to the site, as on the login page. */}
+    <Link
+      href="/"
+      className="mb-3 inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+      Torna alla home
+    </Link>
     <Card>
       <CardHeader className="space-y-1">
         <LogoMark className="h-12 w-12 mx-auto mb-2" />
+        {/* The landing's button says "Inizia gratis": the page it opens says the same thing. */}
         <h1 className="text-2xl font-bold text-center">
-          Registra Organizzazione
+          Crea il tuo account gratuito
         </h1>
         <CardDescription className="text-center">
-          Crea la tua organizzazione e l&apos;account amministratore.
+          Gratis fino a 15 contratti, senza carta di credito. Crei la tua azienda e il tuo account da amministratore.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -408,8 +418,13 @@ export default function RegisterOrgPage() {
               placeholder="••••••••"
               value={form.adminPassword}
               onChange={handleChange}
+              aria-describedby="adminPassword-hint"
               required
             />
+            {/* Said before the first try, not only as an error after it. */}
+            <p id="adminPassword-hint" className="text-xs text-muted-foreground">
+              Almeno {PASSWORD_MIN_LENGTH} caratteri.
+            </p>
           </div>
 
           <fieldset className="space-y-3 pt-1">

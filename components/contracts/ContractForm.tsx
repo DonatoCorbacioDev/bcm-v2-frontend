@@ -29,6 +29,7 @@ import { NewCategoryInline } from "@/components/contracts/NewCategoryInline";
 
 import { contractSchema, type ContractFormData } from "@/lib/validations/contract.schema";
 import { logError } from "@/lib/logError";
+import { SHOW_TERMS_READING } from "@/lib/featureFlags";
 
 function startOfToday(): Date {
   const now = new Date();
@@ -364,9 +365,11 @@ function ContractFormFields({
           the terms; BCM only does the arithmetic. */}
       <div className="space-y-4 rounded-lg border border-border p-4">
         <div>
-          <p className="text-sm font-medium text-foreground">Rinnovo e disdetta (opzionale)</p>
+          <p className="text-sm font-medium text-foreground">Rinnovo e disdetta</p>
           <p className="text-xs text-muted-foreground mt-1">
             Spunta se alla scadenza il contratto riparte da solo: BCM calcola entro quando disdirlo e ti avvisa prima.
+            Senza questa informazione BCM non può avvisarti in tempo.
+            {SHOW_TERMS_READING && " Se non la sai, dopo il salvataggio carica il PDF e BCM la legge per te."}
           </p>
         </div>
 

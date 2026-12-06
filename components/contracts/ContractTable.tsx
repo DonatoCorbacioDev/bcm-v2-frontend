@@ -121,8 +121,21 @@ const SORT_VALUE: Record<SortableColumn, (c: Contract) => string> = {
   projectName: (c) => c.projectName,
   managerName: (c) => c.managerName,
   status: (c) => c.status,
-  nextDeadline: (c) => nextDeadline(c) ?? "",
+  nextDeadline: deadlineSortValue,
 };
+
+/**
+ * The next deadline as a sort key: dates still ahead first (the nearest on
+ * top), then dates already gone, then contracts with no date. A contract that
+ * ended in August is not more urgent than one to cancel next week.
+ */
+function deadlineSortValue(c: Contract): string {
+  const date = nextDeadline(c);
+  // Letters, not digits: the sort compares numbers inside strings ("2" < "2026").
+  if (!date) return "c";
+  const today = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, local day
+  return (date >= today ? "a" : "b") + date;
+}
 
 /**
  * Sorts only the contracts already on the current page: pagination is
@@ -204,7 +217,8 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
 
   // Pagination state
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  // 25: a Free plan (15 contracts) fits on one page, so the sort below covers them all.
+  const [pageSize, setPageSize] = useState(25);
 
   // Search and filter state (server-side now)
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
@@ -221,7 +235,8 @@ export default function ContractTable({ onEditClick, initialSearchQuery = "" }: 
   }
 
   // Sort state (client-side, current page only — see sortContracts)
-  const [sortKey, setSortKey] = useState<SortableColumn | null>(null);
+  // The most urgent first: what to do next, not the order contracts were numbered in.
+  const [sortKey, setSortKey] = useState<SortableColumn | null>("nextDeadline");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   // Saved views (localStorage, per user). Read once at mount via a lazy

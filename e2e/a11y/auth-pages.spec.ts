@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("Accessibility: unauthenticated auth pages", () => {
   test("register-org page has no detectable axe violations", async ({ page }) => {
     await page.goto("/register-org");
-    await expect(page.getByRole("heading", { name: "Registra Organizzazione" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Crea il tuo account gratuito" })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

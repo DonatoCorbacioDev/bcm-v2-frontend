@@ -5,7 +5,7 @@ import { createWrapper } from '../mocks/wrapper';
 
 jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 // Reading renewal and dates sits behind the document AI flag (see DocumentsTab).
-jest.mock('@/lib/featureFlags', () => ({ SHOW_EXPERIMENTAL_AI: true }));
+jest.mock('@/lib/featureFlags', () => ({ SHOW_EXPERIMENTAL_AI: true, SHOW_TERMS_READING: true }));
 jest.mock('@/lib/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },

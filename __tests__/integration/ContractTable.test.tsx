@@ -369,23 +369,28 @@ describe('ContractTable', () => {
     }
   });
 
-  it('sorts a contract without any date last when sorting by next deadline', async () => {
+  it('lists the nearest deadline first by default, then past dates, then contracts with no date', () => {
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toLocaleDateString('sv-SE');
+    };
     (useContractsPaged as jest.Mock).mockReturnValue({
       data: makePageResponse([
-        { ...activeContract, id: uid(7), contractNumber: 'CNT-NODATE', endDate: null as unknown as string },
-        { ...activeContract, id: uid(8), contractNumber: 'CNT-DATED', endDate: '2026-06-30' },
-        { ...activeContract, id: uid(9), contractNumber: 'CNT-LATE', endDate: '2026-12-31', autoRenew: true,
-          noticeDays: 30, noticeDeadline: '2026-01-01', daysUntilNoticeDeadline: -100 },
+        { ...activeContract, id: uid(7), contractNumber: 'CNT-NODATE', endDate: null as unknown as string, noticeDeadline: null },
+        { ...activeContract, id: uid(8), contractNumber: 'CNT-PAST', endDate: day(-100) },
+        { ...activeContract, id: uid(9), contractNumber: 'CNT-LATER', endDate: day(200) },
+        // Its notice deadline has passed: it renews at the end date, which is still ahead.
+        { ...activeContract, id: uid(10), contractNumber: 'CNT-SOON', endDate: day(20), autoRenew: true,
+          noticeDays: 30, noticeDeadline: day(-10), daysUntilNoticeDeadline: -10 },
       ]),
       isLoading: false,
       isError: false,
     });
     render(<ContractTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
 
-    await userEvent.click(screen.getByRole('button', { name: /Prossima scadenza/ }));
-
-    const numbers = screen.getAllByRole('row').slice(1).map((r) => /CNT-(NODATE|DATED|LATE)/.exec(r.textContent ?? '')?.[0]);
-    expect(numbers).toEqual(['CNT-NODATE', 'CNT-DATED', 'CNT-LATE']);
+    const numbers = screen.getAllByRole('row').slice(1).map((r) => /CNT-(NODATE|PAST|LATER|SOON)/.exec(r.textContent ?? '')?.[0]);
+    expect(numbers).toEqual(['CNT-SOON', 'CNT-LATER', 'CNT-PAST', 'CNT-NODATE']);
   });
 
   it('shows fallback text and sorts correctly for a contract with no counterparty', async () => {

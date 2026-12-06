@@ -104,6 +104,13 @@ function amountFacts(invoice: ElectronicInvoice): { label: string; value: string
   return facts;
 }
 
+/**
+ * The supplier column only on very wide screens: on a contract's page it is the
+ * contract's own supplier, already in the title, and on a laptop the column
+ * pushed the actions out of sight (sideways scrolling).
+ */
+const SUPPLIER_COLUMN = "hidden 2xl:table-cell";
+
 export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesTabProps) {
   const queryClient = useQueryClient();
   const [ibanCheckInvoice, setIbanCheckInvoice] = useState<ElectronicInvoice | null>(null);
@@ -451,7 +458,9 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                 {["Fattura", "Fornitore", "Imponibile", "Abbinamento", "Pagamento", "Azioni"].map((h) => (
                   <th
                     key={h}
-                    className="px-3 py-3 text-left text-[13px] font-medium text-muted-foreground"
+                    className={`px-3 py-3 text-left text-[13px] font-medium text-muted-foreground${
+                      h === "Fornitore" ? ` ${SUPPLIER_COLUMN}` : ""
+                    }`}
                   >
                     {h}
                   </th>
@@ -510,7 +519,7 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-sm text-foreground min-w-[140px]">
+                  <td className={`px-3 py-3 text-sm text-foreground min-w-[140px] ${SUPPLIER_COLUMN}`}>
                     {invoice.supplierName}
                   </td>
                   {/* Contract amounts are IVA esclusa, so the taxable amount is

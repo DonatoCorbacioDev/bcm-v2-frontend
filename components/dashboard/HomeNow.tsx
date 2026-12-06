@@ -102,7 +102,8 @@ function rowOf(item: HomeAttentionItem): Row {
         title: `Disdici entro ${item.dueDate ? dayWithArticle(item.dueDate) : ""} (${when})`,
         detail: subject + renewalWarning(item.renewalMonths),
         action: "Prepara la disdetta",
-        href: contract,
+        // Straight to the letter: the button says what it opens.
+        href: `${contract}?action=disdetta`,
       };
     case "EXPIRY":
       return { icon: AlertTriangle, tone: AMBER, title: `Scade ${item.dueDate ? dayWithArticle(item.dueDate) : ""} (${when})`, detail: subject, action: "Apri", href: contract };

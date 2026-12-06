@@ -5,7 +5,7 @@ import { createWrapper } from '../mocks/wrapper';
 
 jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 // The AI reading of the terms has its own switch; the old experimental one stays off.
-jest.mock('@/lib/featureFlags', () => ({ SHOW_EXPERIMENTAL_AI: false, SHOW_CONTRACT_TERMS_AI: true }));
+jest.mock('@/lib/featureFlags', () => ({ SHOW_EXPERIMENTAL_AI: false, SHOW_CONTRACT_TERMS_AI: true, SHOW_TERMS_READING: true }));
 jest.mock('@/lib/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
@@ -48,6 +48,24 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('DocumentsTab — terms read with the local AI', () => {
+  it('shows the reading button with its words, not only an icon', async () => {
+    mockGet(answer('NOT_REQUESTED'));
+    render(<DocumentsTab contractId={uid(1)} isAdmin onApply={jest.fn()} />, { wrapper: createWrapper() });
+
+    const button = await screen.findByRole('button', { name: 'Leggi rinnovo e scadenze dal documento' });
+    expect(button).toHaveTextContent('Leggi rinnovo e scadenze');
+  });
+
+  it('reads the first document at once when opened from the period card', async () => {
+    mockGet(answer('NOT_REQUESTED'));
+    (api.post as jest.Mock).mockResolvedValue({ data: answer('PENDING') });
+    render(<DocumentsTab contractId={uid(1)} isAdmin onApply={jest.fn()} readTermsOnOpen />, { wrapper: createWrapper() });
+
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith(`${termsUrl}/analysis`));
+    expect(await screen.findByText('Clausole da controllare')).toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
   it('starts the AI reading by itself and shows the clauses to check at once', async () => {
     mockGet(answer('NOT_REQUESTED'));
     (api.post as jest.Mock).mockResolvedValue({ data: answer('PENDING') });

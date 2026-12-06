@@ -60,7 +60,9 @@ jest.mock('@/lib/api', () => ({
 
 jest.mock('@/components/contracts/DocumentsTab', () => ({
   __esModule: true,
-  default: () => <div>Documents Tab Stub</div>,
+  default: ({ readTermsOnOpen }: { readTermsOnOpen?: boolean }) => (
+    <div>Documents Tab Stub{readTermsOnOpen ? ': reading the terms' : ''}</div>
+  ),
 }));
 
 jest.mock('@/components/contracts/InvoicesTab', () => ({
@@ -335,6 +337,16 @@ describe('ContractDetailPage — section tabs', () => {
     }
   });
 
+  it('opens the cancellation letter at once from the home page link (?action=disdetta)', () => {
+    mockSearchParams = new URLSearchParams('action=disdetta');
+    try {
+      render(<ContractDetailPage />, { wrapper: createWrapper() });
+      expect(screen.getByRole('dialog', { name: 'Prepara la disdetta' })).toBeInTheDocument();
+    } finally {
+      mockSearchParams = new URLSearchParams();
+    }
+  });
+
   it('ignores an unknown tab in the link', () => {
     mockSearchParams = new URLSearchParams('tab=nope');
     try {
@@ -576,5 +588,24 @@ describe('ContractDetailPage — the period card says what BCM needs about the r
     expect(screen.getByText(/Il contratto ha un documento: aprilo per controllare rinnovo e preavviso/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /^Documenti/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Documents Tab Stub')).toBeInTheDocument();
+  });
+
+  it('with the AI reading on, offers to read renewal and notice from the PDF and starts it', async () => {
+    // Jest turns a getter in the mock into a plain value: switch the flag on the mock itself.
+    const flags = jest.requireMock('@/lib/featureFlags');
+    flags.SHOW_TERMS_READING = true;
+    try {
+      (api.get as jest.Mock).mockImplementation((url: string) =>
+        Promise.resolve({ data: url.endsWith('/documents') ? [{ id: uid(7) }] : [] }));
+      mockContract({ autoRenew: undefined });
+      render(<ContractDetailPage />, { wrapper: createWrapper() });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Leggi rinnovo e scadenze dal PDF' }));
+
+      expect(screen.getByText(/BCM può leggere rinnovo e preavviso dal PDF e proporteli da confermare/)).toBeInTheDocument();
+      expect(screen.getByText('Documents Tab Stub: reading the terms')).toBeInTheDocument();
+    } finally {
+      flags.SHOW_TERMS_READING = false;
+    }
   });
 });

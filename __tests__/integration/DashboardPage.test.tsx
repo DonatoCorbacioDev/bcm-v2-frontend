@@ -75,7 +75,7 @@ describe('Home', () => {
     const actions = now.getAllByRole('link');
     expect(actions.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Verifica', `/contracts/${uid(8)}?tab=invoices`],
-      ['Prepara la disdetta', `/contracts/${uid(10)}`],
+      ['Prepara la disdetta', `/contracts/${uid(10)}?action=disdetta`],
     ]);
     expect(now.getByText('IBAN cambiato: Ferri & Associati S.r.l.')).toBeInTheDocument();
     expect(now.getByText(/se non disdici si rinnova per altri 12 mesi/)).toBeInTheDocument();

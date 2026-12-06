@@ -26,3 +26,6 @@ export const SHOW_APPROVAL_WORKFLOW = process.env.NEXT_PUBLIC_APPROVAL_WORKFLOW 
  * account (the backend refuses it there too).
  */
 export const SHOW_CONTRACT_TERMS_AI = process.env.NEXT_PUBLIC_CONTRACT_TERMS_AI === "true";
+
+/** The terms reading is offered: the AI reading, or the old experimental switch. */
+export const SHOW_TERMS_READING = SHOW_EXPERIMENTAL_AI || SHOW_CONTRACT_TERMS_AI;

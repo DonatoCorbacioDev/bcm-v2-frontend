@@ -95,8 +95,36 @@ function nextDeadline(c: Contract): string | null {
   return c.noticeDeadline ?? c.endDate ?? null;
 }
 
+/** Today as YYYY-MM-DD in the user's own time zone, comparable with the API's dates. */
+function todayIso(): string {
+  return new Date().toLocaleDateString("sv-SE");
+}
+
+/**
+ * Why a contract has nothing left to act on (cancelled, or already over), or
+ * null when it still has a deadline ahead. A date in the past is not a "next"
+ * deadline, so the list says what happened instead.
+ */
+function closedNote(c: Contract): string | null {
+  if (c.status === "CANCELLED") return "contratto annullato";
+  if (c.endDate && c.endDate < todayIso()) {
+    return `terminato il ${new Date(c.endDate).toLocaleDateString("it-IT")}`;
+  }
+  if (c.status === "EXPIRED") return "contratto scaduto";
+  return null;
+}
+
 /** The date to act on with what it means, for the table cell and the phone card. */
 function NextDeadline({ contract: c }: { readonly contract: Contract }) {
+  const closed = closedNote(c);
+  if (closed) {
+    return (
+      <>
+        Nessuna
+        <span className="block text-xs text-muted-foreground">{closed}</span>
+      </>
+    );
+  }
   const date = nextDeadline(c);
   return (
     <>
@@ -126,15 +154,15 @@ const SORT_VALUE: Record<SortableColumn, (c: Contract) => string> = {
 
 /**
  * The next deadline as a sort key: dates still ahead first (the nearest on
- * top), then dates already gone, then contracts with no date. A contract that
+ * top), then contracts already over or cancelled, then contracts with no date. A contract that
  * ended in August is not more urgent than one to cancel next week.
  */
 function deadlineSortValue(c: Contract): string {
   const date = nextDeadline(c);
   // Letters, not digits: the sort compares numbers inside strings ("2" < "2026").
-  if (!date) return "c";
-  const today = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, local day
-  return (date >= today ? "a" : "b") + date;
+  // A contract still open has its date ahead (a passed end date closes it).
+  if (closedNote(c)) return "b" + (date ?? "");
+  return date ? "a" + date : "c";
 }
 
 /**

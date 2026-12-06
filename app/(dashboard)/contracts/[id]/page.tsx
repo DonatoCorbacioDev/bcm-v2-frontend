@@ -10,6 +10,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useContract } from "@/hooks/useContract";
+import { isUuid } from "@/lib/ids";
 import { useAuthStore } from "@/store/authStore";
 import { contractsService } from "@/services/contracts.service";
 import { contractWorkflowService } from "@/services/contractWorkflow.service";
@@ -232,11 +233,13 @@ export default function ContractDetailPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const contractId = String(params.id);
+  // An address that isn't a contract id can't be found: ask the server nothing.
+  const validId = isUuid(contractId);
 
   const { user } = useAuthStore();
   const isAdmin = user?.role === "ADMIN";
 
-  const { data: contract, isLoading, isError } = useContract(contractId);
+  const { data: contract, isLoading, isError } = useContract(validId ? contractId : "");
   // Deep link from the home page (?tab=invoices) opens that tab first.
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>(() => initialTab(searchParams.get("tab")));
@@ -255,7 +258,7 @@ export default function ContractDetailPage() {
   const { data: workflowEvents } = useQuery<ContractWorkflowEvent[]>({
     queryKey: ["contract-workflow-events", contractId],
     queryFn: () => contractWorkflowService.getEvents(contractId),
-    enabled: !!contractId,
+    enabled: validId,
   });
 
   const lastSubmitter = workflowEvents?.findLast((e) => e.action === "SUBMIT")?.actorUsername;
@@ -341,7 +344,7 @@ export default function ContractDetailPage() {
       const response = await api.get(`/financial-values/by-contract/${contractId}`);
       return response.data;
     },
-    enabled: !!contractId,
+    enabled: validId,
   });
 
   const regenerateFinancialValuesMutation = useMutation({
@@ -363,7 +366,7 @@ export default function ContractDetailPage() {
       const res = await api.get(`/contracts/${contractId}/invoices`);
       return res.data;
     },
-    enabled: !!contractId,
+    enabled: validId,
   });
   // The rate the supplier really charges, read from its invoices: never typed.
   const vatRate = vatRateFromInvoices(invoices);
@@ -375,7 +378,7 @@ export default function ContractDetailPage() {
       const res = await api.get(`/contracts/${contractId}/documents`);
       return res.data;
     },
-    enabled: !!contractId,
+    enabled: validId,
   });
 
   const { data: contractHistory, isLoading: isLoadingHistory } = useQuery<ContractHistory[]>({
@@ -384,7 +387,7 @@ export default function ContractDetailPage() {
       const response = await api.get(`/contract-history/contract/${contractId}`);
       return response.data;
     },
-    enabled: !!contractId,
+    enabled: validId,
   });
 
   const deleteMutation = useMutation({

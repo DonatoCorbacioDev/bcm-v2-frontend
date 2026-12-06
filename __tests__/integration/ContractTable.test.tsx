@@ -393,6 +393,35 @@ describe('ContractTable', () => {
     expect(numbers).toEqual(['CNT-SOON', 'CNT-LATER', 'CNT-PAST', 'CNT-NODATE']);
   });
 
+  it('says what happened instead of a past date, and lists closed contracts after the open ones', () => {
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toLocaleDateString('sv-SE');
+    };
+    (useContractsPaged as jest.Mock).mockReturnValue({
+      data: makePageResponse([
+        { ...activeContract, id: uid(7), contractNumber: 'CNT-ENDED', status: 'EXPIRED', endDate: '2026-08-06' },
+        // Cancelled before its end: nothing to act on, even with a date ahead.
+        { ...activeContract, id: uid(8), contractNumber: 'CNT-CANCELLED', status: 'CANCELLED', endDate: day(90) },
+        { ...activeContract, id: uid(9), contractNumber: 'CNT-EXPIRED', status: 'EXPIRED', endDate: null as unknown as string, noticeDeadline: null },
+        { ...activeContract, id: uid(10), contractNumber: 'CNT-OPEN', endDate: day(200) },
+      ]),
+      isLoading: false,
+      isError: false,
+    });
+    render(<ContractTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
+
+    const rows = screen.getAllByRole('row').slice(1);
+    const numbers = rows.map((r) => /CNT-(ENDED|CANCELLED|EXPIRED|OPEN)/.exec(r.textContent ?? '')?.[0]);
+    expect(numbers).toEqual(['CNT-OPEN', 'CNT-EXPIRED', 'CNT-ENDED', 'CNT-CANCELLED']);
+    const ended = new Date('2026-08-06').toLocaleDateString('it-IT');
+    expect(within(rows[2]).getByText(`terminato il ${ended}`)).toBeInTheDocument();
+    expect(within(rows[3]).getByText('contratto annullato')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('contratto scaduto')).toBeInTheDocument();
+    expect(within(rows[2]).queryByText(ended)).not.toBeInTheDocument();
+  });
+
   it('shows fallback text and sorts correctly for a contract with no counterparty', async () => {
     const noCounterpartyContract: Contract = {
       ...activeContract,

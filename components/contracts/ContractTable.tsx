@@ -120,7 +120,7 @@ function NextDeadline({ contract: c }: { readonly contract: Contract }) {
   if (closed) {
     return (
       <>
-        Nessuna
+        <span>Nessuna</span>
         <span className="block text-xs text-muted-foreground">{closed}</span>
       </>
     );

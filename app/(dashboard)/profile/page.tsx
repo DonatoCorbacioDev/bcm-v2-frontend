@@ -177,7 +177,7 @@ export default function ProfilePage() {
       {isDemo ? (
         <Card>
           <CardHeader>
-            <CardTitle>Autenticazione a due fattori</CardTitle>
+            <CardTitle>Verifica in 2 passaggi</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">{DEMO_NOTE}</p>

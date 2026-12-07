@@ -69,7 +69,7 @@ export function TwoFactorEnrollment({ setupToken, onComplete, onCancel, cancelLa
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-[var(--status-green-fg)]">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          <p className="text-sm font-medium">Autenticazione a due fattori attiva</p>
+          <p className="text-sm font-medium">Verifica in 2 passaggi attiva</p>
         </div>
         <div className="rounded-lg border border-[var(--status-amber-fg)]/30 bg-[var(--status-amber-fg)]/5 p-3">
           <p className="text-sm font-medium text-foreground">Salva questi codici di recupero ora.</p>
@@ -116,7 +116,7 @@ export function TwoFactorEnrollment({ setupToken, onComplete, onCancel, cancelLa
       }}
     >
       <div className="space-y-1">
-        <h3 className="text-[15px] font-semibold text-foreground">Attiva l&apos;autenticazione a due fattori</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Attiva la verifica in 2 passaggi</h3>
         <p className="text-[13px] text-muted-foreground">
           Gli account amministratore la richiedono: senza il codice del tuo telefono, una password
           rubata non basta per entrare.

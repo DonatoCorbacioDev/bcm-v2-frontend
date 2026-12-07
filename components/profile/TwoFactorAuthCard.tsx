@@ -53,7 +53,7 @@ export default function TwoFactorAuthCard() {
       setOtpAuthUri(data.otpAuthUri);
       setStep("setup");
     },
-    onError: () => toast.error("Avvio della configurazione 2FA non riuscito"),
+    onError: () => toast.error("Avvio della verifica in 2 passaggi non riuscito"),
   });
 
   useEffect(() => {
@@ -85,15 +85,15 @@ export default function TwoFactorAuthCard() {
     onSuccess: async () => {
       setStep("idle");
       if (isAdmin) {
-        toast.success("2FA disattivata: accedi di nuovo per configurarla sul nuovo dispositivo");
+        toast.success("Verifica in 2 passaggi disattivata: accedi di nuovo per configurarla sul nuovo dispositivo");
         await logout();
         router.push("/login");
         return;
       }
-      toast.success("Autenticazione a due fattori disattivata");
+      toast.success("Verifica in 2 passaggi disattivata");
       queryClient.setQueryData(["2fa-status"], false);
     },
-    onError: async (error) => toast.error(await apiErrorMessage(error, "Disattivazione della 2FA non riuscita")),
+    onError: async (error) => toast.error(await apiErrorMessage(error, "Disattivazione della verifica in 2 passaggi non riuscita")),
   });
 
   const handleFinish = () => {
@@ -116,7 +116,7 @@ export default function TwoFactorAuthCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Autenticazione a due fattori</CardTitle>
+        <CardTitle>Verifica in 2 passaggi</CardTitle>
         <CardDescription>
           Richiedi un codice dalla tua app di autenticazione (Google Authenticator, Authy, ecc.)
           ad ogni accesso, oltre alla password.
@@ -144,7 +144,7 @@ export default function TwoFactorAuthCard() {
                   </Button>
                 ) : (
                   <Button size="sm" onClick={() => setupMutation.mutate()} disabled={setupMutation.isPending}>
-                    {setupMutation.isPending ? "Preparazione..." : "Attiva 2FA"}
+                    {setupMutation.isPending ? "Preparazione..." : "Attiva la verifica"}
                   </Button>
                 )}
               </div>
@@ -158,7 +158,7 @@ export default function TwoFactorAuthCard() {
                 </p>
                 {isAdmin && (
                   <p className="text-sm text-foreground">
-                    Per gli amministratori la 2FA è obbligatoria: dopo la disattivazione uscirai e al
+                    Per gli amministratori la verifica in 2 passaggi è obbligatoria: dopo la disattivazione uscirai e al
                     prossimo accesso la configurerai di nuovo, per esempio su un nuovo telefono.
                   </p>
                 )}

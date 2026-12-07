@@ -103,7 +103,7 @@ test.describe("Accessibility: admin CRUD pages", () => {
   test("profile page has no detectable axe violations", async ({ page }) => {
     await page.goto("/profile");
     await expect(page.getByRole("heading", { name: "Il mio profilo" })).toBeVisible();
-    await expect(page.getByText("Autenticazione a due fattori")).toBeVisible();
+    await expect(page.getByText("Verifica in 2 passaggi", { exact: true })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

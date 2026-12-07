@@ -92,7 +92,7 @@ export function ReauthDialog() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="reauth-code">Codice di verifica (solo se hai attivato la 2FA)</Label>
+            <Label htmlFor="reauth-code">Codice di verifica (solo se hai attivato la verifica in 2 passaggi)</Label>
             <Input
               id="reauth-code"
               inputMode="numeric"

@@ -58,12 +58,12 @@ beforeEach(() => {
 });
 
 describe('TwoFactorAuthCard', () => {
-  it('shows "Non attiva" and an "Attiva 2FA" button when 2FA is disabled', async () => {
+  it('shows "Non attiva" and an "Attiva la verifica" button when 2FA is disabled', async () => {
     mockGetStatus.mockResolvedValue(false);
     renderCard();
 
     expect(await screen.findByText(/non attiva/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
   });
 
   it('before the account is loaded, offers what a non-administrator sees', async () => {
@@ -89,8 +89,8 @@ describe('TwoFactorAuthCard', () => {
     mockConfirm.mockResolvedValue(['AAAA-1111', 'BBBB-2222', 'CCCC-3333']);
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     expect(await screen.findByText('ABCD1234')).toBeInTheDocument();
     expect(await screen.findByAltText(/qr code/i)).toBeInTheDocument();
@@ -113,8 +113,8 @@ describe('TwoFactorAuthCard', () => {
     mockConfirm.mockRejectedValue(new Error('invalid code'));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     expect(await screen.findByLabelText(/codice di verifica/i)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/codice di verifica/i), '000000');
@@ -136,7 +136,7 @@ describe('TwoFactorAuthCard', () => {
     await userEvent.click(screen.getByRole('button', { name: /conferma disattivazione/i }));
 
     await waitFor(() => expect(mockDisable).toHaveBeenCalledWith());
-    expect(toast.success).toHaveBeenCalledWith('Autenticazione a due fattori disattivata');
+    expect(toast.success).toHaveBeenCalledWith('Verifica in 2 passaggi disattivata');
   });
 
   it('lets an administrator change device: says what happens, then signs out to the login', async () => {
@@ -146,7 +146,7 @@ describe('TwoFactorAuthCard', () => {
 
     renderCard();
     await userEvent.click(await screen.findByRole('button', { name: /cambia dispositivo/i }));
-    expect(screen.getByText(/per gli amministratori la 2fa è obbligatoria/i)).toBeInTheDocument();
+    expect(screen.getByText(/per gli amministratori la verifica in 2 passaggi è obbligatoria/i)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /conferma disattivazione/i }));
 
@@ -160,11 +160,11 @@ describe('TwoFactorAuthCard', () => {
     mockSetup.mockRejectedValue(new Error('network error'));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Avvio della configurazione 2FA non riuscito')
+      expect(toast.error).toHaveBeenCalledWith('Avvio della verifica in 2 passaggi non riuscito')
     );
   });
 
@@ -201,8 +201,8 @@ describe('TwoFactorAuthCard', () => {
     mockConfirm.mockResolvedValue(['AAAA-1111', 'BBBB-2222']);
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     await userEvent.type(screen.getByLabelText(/codice di verifica/i), '123456');
     await userEvent.click(screen.getByRole('button', { name: /conferma e attiva/i }));
@@ -222,8 +222,8 @@ describe('TwoFactorAuthCard', () => {
     (navigator.clipboard.writeText as jest.Mock).mockRejectedValueOnce(new Error('denied'));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     await userEvent.type(screen.getByLabelText(/codice di verifica/i), '123456');
     await userEvent.click(screen.getByRole('button', { name: /conferma e attiva/i }));
@@ -239,8 +239,8 @@ describe('TwoFactorAuthCard', () => {
     mockSetup.mockReturnValue(new Promise((resolve) => { resolveSetup = resolve; }));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     expect(await screen.findByRole('button', { name: /preparazione/i })).toBeInTheDocument();
     resolveSetup!({ secret: 'ABCD1234', otpAuthUri: 'otpauth://totp/BCM:admin?secret=ABCD1234' });
@@ -254,8 +254,8 @@ describe('TwoFactorAuthCard', () => {
     mockConfirm.mockReturnValue(new Promise((resolve) => { resolveConfirm = resolve; }));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
     await userEvent.type(await screen.findByLabelText(/codice di verifica/i), '123456');
     await userEvent.click(screen.getByRole('button', { name: /conferma e attiva/i }));
 
@@ -276,7 +276,7 @@ describe('TwoFactorAuthCard', () => {
 
     expect(await screen.findByRole('button', { name: /disattivazione\.\.\./i })).toBeInTheDocument();
     resolveDisable!(undefined);
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Autenticazione a due fattori disattivata'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Verifica in 2 passaggi disattivata'));
   });
 
   it('does not set the QR code data URL if the component unmounts before it resolves', async () => {
@@ -286,8 +286,8 @@ describe('TwoFactorAuthCard', () => {
     (QRCode.toDataURL as jest.Mock).mockReturnValue(new Promise((resolve) => { resolveQr = resolve; }));
 
     const { unmount } = renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
     expect(await screen.findByText('ABCD1234')).toBeInTheDocument();
 
     unmount();
@@ -300,8 +300,8 @@ describe('TwoFactorAuthCard', () => {
     (QRCode.toDataURL as jest.Mock).mockRejectedValue(new Error('qr generation failed'));
 
     renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Generazione del codice QR non riuscita')
@@ -315,8 +315,8 @@ describe('TwoFactorAuthCard', () => {
     (QRCode.toDataURL as jest.Mock).mockReturnValue(new Promise((_resolve, reject) => { rejectQr = reject; }));
 
     const { unmount } = renderCard();
-    expect(await screen.findByRole('button', { name: /attiva 2fa/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /attiva 2fa/i }));
+    expect(await screen.findByRole('button', { name: 'Attiva la verifica' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Attiva la verifica' }));
     expect(await screen.findByText('ABCD1234')).toBeInTheDocument();
 
     unmount();

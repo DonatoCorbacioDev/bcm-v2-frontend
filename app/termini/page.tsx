@@ -283,7 +283,9 @@ export default function TerminiPage() {
             passaggio è completato oppure, se il Cliente ha chiesto la sola cancellazione, al termine
             del periodo indicato. Concluso il periodo di recupero, il Fornitore cancella
             definitivamente tutti i dati esportabili del Cliente e ne dà conferma. Le copie di backup
-            sono eliminate al termine del loro ciclo di conservazione, al massimo entro 35 giorni.
+            sono eliminate al termine del loro ciclo di conservazione: entro 35 giorni quelle sul
+            cloud, entro circa 3 mesi la copia mensile cifrata che il Fornitore conserva in Italia
+            fuori dal cloud per poter ripristinare il Servizio in caso di disastro.
             Restano esclusi i dati che il Fornitore è tenuto a conservare per obbligo di legge e la
             prova dell&apos;accettazione dei presenti Termini, conservata come indicato
             nell&apos;<Link href="/privacy" className={LINK}>Informativa privacy</Link>;

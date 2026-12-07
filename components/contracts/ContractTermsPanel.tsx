@@ -21,6 +21,11 @@ const FIELD_LABELS: Record<ContractTerm["field"], string> = {
   END_DATE: "Data fine",
 };
 
+function formatDate(value: string): string {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+}
+
 function formatValue(term: ContractTerm): string {
   switch (term.field) {
     case "AUTO_RENEW":
@@ -30,11 +35,50 @@ function formatValue(term: ContractTerm): string {
       return term.asWritten.endsWith("giorni") ? term.asWritten : `${term.asWritten} (circa ${term.value} giorni)`;
     case "RENEWAL_MONTHS":
       return `${term.value} ${term.value === "1" ? "mese" : "mesi"}`;
-    default: {
-      const [y, m, d] = term.value.split("-").map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
-    }
+    default:
+      return formatDate(term.value);
   }
+}
+
+/** What the contract holds for a term's field, in the term's own form ("true", "30", "2026-01-21"); null when empty. */
+function storedValue(field: ContractTerm["field"], contract: Partial<Contract>): string | null {
+  const value = {
+    AUTO_RENEW: contract.autoRenew,
+    NOTICE_DAYS: contract.noticeDays,
+    RENEWAL_MONTHS: contract.renewalMonths,
+    START_DATE: contract.startDate,
+    END_DATE: contract.endDate,
+  }[field];
+  return value === null || value === undefined || value === "" ? null : String(value);
+}
+
+function formatStored(field: ContractTerm["field"], value: string): string {
+  switch (field) {
+    case "AUTO_RENEW":
+      return value === "true" ? "Sì" : "No";
+    case "NOTICE_DAYS":
+      return `${value} giorni`;
+    case "RENEWAL_MONTHS":
+      return `${value} ${value === "1" ? "mese" : "mesi"}`;
+    default:
+      return formatDate(value);
+  }
+}
+
+/**
+ * "Nella scheda: 30 giorni" under a proposed value the contract holds differently:
+ * accepting it changes what BCM counts on, so the difference is said before, not
+ * found in the form after.
+ */
+function StoredDifference({ term, contract }: { readonly term: ContractTerm; readonly contract?: Partial<Contract> }) {
+  if (!contract) return null;
+  const stored = storedValue(term.field, contract);
+  if (stored === term.value) return null;
+  return (
+    <p className="mt-1 text-xs font-medium text-[var(--status-amber-fg)]">
+      Nella scheda: {stored === null ? "non indicato" : formatStored(term.field, stored)}
+    </p>
+  );
 }
 
 /** The contract fields the terms fill, for "Usa questi valori" (opens the edit form, never saves). */
@@ -54,15 +98,24 @@ interface ContractTermsPanelProps {
   readonly result: ContractTerms;
   readonly isAdmin: boolean;
   readonly onApply: (detected: Partial<Contract>) => void;
+  /** The contract as saved, to show where a proposed value differs from it. */
+  readonly contract?: Partial<Contract>;
   /** Asks the AI to read the document again, after it could not. */
   readonly onRetry?: () => void;
   readonly isRetrying?: boolean;
 }
 
-export default function ContractTermsPanel({ result, isAdmin, onApply, onRetry, isRetrying }: ContractTermsPanelProps) {
+export default function ContractTermsPanel({ result, isAdmin, onApply, contract, onRetry, isRetrying }: ContractTermsPanelProps) {
   if (result.aiStatus && result.aiStatus !== "DISABLED") {
     return (
-      <AiTermsPanel result={result} isAdmin={isAdmin} onApply={onApply} onRetry={onRetry} isRetrying={isRetrying} />
+      <AiTermsPanel
+        result={result}
+        isAdmin={isAdmin}
+        onApply={onApply}
+        contract={contract}
+        onRetry={onRetry}
+        isRetrying={isRetrying}
+      />
     );
   }
   return (
@@ -94,6 +147,7 @@ export default function ContractTermsPanel({ result, isAdmin, onApply, onRetry, 
             <li key={term.field} className="rounded-lg border border-border bg-card p-3">
               <p className="text-xs font-medium text-muted-foreground">{FIELD_LABELS[term.field]}</p>
               <p className="text-sm font-semibold text-foreground">{formatValue(term)}</p>
+              <StoredDifference term={term} contract={contract} />
               <blockquote className="mt-1.5 border-l-2 border-primary/40 pl-2 text-xs italic text-muted-foreground">
                 &ldquo;{term.sentence}&rdquo;
               </blockquote>
@@ -116,7 +170,7 @@ export default function ContractTermsPanel({ result, isAdmin, onApply, onRetry, 
  * rules and the AI agree on once it has read the document. The AI runs on
  * BCM's server; nothing is saved until the user confirms in the form.
  */
-function AiTermsPanel({ result, isAdmin, onApply, onRetry, isRetrying }: ContractTermsPanelProps) {
+function AiTermsPanel({ result, isAdmin, onApply, contract, onRetry, isRetrying }: ContractTermsPanelProps) {
   const reading = isAiReading(result);
   const clauses = result.clauses ?? [];
   return (
@@ -182,6 +236,7 @@ function AiTermsPanel({ result, isAdmin, onApply, onRetry, isRetrying }: Contrac
                 </span>
               </div>
               <p className="text-sm font-semibold text-foreground">{formatValue(term)}</p>
+              <StoredDifference term={term} contract={contract} />
               <blockquote className="mt-1.5 border-l-2 border-primary/40 pl-2 text-xs italic text-muted-foreground">
                 &ldquo;{term.sentence}&rdquo;
               </blockquote>

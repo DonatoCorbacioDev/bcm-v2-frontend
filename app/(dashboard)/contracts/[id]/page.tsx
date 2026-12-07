@@ -944,6 +944,7 @@ export default function ContractDetailPage() {
               contractId={contractId}
               isAdmin={isAdmin}
               onApply={handleApplyAnalysis}
+              contract={contract}
               readTermsOnOpen={readTermsOnOpen}
             />
           )}

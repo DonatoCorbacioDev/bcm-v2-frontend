@@ -33,6 +33,8 @@ interface DocumentsTabProps {
   readonly contractId: string;
   readonly isAdmin: boolean;
   readonly onApply: (detected: Partial<Contract>) => void;
+  /** The contract as saved: the terms panel shows where a proposal differs from it. */
+  readonly contract?: Partial<Contract>;
   /** Opened from "Leggi rinnovo e scadenze" above the tabs: read the first document at once. */
   readonly readTermsOnOpen?: boolean;
 }
@@ -83,7 +85,7 @@ function ClauseRiskContent({ riskAnalysis }: { readonly riskAnalysis: ClauseRisk
   );
 }
 
-export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOnOpen = false }: DocumentsTabProps) {
+export default function DocumentsTab({ contractId, isAdmin, onApply, contract, readTermsOnOpen = false }: DocumentsTabProps) {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const versionInputRef = useRef<HTMLInputElement>(null);
@@ -552,6 +554,7 @@ export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOn
                     result={terms}
                     isAdmin={isAdmin}
                     onApply={onApply}
+                    contract={contract}
                     onRetry={() => requestAiMutation.mutate(doc.id)}
                     isRetrying={requestAiMutation.isPending && requestAiMutation.variables === doc.id}
                   />

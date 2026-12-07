@@ -51,3 +51,53 @@ describe('ContractTermsPanel — read by the AI', () => {
     expect(screen.getByText('Solo un amministratore può riportare questi valori nel contratto.')).toBeInTheDocument();
   });
 });
+
+describe('ContractTermsPanel — what the contract holds today', () => {
+  const saved = { autoRenew: true, noticeDays: 30, renewalMonths: 12, startDate: '2026-01-21', endDate: '2027-01-20' };
+  const renderAgainst = (terms: ContractTerm[], aiStatus?: string, contract: object = saved) =>
+    render(
+      <ContractTermsPanel
+        result={{ documentId: uid(1), terms, clauses: [], aiStatus } as never}
+        isAdmin
+        onApply={jest.fn()}
+        contract={contract}
+      />,
+    );
+
+  it('says what the contract holds where the AI proposes something else', () => {
+    renderAgainst([term('NOTICE_DAYS', '90', '3 mesi'), term('RENEWAL_MONTHS', '12', '12 mesi')], 'DONE');
+
+    expect(screen.getByText('Nella scheda: 30 giorni')).toBeInTheDocument();
+    // The renewal is the same: nothing to say about it.
+    expect(screen.getAllByText(/Nella scheda/)).toHaveLength(1);
+  });
+
+  it('writes each kind of saved value as the proposals are written', () => {
+    renderAgainst(
+      [term('AUTO_RENEW', 'false', 'non si rinnova'), term('RENEWAL_MONTHS', '24', '24 mesi'), term('END_DATE', '2027-06-30', '30/06/2027')],
+      undefined,
+      { ...saved, renewalMonths: 1 },
+    );
+
+    expect(screen.getByText('Nella scheda: Sì')).toBeInTheDocument();
+    expect(screen.getByText('Nella scheda: 1 mese')).toBeInTheDocument();
+    expect(screen.getByText('Nella scheda: 20 gennaio 2027')).toBeInTheDocument();
+  });
+
+  it('says "non indicato" when the contract has no value yet, and "No" for a contract that does not renew', () => {
+    renderAgainst(
+      [term('NOTICE_DAYS', '60', '60 giorni'), term('RENEWAL_MONTHS', '6', '6 mesi'), term('AUTO_RENEW', 'true', 'si rinnova')],
+      'DONE',
+      { autoRenew: false, noticeDays: null, renewalMonths: 12 },
+    );
+
+    expect(screen.getByText('Nella scheda: non indicato')).toBeInTheDocument();
+    expect(screen.getByText('Nella scheda: 12 mesi')).toBeInTheDocument();
+    expect(screen.getByText('Nella scheda: No')).toBeInTheDocument();
+  });
+
+  it('shows no comparison where the contract is not given', () => {
+    renderTerms([term('NOTICE_DAYS', '90', '3 mesi')]);
+    expect(screen.queryByText(/Nella scheda/)).not.toBeInTheDocument();
+  });
+});

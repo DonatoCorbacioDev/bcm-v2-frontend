@@ -647,6 +647,30 @@ describe('InviteUserForm', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Compila tutti i campi.'));
   });
 
+  it("fills the email with the chosen manager's, and follows a change of manager", async () => {
+    (useManagers as jest.Mock).mockReturnValue({
+      data: [...managers, { id: uid(2), firstName: 'Anna', lastName: 'Neri', email: 'anna@n.it', phoneNumber: '1', department: 'Acquisti' }],
+    });
+    render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
+    const email = screen.getByLabelText(/email/i);
+
+    await userEvent.selectOptions(screen.getByLabelText('Responsabile'), uid(1));
+    expect(email).toHaveValue('j@d.com');
+    await userEvent.selectOptions(screen.getByLabelText('Responsabile'), uid(2));
+    expect(email).toHaveValue('anna@n.it');
+    await userEvent.selectOptions(screen.getByLabelText('Responsabile'), '');
+    expect(email).toHaveValue('');
+  });
+
+  it('keeps an address typed by hand when a manager is chosen', async () => {
+    render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
+    const email = screen.getByLabelText(/email/i);
+
+    await userEvent.type(email, 'altro@ditta.it');
+    await userEvent.selectOptions(screen.getByLabelText('Responsabile'), uid(1));
+    expect(email).toHaveValue('altro@ditta.it');
+  });
+
   it('renders manager options from hook', () => {
     render(<InviteUserForm onClose={onClose} />, { wrapper: createWrapper() });
     expect(screen.getByText('John Doe')).toBeInTheDocument();

@@ -89,6 +89,15 @@ export default function InviteUserForm({ onClose }: InviteUserFormProps) {
     );
   }
 
+  // The colleague is usually the manager chosen: their email goes in the email
+  // field, unless someone has typed a different address there.
+  const chooseManager = (managerId: string) => {
+    const previousEmail = managers.find((m) => m.id === form.managerId)?.email ?? "";
+    const email = managers.find((m) => m.id === managerId)?.email ?? "";
+    const keepTyped = form.username !== "" && form.username !== previousEmail;
+    setForm({ ...form, managerId, username: keepTyped ? form.username : email });
+  };
+
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.username || !form.role || !form.managerId) {
@@ -135,7 +144,7 @@ export default function InviteUserForm({ onClose }: InviteUserFormProps) {
         <select
           id="invite-manager"
           value={form.managerId || ""}
-          onChange={(e) => setForm({ ...form, managerId: e.target.value })}
+          onChange={(e) => chooseManager(e.target.value)}
           className="w-full px-3 py-2 border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           required
         >

@@ -40,14 +40,20 @@ interface IbanCheckDialogProps {
  * the backend asks the administrator's password again.
  */
 export function IbanCheckDialog({ open, onOpenChange, invoiceNumber, invoiceIban, supplier, isAdmin }: IbanCheckDialogProps) {
+  // No verified IBAN yet: the supplier's invoices disagree, and which one is right is still open.
+  const conflict = !supplier?.verifiedIban;
+  const invoice = invoiceNumber ? "La fattura " + invoiceNumber : "Questa fattura";
+  const description = conflict
+    ? `${invoice} chiede un conto diverso da altre fatture${supplier ? " di " + supplier.name : ""}, e nessuno è ancora verificato`
+    : `${invoice} chiede il pagamento su un conto diverso da quello verificato${supplier ? " per " + supplier.name : ""}`;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>IBAN cambiato: come verificarlo</DialogTitle>
+          <DialogTitle>{conflict ? "IBAN diversi nelle fatture: come verificarlo" : "IBAN cambiato: come verificarlo"}</DialogTitle>
           <DialogDescription>
             {/* No second full stop after a name that already ends with one ("S.r.l."). */}
-            {`${invoiceNumber ? "La fattura " + invoiceNumber : "Questa fattura"} chiede il pagamento su un conto diverso da quello verificato${supplier ? " per " + supplier.name : ""}`.replace(/\.?$/, ".")}
+            {description.replace(/\.?$/, ".")}
           </DialogDescription>
         </DialogHeader>
 
@@ -69,8 +75,8 @@ export function IbanCheckDialog({ open, onOpenChange, invoiceNumber, invoiceIban
             scritti nella fattura o nell&apos;email che annuncia il cambio.
           </li>
           <li>
-            Se conferma il nuovo conto,{" "}
-            {isAdmin ? "aggiorna l'IBAN verificato nella scheda del fornitore." : "chiedi all'amministratore di aggiornare l'IBAN verificato nella scheda del fornitore."}
+            {conflict ? "Quando sai qual è il conto giusto, " : "Se conferma il nuovo conto, "}
+            {isAdmin ? "salvalo come IBAN verificato nella scheda del fornitore." : "chiedi all'amministratore di salvarlo come IBAN verificato nella scheda del fornitore."}
           </li>
           <li>Se non lo conferma, non pagare e avvisa la tua banca.</li>
         </ol>

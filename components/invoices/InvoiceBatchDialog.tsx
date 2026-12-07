@@ -155,7 +155,7 @@ function BatchReport({ report, total, onMore, onClose }: {
     <div className="space-y-5" aria-live="polite">
       <p className="text-base font-medium text-foreground">{summaryLine(report, total)}</p>
 
-      <Group title="IBAN cambiato: verifica prima di pagare" items={report.ibanChanged} tone="red" icon={AlertTriangle} />
+      <Group title="IBAN da verificare prima di pagare" items={report.ibanChanged} tone="red" icon={AlertTriangle} />
       <Group title="Da sistemare" items={report.toFix} tone="amber" icon={FileWarning} />
       <Group title="Caricate e abbinate" items={report.assigned} tone="green" icon={CheckCircle2} />
       <Group title="Già caricate, saltate" items={report.duplicates} tone="muted" icon={SkipForward} />

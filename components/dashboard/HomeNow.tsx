@@ -9,6 +9,7 @@ import { AlertTriangle, CalendarClock, CheckCircle2, FileText, Landmark, Refresh
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/formatMoney";
 import { dayWithArticle } from "@/lib/italianDate";
+import { isIbanAlert } from "@/lib/ibanAlert";
 import type { HomeAttentionItem } from "@/types";
 
 /** A notice deadline this close is "now"; further ones wait on the timeline. */
@@ -19,6 +20,7 @@ const EXPIRY_NOW_DAYS = 7;
 export function isNow(item: HomeAttentionItem): boolean {
   switch (item.type) {
     case "IBAN_CHANGED":
+    case "IBAN_CONFLICT":
     case "RENEWAL_TO_CHECK":
       return true;
     case "NOTICE_DEADLINE":
@@ -34,7 +36,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /** The Home in one sentence: "Hai 1 IBAN da verificare, 2 contratti da disdire entro 14 giorni e 2 fatture da abbinare." */
 export function summarySentence(items: readonly HomeAttentionItem[], windowDays: number): string {
-  const iban = items.filter((i) => i.type === "IBAN_CHANGED").length;
+  const iban = items.filter(isIbanAlert).length;
   const notice = items.filter((i) => i.type === "NOTICE_DEADLINE" && isNow(i)).length;
   const expiry = items.filter((i) => i.type === "EXPIRY" && isNow(i)).length;
   const renewal = items.filter((i) => i.type === "RENEWAL_TO_CHECK").length;
@@ -95,6 +97,15 @@ function rowOf(item: HomeAttentionItem): Row {
         action: "Verifica",
         href: `${contract}?tab=invoices`,
       };
+    case "IBAN_CONFLICT":
+      return {
+        icon: Landmark,
+        tone: RED,
+        title: `IBAN diversi nelle fatture: ${item.counterpartyName ?? "un fornitore"}`,
+        detail: `${item.invoiceNumber ? "La fattura " + item.invoiceNumber : "Una fattura"} chiede un conto diverso da altre dello stesso fornitore, e nessuno è verificato: non pagarla prima di verificare`,
+        action: "Verifica",
+        href: `${contract}?tab=invoices`,
+      };
     case "NOTICE_DEADLINE":
       return {
         icon: CalendarClock,
@@ -149,7 +160,7 @@ export function HomeNow({ items }: { readonly items: readonly HomeAttentionItem[
                 <p className="font-medium text-foreground">{row.title}</p>
                 <p className="mt-0.5 text-sm text-muted-foreground">{row.detail}</p>
               </div>
-              <Button asChild size="sm" variant={item.type === "IBAN_CHANGED" ? "default" : "outline"} className="shrink-0 self-start sm:self-center">
+              <Button asChild size="sm" variant={isIbanAlert(item) ? "default" : "outline"} className="shrink-0 self-start sm:self-center">
                 <Link href={row.href}>{row.action}</Link>
               </Button>
             </li>

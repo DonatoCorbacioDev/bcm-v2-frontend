@@ -39,6 +39,14 @@ describe('HomeAttentionList — sentences with missing data', () => {
     expect(screen.getByText('Una fattura da abbinare')).toBeInTheDocument();
   });
 
+  it('says the invoices disagree when the supplier has no verified IBAN, with no "when"', () => {
+    renderItems([item({ type: 'IBAN_CONFLICT', invoiceId: uid(7), invoiceNumber: 'FA-9', counterpartyName: 'Ferri', daysLeft: 3 })]);
+    expect(screen.getByText('IBAN diversi nelle fatture: verifica prima di pagare')).toBeInTheDocument();
+    expect(screen.getByText('La fattura FA-9 di Ferri: le sue fatture chiedono il pagamento su conti diversi e nessuno è ancora verificato'))
+      .toBeInTheDocument();
+    expect(screen.queryByText(/\((oggi|domani|tra)/)).not.toBeInTheDocument();
+  });
+
   it('reads well without a due date', () => {
     renderItems([
       item({ type: 'NOTICE_DEADLINE', dueDate: null }),

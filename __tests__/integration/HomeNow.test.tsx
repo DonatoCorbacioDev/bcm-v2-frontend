@@ -45,6 +45,16 @@ describe('HomeNow: the rows with missing data', () => {
     expect(screen.getByText(/si rinnova per un altro mese/)).toBeInTheDocument();
   });
 
+  it('puts invoices that disagree on the IBAN among the things to do now, and counts them as IBAN to check', () => {
+    const conflict = item({ type: 'IBAN_CONFLICT', contractId: uid(3), counterpartyName: 'Ferri', invoiceId: uid(9), invoiceNumber: 'FA-9' });
+    render(<HomeNow items={[conflict]} />, { wrapper: createWrapper() });
+
+    expect(screen.getByText('IBAN diversi nelle fatture: Ferri')).toBeInTheDocument();
+    expect(screen.getByText(/La fattura FA-9 chiede un conto diverso da altre dello stesso fornitore/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Verifica' })).toHaveAttribute('href', `/contracts/${uid(3)}?tab=invoices`);
+    expect(summarySentence([conflict], 30)).toBe('Hai 1 IBAN da verificare.');
+  });
+
   it('names an invoice without a number and without an amount plainly', () => {
     render(<HomeInvoices items={[item({ type: 'INVOICE_TO_MATCH', invoiceId: uid(8), invoiceNumber: null, invoiceAmount: null })]} />,
       { wrapper: createWrapper() });

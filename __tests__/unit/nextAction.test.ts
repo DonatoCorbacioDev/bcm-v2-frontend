@@ -60,11 +60,23 @@ describe('nextAction: what to do about a contract now', () => {
     const inv = (over: object) => ({ id: uid(1), invoiceNumber: 'FA-1', matchStatus: 'CONFIRMED', sepaBatchId: null, ibanChanged: false, ...over }) as never;
 
     it('puts a changed IBAN before any deadline', () => {
-      const action = nextAction({ ...base, daysUntilExpiry: 3 }, [inv({ ibanChanged: true, invoiceNumber: 'FA-2026-4T' })]);
+      const action = nextAction(
+        { ...base, daysUntilExpiry: 3, counterparty: { verifiedIban: 'IT...8400' } } as never,
+        [inv({ ibanChanged: true, invoiceNumber: 'FA-2026-4T' })],
+      );
 
       expect(action.title).toBe('IBAN cambiato: verifica prima di pagare');
       expect(action.detail).toBe('La fattura FA-2026-4T chiede il pagamento su un conto diverso da quello verificato.');
       expect(action.tone).toBe('danger');
+    });
+
+    it('with no verified IBAN, says the invoices disagree rather than that the IBAN changed', () => {
+      const action = nextAction({ ...base, daysUntilExpiry: 3 }, [inv({ ibanChanged: true, invoiceNumber: 'FA-2026-4T' })]);
+
+      expect(action.title).toBe('IBAN diversi nelle fatture: verifica prima di pagare');
+      expect(action.detail).toBe('La fattura FA-2026-4T chiede un conto diverso da altre fatture di questo fornitore, e nessuno è ancora verificato.');
+      expect(action.tone).toBe('danger');
+      expect(action.ibanInvoice).toMatchObject({ invoiceNumber: 'FA-2026-4T' });
     });
 
     it('names both accounts when it knows them, so the user sees what changed', () => {
@@ -102,8 +114,10 @@ describe('nextAction: edge cases', () => {
   }) as never;
 
   it('names an invoice without a number as "Una fattura" for a changed IBAN', () => {
-    const action = nextAction(base, [invoice({ ibanChanged: true })]);
+    const action = nextAction({ ...base, counterparty: { verifiedIban: 'IT...8400' } } as never, [invoice({ ibanChanged: true })]);
     expect(action.detail).toBe('Una fattura chiede il pagamento su un conto diverso da quello verificato.');
+    expect(nextAction(base, [invoice({ ibanChanged: true })]).detail)
+      .toBe('Una fattura chiede un conto diverso da altre fatture di questo fornitore, e nessuno è ancora verificato.');
   });
 
   it('names an invoice without a number as "Una fattura" when it waits to be matched', () => {

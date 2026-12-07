@@ -123,11 +123,13 @@ export const RISK_LEVEL_VARIANT: Record<"HIGH" | "MEDIUM" | "LOW", BadgeVariant>
 };
 
 /** Invoice payment status (derived from SEPA batch / IBAN presence) → badge variant + Italian label. */
-export const PAYMENT_STATUS_CONFIG: Record<"PAID" | "READY" | "IBAN_CHANGED", StatusConfig> = {
+export const PAYMENT_STATUS_CONFIG: Record<"PAID" | "READY" | "IBAN_CHANGED" | "IBAN_CONFLICT", StatusConfig> = {
   PAID: { variant: "success", label: "Pagata" },
   READY: { variant: "secondary", label: "Pronta per SEPA" },
   // Same wording as the home page alert: the two must tell the same story.
   IBAN_CHANGED: { variant: "destructive", label: "IBAN cambiato: da verificare" },
+  // No verified IBAN yet, and this supplier's invoices ask for different ones.
+  IBAN_CONFLICT: { variant: "destructive", label: "IBAN diversi: da verificare" },
 };
 
 /** Invoice ↔ financial-value match status → badge variant + Italian label. */

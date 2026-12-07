@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { formatMoney } from "@/lib/formatMoney";
 import { dayWithArticle } from "@/lib/italianDate";
+import { isIbanAlert } from "@/lib/ibanAlert";
 import type { HomeAttentionItem, HomeAttentionType } from "@/types";
 
 function formatWhen(daysLeft: number | null): string | null {
@@ -58,6 +59,13 @@ function present(item: HomeAttentionItem): Presentation {
       tone: "danger",
       title: "IBAN cambiato: verifica prima di pagare",
       detail: `${invoiceRef} di ${item.counterpartyName ?? "un fornitore"} chiede il pagamento su un conto diverso da quello verificato`,
+      href: invoicesHref,
+    }),
+    IBAN_CONFLICT: () => ({
+      icon: Landmark,
+      tone: "danger",
+      title: "IBAN diversi nelle fatture: verifica prima di pagare",
+      detail: `${invoiceRef} di ${item.counterpartyName ?? "un fornitore"}: le sue fatture chiedono il pagamento su conti diversi e nessuno è ancora verificato`,
       href: invoicesHref,
     }),
     NOTICE_DEADLINE: () => ({
@@ -120,7 +128,7 @@ export function HomeAttentionList({ items, windowDays }: HomeAttentionListProps)
     <ul className="divide-y divide-border rounded-lg border border-border bg-card">
       {items.map((item) => {
         const { icon: Icon, tone, title, detail, href } = present(item);
-        const when = item.type === "INVOICE_TO_MATCH" || item.type === "IBAN_CHANGED" ? null : formatWhen(item.daysLeft);
+        const when = item.type === "INVOICE_TO_MATCH" || isIbanAlert(item) ? null : formatWhen(item.daysLeft);
         return (
           <li key={`${item.type}-${item.contractId}-${item.invoiceId ?? ""}`}>
             <Link

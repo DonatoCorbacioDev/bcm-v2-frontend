@@ -478,7 +478,9 @@ export type HomeAttentionType =
   | "EXPIRY"
   | "RENEWAL_TO_CHECK"
   | "INVOICE_TO_MATCH"
-  | "IBAN_CHANGED";
+  | "IBAN_CHANGED"
+  /** No verified IBAN yet, and the supplier's invoices ask for different ones. */
+  | "IBAN_CONFLICT";
 
 export interface HomeAttentionItem {
   type: HomeAttentionType;

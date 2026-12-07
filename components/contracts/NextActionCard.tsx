@@ -157,11 +157,20 @@ export function nextAction(contract: Contract, invoices: readonly ElectronicInvo
     // Both IBANs are masked by the API ("IT...5519"): enough to tell them apart.
     const verified = contract.counterparty?.verifiedIban;
     const asked = ibanChanged.supplierIban;
+    if (!verified) {
+      return {
+        icon: Landmark,
+        tone: "danger",
+        title: "IBAN diversi nelle fatture: verifica prima di pagare",
+        detail: `${invoiceLabel(ibanChanged.invoiceNumber)} chiede un conto diverso da altre fatture di questo fornitore, e nessuno è ancora verificato.`,
+        ibanInvoice: ibanChanged,
+      };
+    }
     return {
       icon: Landmark,
       tone: "danger",
       title: "IBAN cambiato: verifica prima di pagare",
-      detail: asked && verified
+      detail: asked
         ? `${invoiceLabel(ibanChanged.invoiceNumber)} chiede il pagamento su ${asked} invece che sul conto verificato ${verified}.`
         : `${invoiceLabel(ibanChanged.invoiceNumber)} chiede il pagamento su un conto diverso da quello verificato.`,
       ibanInvoice: ibanChanged,

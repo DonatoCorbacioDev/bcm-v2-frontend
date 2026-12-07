@@ -602,11 +602,11 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
                       // Before "ready": an invoice asking for a new bank account is
                       // the classic supplier-fraud scenario, never ready to pay.
                       if (invoice.ibanChanged) {
+                        // No verified IBAN yet: the alert is that this supplier's invoices disagree.
+                        const alert = supplier?.verifiedIban ? PAYMENT_STATUS_CONFIG.IBAN_CHANGED : PAYMENT_STATUS_CONFIG.IBAN_CONFLICT;
                         return (
                           <div>
-                            <Badge variant={PAYMENT_STATUS_CONFIG.IBAN_CHANGED.variant}>
-                              {PAYMENT_STATUS_CONFIG.IBAN_CHANGED.label}
-                            </Badge>
+                            <Badge variant={alert.variant}>{alert.label}</Badge>
                             <p className="mt-1 text-xs text-muted-foreground whitespace-normal max-w-52">
                               In fattura <span className="font-mono">{invoice.supplierIban ?? "—"}</span>, verificato{" "}
                               <span className="font-mono">{supplier?.verifiedIban ?? "nessuno"}</span>.

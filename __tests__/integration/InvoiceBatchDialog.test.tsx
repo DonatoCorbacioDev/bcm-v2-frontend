@@ -49,7 +49,7 @@ describe('InvoiceBatchDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Carica' }));
 
     expect(await screen.findByText('2 caricate, 1 era già presente, 1 da sistemare.')).toBeInTheDocument();
-    const iban = screen.getByRole('region', { name: 'IBAN cambiato: verifica prima di pagare' });
+    const iban = screen.getByRole('region', { name: 'IBAN da verificare prima di pagare' });
     expect(iban).toHaveTextContent('Ferri');
     expect(screen.getByRole('link', { name: 'Apri FER-1' })).toHaveAttribute('href', '/contracts/c2?tab=invoices');
     const toFix = screen.getByRole('region', { name: 'Da sistemare' });

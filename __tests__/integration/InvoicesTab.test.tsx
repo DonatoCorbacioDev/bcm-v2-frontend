@@ -93,9 +93,9 @@ beforeEach(() => jest.clearAllMocks());
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-function renderTab(isAdmin = true) {
+function renderTab(isAdmin = true, supplier?: { id: string; name: string; verifiedIban: string | null }) {
   return render(
-    <InvoicesTab contractId={uid(1)} isAdmin={isAdmin} />,
+    <InvoicesTab contractId={uid(1)} isAdmin={isAdmin} supplier={supplier} />,
     { wrapper: createWrapper() },
   );
 }
@@ -544,9 +544,21 @@ describe('InvoicesTab', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
   });
 
+  it('with no verified IBAN, says the invoices disagree and still blocks the payment', async () => {
+    mockApiGet({ invoices: [{ ...invoice, ibanChanged: true }] });
+    renderTab(true, { id: uid(70), name: 'Ferri', verifiedIban: null });
+    expect(await screen.findByText('IBAN diversi: da verificare')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /seleziona fattura/i })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Verifica IBAN' }));
+    const dialog = await screen.findByRole('dialog', { name: 'IBAN diversi nelle fatture: come verificarlo' });
+    expect(dialog).toHaveTextContent('nessuno è ancora verificato');
+    expect(dialog).toHaveTextContent(/Quando sai qual è il conto giusto, salvalo come IBAN verificato/);
+  });
+
   it('blocks an invoice whose IBAN differs from the verified one instead of calling it ready', async () => {
     mockApiGet({ invoices: [{ ...invoice, ibanChanged: true }] });
-    renderTab();
+    renderTab(true, { id: uid(70), name: 'Ferri', verifiedIban: 'IT...8400' });
     expect(await screen.findByText('IBAN cambiato: da verificare')).toBeInTheDocument();
     expect(screen.queryByText('Pronta per SEPA')).not.toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /seleziona fattura/i })).toBeDisabled();

@@ -28,7 +28,7 @@ import { Card } from "@/components/ui/card";
 
 const STEPS = [
   { id: 0, label: "Benvenuto" },
-  { id: 1, label: "Area" },
+  { id: 1, label: "Reparto" },
   { id: 2, label: "Responsabili" },
   { id: 3, label: "Controparte" },
   { id: 4, label: "Pronto!" },
@@ -210,7 +210,7 @@ function BusinessAreaStep({
         <div>
           <h2 className="font-semibold">Crea un reparto</h2>
           <p className="text-sm text-muted-foreground">
-            Le aree raggruppano i contratti per settore o dipartimento.
+            I reparti raggruppano i contratti per ufficio o settore.
           </p>
         </div>
       </div>
@@ -223,7 +223,7 @@ function BusinessAreaStep({
           <Input
             id="ba-name"
             {...register("name")}
-            placeholder="es. Reparto IT, Commerciale, Operations…"
+            placeholder="es. Acquisti, Produzione, Amministrazione"
             aria-describedby={errors.name ? "ba-name-error" : undefined}
             className={errors.name ? "border-destructive" : ""}
           />

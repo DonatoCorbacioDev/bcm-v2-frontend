@@ -126,7 +126,7 @@ export default function BusinessAreaTable({ onEditClick }: BusinessAreaTableProp
         <div className="flex-1 min-w-[200px]">
           <Input
             aria-label="Cerca reparti"
-            placeholder="Cerca aree..."
+            placeholder="Cerca reparti..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="max-w-md"

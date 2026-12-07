@@ -160,7 +160,7 @@ describe('FinancialValueTable', () => {
       isError: false,
     });
     render(<FinancialValueTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
-    expect(screen.getByText('Più aree')).toBeInTheDocument();
+    expect(screen.getByText('Più reparti')).toBeInTheDocument();
     await expand('Acme Corp');
     expect(screen.getByText('Engineering')).toBeInTheDocument();
     expect(screen.getByText('Marketing')).toBeInTheDocument();

@@ -110,7 +110,7 @@ function useFinancialValueFilters(
   };
 }
 
-const MIXED_AREAS = "Più aree";
+const MIXED_AREAS = "Più reparti";
 
 interface ContractGroup {
   readonly contractId: string;

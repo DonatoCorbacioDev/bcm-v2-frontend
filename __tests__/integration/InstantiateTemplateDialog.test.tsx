@@ -178,7 +178,8 @@ describe('InstantiateTemplateDialog', () => {
       { wrapper: createWrapper() }
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/reparto/i)).toBeInTheDocument();
+    // No template default: the user picks the department.
+    expect(screen.getByText('Seleziona reparto...')).toBeInTheDocument();
   });
 
   it('shows the default duration hint and pre-fills overrides for a fully populated template', () => {

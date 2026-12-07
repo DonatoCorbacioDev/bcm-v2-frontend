@@ -272,7 +272,7 @@ export default function FinancialValueForm({
               onValueChange={/* istanbul ignore next */ (value) => field.onChange(value)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Seleziona area" />
+                <SelectValue placeholder="Seleziona reparto" />
               </SelectTrigger>
               <SelectContent>
                 {businessAreas.map((area) => (

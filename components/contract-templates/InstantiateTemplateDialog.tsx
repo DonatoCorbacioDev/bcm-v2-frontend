@@ -254,7 +254,7 @@ export default function InstantiateTemplateDialog({
                 }
                 value={field.value ? String(field.value) : ""}
                 onValueChange={/* istanbul ignore next */ (v) => field.onChange(v || null)}
-                placeholder={template?.businessAreaId ? "Dal template" : "Seleziona area..."}
+                placeholder={template?.businessAreaId ? "Dal template" : "Seleziona reparto..."}
                 options={businessAreas.map((area) => ({ value: String(area.id), label: area.name }))}
               />
             )}

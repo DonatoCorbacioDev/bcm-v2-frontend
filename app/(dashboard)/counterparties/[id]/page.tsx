@@ -6,12 +6,20 @@
  */
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, ShieldCheck, TrendingUp } from "lucide-react";
+import { ArrowLeft, Loader2, Pencil, ShieldCheck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import KPICard from "@/components/dashboard/KPICard";
 import VerifyIbanDialog from "@/components/counterparties/VerifyIbanDialog";
+import CounterpartyForm from "@/components/counterparties/CounterpartyForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  keepOpenOnOutsideClick,
+} from "@/components/ui/dialog";
 import { useCounterparty, useCounterpartyInvoicingSummary } from "@/hooks/useCounterparty";
 import { useAuthStore } from "@/store/authStore";
 import { invoicingVarianceVariant } from "@/lib/varianceTone";
@@ -37,6 +45,7 @@ export default function CounterpartyDetailPage() {
   const counterpartyId = String(params.id);
   const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
   const [ibanDialogOpen, setIbanDialogOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data: counterparty, isLoading, isError } = useCounterparty(counterpartyId);
   const { data: summary, isLoading: isSummaryLoading, isError: isSummaryError } =
@@ -74,6 +83,13 @@ export default function CounterpartyDetailPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-3xl font-bold text-foreground">{counterparty.name}</h1>
           <Badge variant="outline">{TYPE_LABELS[counterparty.type] ?? counterparty.type}</Badge>
+          {/* Here too, not only in the list: the details are read on this page. */}
+          {isAdmin && (
+            <Button variant="outline" size="sm" className="ml-auto" onClick={() => setEditOpen(true)}>
+              <Pencil className="h-4 w-4 mr-2" aria-hidden="true" />
+              Modifica
+            </Button>
+          )}
         </div>
         <p className="text-muted-foreground mt-1">{counterparty.vatNumber || "P.IVA non indicata"}</p>
         {formatAddress(counterparty) && (
@@ -178,6 +194,17 @@ export default function CounterpartyDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      {isAdmin && (
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" onInteractOutside={keepOpenOnOutsideClick}>
+            <DialogHeader>
+              <DialogTitle>Modifica controparte</DialogTitle>
+            </DialogHeader>
+            <CounterpartyForm counterparty={counterparty} onClose={() => setEditOpen(false)} onSuccess={() => { }} />
+          </DialogContent>
+        </Dialog>
+      )}
 
       {isAdmin && (
         <VerifyIbanDialog

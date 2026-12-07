@@ -21,8 +21,10 @@ export function useUpsertCounterparty() {
         ? counterpartiesService.update(id, payload)
         : counterpartiesService.create(payload);
     },
-    onSuccess: () => {
+    onSuccess: (_saved, { id }) => {
       void queryClient.invalidateQueries({ queryKey: referenceQueryKeys.counterparties });
+      // The detail page reads its own copy: an edit made there shows at once.
+      if (id) void queryClient.invalidateQueries({ queryKey: ["counterparty", id] });
     },
   });
 }

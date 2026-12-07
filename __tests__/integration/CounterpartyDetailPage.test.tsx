@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createWrapper } from '../mocks/wrapper';
 
 const mockPush = jest.fn();
@@ -194,5 +195,34 @@ describe('CounterpartyDetailPage', () => {
 
     expect(screen.getByText('IT...3456')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Conferma nuovo IBAN' })).not.toBeInTheDocument();
+  });
+
+  describe('Modifica', () => {
+    const loaded = () => {
+      (useCounterparty as jest.Mock).mockReturnValue({
+        data: { id: uid(1), name: 'Alfa Srl', type: 'SUPPLIER', vatNumber: 'IT01234567897' },
+        isLoading: false,
+        isError: false,
+      });
+      (useCounterpartyInvoicingSummary as jest.Mock).mockReturnValue({ data: undefined, isLoading: false, isError: false });
+    };
+
+    it('lets an admin edit the counterparty from its own page, with its details filled in', async () => {
+      loaded();
+      render(<CounterpartyDetailPage />, { wrapper: createWrapper() });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+
+      expect(await screen.findByRole('dialog', { name: 'Modifica controparte' })).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Alfa Srl')).toBeInTheDocument();
+    });
+
+    it('offers no edit to a manager', () => {
+      mockAuthAs('MANAGER');
+      loaded();
+      render(<CounterpartyDetailPage />, { wrapper: createWrapper() });
+
+      expect(screen.queryByRole('button', { name: 'Modifica' })).not.toBeInTheDocument();
+    });
   });
 });

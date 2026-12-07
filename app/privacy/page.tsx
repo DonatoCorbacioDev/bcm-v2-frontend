@@ -18,7 +18,7 @@ const LINK =
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Informativa sulla privacy" lastUpdated="4 dicembre 2026">
+    <LegalPageShell title="Informativa sulla privacy" lastUpdated="7 dicembre 2026">
       <section>
         <h2>1. Titolare e responsabile del trattamento</h2>
         <p>
@@ -79,20 +79,33 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p className="mt-3">
-          Non trattiamo categorie particolari di dati (art. 9 GDPR: salute, origine etnica,
-          orientamento, ecc.) come parte del modello previsto dal software. Resta possibile
-          che compaiano incidentalmente nel testo libero di un contratto caricato da un
-          utente, sulla stessa base giuridica del contratto stesso.
+          BCM non è pensato per categorie particolari di dati (art. 9 GDPR: salute, origine
+          etnica, orientamento, ecc.) e nessuna sua funzione le richiede. Possono comparire per
+          caso nel testo di un contratto caricato da un utente: in quel caso è
+          l&apos;organizzazione cliente, come titolare, a dover disporre di una delle condizioni
+          dell&apos;art. 9, par. 2 GDPR. Chiediamo di non caricare documenti con questi dati se
+          non servono alla gestione del contratto.
         </p>
       </section>
 
       <section>
         <h2>3. Finalità e base giuridica</h2>
+        <p>
+          Per i dati che BCM tratta per conto delle organizzazioni clienti (sezione 1), la base
+          giuridica la stabilisce l&apos;organizzazione, come titolare, per ogni finalità e per
+          ogni tipo di persona. Di norma:
+        </p>
         <ul>
-          <li>Dati di dipendenti/responsabili e credenziali: esecuzione del rapporto con l&apos;organizzazione cliente (art. 6.1.b GDPR)</li>
-          <li>Documenti contrattuali: esecuzione del contratto tra l&apos;organizzazione cliente e la propria controparte. BCM è lo strumento di gestione, non parte del contratto (art. 6.1.b GDPR)</li>
-          <li>Log di sicurezza, registro tecnico delle richieste e segnalazioni di attacchi: legittimo interesse alla sicurezza del servizio, a riconoscere, bloccare e ricostruire gli attacchi (art. 6.1.f GDPR)</li>
-          <li>Prova dell&apos;accettazione dei Termini: legittimo interesse a poter dimostrare il contratto concluso e a difendersi in caso di contestazione (art. 6.1.f GDPR)</li>
+          <li>utenti e responsabili, dipendenti o collaboratori dell&apos;organizzazione: gestione del rapporto di lavoro o di collaborazione (art. 6.1.b GDPR) o legittimo interesse dell&apos;organizzazione a organizzare il proprio lavoro (art. 6.1.f GDPR)</li>
+          <li>controparte persona fisica, come una ditta individuale o un professionista: esecuzione del contratto di cui è parte (art. 6.1.b GDPR)</li>
+          <li>persone di riferimento delle controparti e nomi che compaiono nei documenti: legittimo interesse dell&apos;organizzazione a gestire i propri contratti (art. 6.1.f GDPR)</li>
+          <li>fatture e documenti che la legge chiede di conservare: obbligo di legge (art. 6.1.c GDPR)</li>
+        </ul>
+        <p className="mt-3">Per i dati che BCM tratta per conto proprio:</p>
+        <ul>
+          <li>registrazione dell&apos;organizzazione e account dei suoi amministratori: legittimo interesse a concludere e gestire il contratto di servizio con l&apos;organizzazione (art. 6.1.f GDPR); se il cliente è una persona fisica, esecuzione del contratto (art. 6.1.b GDPR)</li>
+          <li>log di sicurezza, registro tecnico delle richieste e segnalazioni di attacchi: legittimo interesse alla sicurezza del servizio, a riconoscere, bloccare e ricostruire gli attacchi (art. 6.1.f GDPR)</li>
+          <li>prova dell&apos;accettazione dei Termini: legittimo interesse a poter dimostrare il contratto concluso e a difendersi in caso di contestazione (art. 6.1.f GDPR)</li>
         </ul>
       </section>
 

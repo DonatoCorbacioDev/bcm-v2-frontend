@@ -32,6 +32,9 @@ function LoginContent() {
   const inviteSuccess = searchParams.get("invite") === "success";
   const idleSignOut = searchParams.get("reason") === "idle";
   const isDemo = searchParams.get("demo") === "1";
+  // What the link said ("Password reimpostata", "invito accettato") holds only
+  // until the next step: gone at the code step or after a failed attempt.
+  const showArrivalNotice = !mfaToken && !setupToken && !error;
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -188,7 +191,7 @@ function LoginContent() {
           )}
 
           {/* Success messages */}
-          {resetSuccess && (
+          {showArrivalNotice && resetSuccess && (
             <div
               role="status"
               aria-live="polite"
@@ -197,7 +200,7 @@ function LoginContent() {
               Password reimpostata. Ora puoi accedere.
             </div>
           )}
-          {idleSignOut && (
+          {showArrivalNotice && idleSignOut && (
             <div
               role="status"
               aria-live="polite"
@@ -206,7 +209,7 @@ function LoginContent() {
               Sessione chiusa dopo 30 minuti di inattività. Accedi di nuovo per continuare.
             </div>
           )}
-          {inviteSuccess && (
+          {showArrivalNotice && inviteSuccess && (
             <div
               role="status"
               aria-live="polite"

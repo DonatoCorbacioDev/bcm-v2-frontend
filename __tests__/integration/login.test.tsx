@@ -117,6 +117,35 @@ describe('LoginPage', () => {
     });
   });
 
+  it('says the password was reset only until the next step: gone at the code step', async () => {
+    mockSearch = 'reset=success';
+    mockPost.mockResolvedValueOnce({ data: { token: null, mfaRequired: true, mfaToken: 'pending-token-123' } });
+    render(<LoginPage />, { wrapper: createWrapper() });
+    expect(screen.getByText('Password reimpostata. Ora puoi accedere.')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(/nome utente/i), 'totp@example.com');
+    await userEvent.type(screen.getByLabelText(/password/i), 'password123');
+    await userEvent.click(screen.getByRole('button', { name: /accedi/i }));
+
+    await waitFor(() => expect(screen.getByLabelText(/codice di verifica/i)).toBeInTheDocument());
+    expect(screen.queryByText('Password reimpostata. Ora puoi accedere.')).not.toBeInTheDocument();
+  });
+
+  it('does not say "Ora puoi accedere" next to a failed attempt', async () => {
+    mockSearch = 'invite=success';
+    mockPost.mockRejectedValueOnce({ response: { status: 401, data: { message: 'Invalid credentials' } } });
+    render(<LoginPage />, { wrapper: createWrapper() });
+    const notice = screen.getAllByRole('status').map((s) => s.textContent).join(' ');
+
+    await userEvent.type(screen.getByLabelText(/nome utente/i), 'wrong@example.com');
+    await userEvent.type(screen.getByLabelText(/password/i), 'wrongpassword');
+    await userEvent.click(screen.getByRole('button', { name: /accedi/i }));
+
+    await waitFor(() => expect(screen.getByText('Invalid credentials')).toBeInTheDocument());
+    expect(notice.length).toBeGreaterThan(0);
+    expect(screen.queryByText(notice.trim())).not.toBeInTheDocument();
+  });
+
   it('shows fallback error message when server returns no message body', async () => {
     mockPost.mockRejectedValueOnce({
       response: { status: 401, data: {} },

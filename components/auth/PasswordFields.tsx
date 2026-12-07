@@ -58,6 +58,9 @@ export function PasswordFields({
         <Rule met={confirm.length > 0 && password === confirm}>
           {confirm.length > 0 && password !== confirm ? "Le due password non coincidono" : "Le due password coincidono"}
         </Rule>
+        <li className="text-muted-foreground">
+          Senza il tuo nome utente, il tuo nome, il nome dell&apos;organizzazione o la parola &quot;bcm&quot;.
+        </li>
         <li className="text-muted-foreground">Evita password già finite in violazioni note: BCM le controlla.</li>
       </ul>
       {error && <p className="text-sm text-destructive text-center">{error}</p>}

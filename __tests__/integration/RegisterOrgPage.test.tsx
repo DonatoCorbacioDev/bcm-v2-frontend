@@ -79,6 +79,12 @@ describe('RegisterOrgPage', () => {
     expect(submit).toBeEnabled();
   });
 
+  it('says before the first try that the password must not hold the username or the organization name', () => {
+    render(<RegisterOrgPage />, { wrapper: createWrapper() });
+
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(/senza il nome utente, il nome dell'organizzazione/i);
+  });
+
   it('refuses a password shorter than 8 characters before calling the API', async () => {
     const user = userEvent.setup();
     render(<RegisterOrgPage />, { wrapper: createWrapper() });

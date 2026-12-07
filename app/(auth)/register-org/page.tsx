@@ -423,7 +423,8 @@ export default function RegisterOrgPage() {
             />
             {/* Said before the first try, not only as an error after it. */}
             <p id="adminPassword-hint" className="text-xs text-muted-foreground">
-              Almeno {PASSWORD_MIN_LENGTH} caratteri.
+              Almeno {PASSWORD_MIN_LENGTH} caratteri, senza il nome utente, il nome dell&apos;organizzazione
+              o la parola &quot;bcm&quot;.
             </p>
           </div>
 

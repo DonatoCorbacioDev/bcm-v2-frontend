@@ -24,6 +24,11 @@ describe("PasswordFields", () => {
     expect(screen.getByLabelText("Conferma password")).toHaveAttribute("autocomplete", "new-password");
   });
 
+  it("says up front which account words the password must not hold", () => {
+    render(<PasswordFields {...defaultProps} />);
+    expect(screen.getByText(/senza il tuo nome utente, il tuo nome, il nome dell'organizzazione/i)).toBeInTheDocument();
+  });
+
   it("renders custom passwordLabel", () => {
     render(<PasswordFields {...defaultProps} passwordLabel="Password" />);
     expect(screen.getByLabelText("Password")).toBeInTheDocument();

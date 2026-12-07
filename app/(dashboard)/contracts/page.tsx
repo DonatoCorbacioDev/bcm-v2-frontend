@@ -132,8 +132,11 @@ function ContractsPageContent() {
   // "Importa da Excel" in the Home's first steps: the import dialog opens
   // straight away; closing it drops the parameter.
   const importFromLink = isAdmin && searchParams.get("import") === "1";
-  const prerequisitesLoaded =
-    businessAreasQuery.isSuccess && managersQuery.isSuccess && counterpartiesQuery.isSuccess;
+  // Fresh, not only loaded: the onboarding has just created the area, the
+  // manager and the counterparty, and the empty lists cached before it would
+  // otherwise decide "something is missing" before the new ones arrive.
+  const isFresh = (query: { isSuccess: boolean; isFetching?: boolean }) => query.isSuccess && !query.isFetching;
+  const prerequisitesLoaded = isFresh(businessAreasQuery) && isFresh(managersQuery) && isFresh(counterpartiesQuery);
   useEffect(() => {
     if (!wantsNewContract || openedFromLink.current || !prerequisitesLoaded) return;
     openedFromLink.current = true;

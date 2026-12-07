@@ -60,6 +60,18 @@ describe('ContractsPage opened from "Crea primo contratto" (?new=1)', () => {
     expect(replace).toHaveBeenCalledWith('/contracts');
   });
 
+  it('waits for the lists the onboarding has just changed instead of deciding on the cached empty ones', async () => {
+    setUp('ADMIN', { isSuccess: true, isFetching: true, data: [] } as typeof loaded);
+    const { rerender } = render(<ContractsPage />, { wrapper: createWrapper() });
+    expect(replace).not.toHaveBeenCalled();
+
+    (useCounterparties as jest.Mock).mockReturnValue(loaded);
+    rerender(<ContractsPage />);
+
+    expect(await screen.findByText('Contract Form Stub')).toBeInTheDocument();
+    expect(replace).toHaveBeenCalledWith('/contracts');
+  });
+
   it("doesn't open it while something the form needs is missing", async () => {
     setUp('ADMIN', empty);
     render(<ContractsPage />, { wrapper: createWrapper() });

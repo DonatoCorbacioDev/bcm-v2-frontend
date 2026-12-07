@@ -47,6 +47,12 @@ describe('HomeAttentionList — sentences with missing data', () => {
     expect(screen.queryByText(/\((oggi|domani|tra)/)).not.toBeInTheDocument();
   });
 
+  it('reads well for invoices that disagree without a supplier name or an invoice number', () => {
+    renderItems([item({ type: 'IBAN_CONFLICT', invoiceId: uid(7), invoiceNumber: null, counterpartyName: null })]);
+    expect(screen.getByText('Una fattura di un fornitore: le sue fatture chiedono il pagamento su conti diversi e nessuno è ancora verificato'))
+      .toBeInTheDocument();
+  });
+
   it('reads well without a due date', () => {
     renderItems([
       item({ type: 'NOTICE_DEADLINE', dueDate: null }),

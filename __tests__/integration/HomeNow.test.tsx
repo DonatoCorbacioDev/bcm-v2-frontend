@@ -55,6 +55,14 @@ describe('HomeNow: the rows with missing data', () => {
     expect(summarySentence([conflict], 30)).toBe('Hai 1 IBAN da verificare.');
   });
 
+  it('reads well for invoices that disagree without a supplier name or an invoice number', () => {
+    render(<HomeNow items={[item({ type: 'IBAN_CONFLICT', contractId: uid(3), counterpartyName: null, invoiceId: uid(9), invoiceNumber: null })]} />,
+      { wrapper: createWrapper() });
+
+    expect(screen.getByText('IBAN diversi nelle fatture: un fornitore')).toBeInTheDocument();
+    expect(screen.getByText(/^Una fattura chiede un conto diverso da altre dello stesso fornitore/)).toBeInTheDocument();
+  });
+
   it('names an invoice without a number and without an amount plainly', () => {
     render(<HomeInvoices items={[item({ type: 'INVOICE_TO_MATCH', invoiceId: uid(8), invoiceNumber: null, invoiceAmount: null })]} />,
       { wrapper: createWrapper() });

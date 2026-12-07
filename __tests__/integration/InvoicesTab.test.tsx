@@ -544,6 +544,13 @@ describe('InvoicesTab', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
   });
 
+  it('without the supplier at hand, treats a flagged invoice as invoices that disagree', async () => {
+    mockApiGet({ invoices: [{ ...invoice, ibanChanged: true }] });
+    renderTab();
+    expect(await screen.findByText('IBAN diversi: da verificare')).toBeInTheDocument();
+    expect(screen.getByText('nessuno')).toBeInTheDocument();
+  });
+
   it('with no verified IBAN, says the invoices disagree and still blocks the payment', async () => {
     mockApiGet({ invoices: [{ ...invoice, ibanChanged: true }] });
     renderTab(true, { id: uid(70), name: 'Ferri', verifiedIban: null });

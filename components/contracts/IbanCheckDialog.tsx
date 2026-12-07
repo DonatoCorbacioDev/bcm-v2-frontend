@@ -43,9 +43,11 @@ export function IbanCheckDialog({ open, onOpenChange, invoiceNumber, invoiceIban
   // No verified IBAN yet: the supplier's invoices disagree, and which one is right is still open.
   const conflict = !supplier?.verifiedIban;
   const invoice = invoiceNumber ? "La fattura " + invoiceNumber : "Questa fattura";
+  const ofSupplier = supplier ? " di " + supplier.name : "";
+  const forSupplier = supplier ? " per " + supplier.name : "";
   const description = conflict
-    ? `${invoice} chiede un conto diverso da altre fatture${supplier ? " di " + supplier.name : ""}, e nessuno è ancora verificato`
-    : `${invoice} chiede il pagamento su un conto diverso da quello verificato${supplier ? " per " + supplier.name : ""}`;
+    ? `${invoice} chiede un conto diverso da altre fatture${ofSupplier}, e nessuno è ancora verificato`
+    : `${invoice} chiede il pagamento su un conto diverso da quello verificato${forSupplier}`;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">

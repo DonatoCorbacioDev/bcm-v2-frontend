@@ -9,6 +9,8 @@ let mockValues: unknown[] = [];
 let mockBudgets: unknown[] = [];
 jest.mock('@/hooks/useFinancialValues', () => ({ useFinancialValues: () => ({ data: mockValues, isLoading: false }) }));
 jest.mock('@/hooks/useBudgets', () => ({ useBudgets: () => ({ data: mockBudgets, isLoading: false }) }));
+let mockInvoicing: { invoicedYtd: number } | undefined;
+jest.mock('@/hooks/useDashboardStats', () => ({ useInvoicingSummary: () => ({ data: mockInvoicing }) }));
 
 import CostsPage from '@/app/(dashboard)/costs/page';
 import { useAuthStore } from '@/store/authStore';
@@ -18,7 +20,19 @@ const year = new Date().getFullYear();
 beforeEach(() => {
   mockValues = [];
   mockBudgets = [];
+  mockInvoicing = undefined;
   useAuthStore.setState({ user: { role: 'ADMIN' } as never });
+});
+
+describe('Costi e budget: planned and invoiced', () => {
+  it('calls the figure what the contracts planned, and puts the invoiced amount beside it for this year', () => {
+    mockValues = [{ id: 'v1', month: 1, year, financialAmount: 500, category: 'COST', contractId: 'c1', areaName: 'IT' }];
+    mockInvoicing = { invoicedYtd: 2000 };
+    render(<CostsPage />, { wrapper: createWrapper() });
+
+    expect(screen.getByText('Previsti dai contratti fino a oggi')).toBeInTheDocument();
+    expect(screen.getByText(/Fatturato:/).textContent).toMatch(/Fatturato: 2\.000\s€ \(fatture abbinate\)/);
+  });
 });
 
 describe('Costi e budget: the revenue side', () => {

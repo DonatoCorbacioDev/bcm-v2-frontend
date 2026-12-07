@@ -72,14 +72,14 @@ describe("budgetHeadline: how much is left", () => {
   it("costs: says the budget is already passed", () => {
     expect(budgetHeadline({ toDate: 21500, yearForecast: 22000, budget: 20000 }, "COST", 2026, now, e)).toEqual({
       tone: "warn",
-      lead: "Hai già superato il budget del 2026 di 1500 €.",
+      lead: "Le rate dei contratti fino a oggi superano il budget del 2026 di 1500 €.",
       detail: "I contratti prevedono altri 500 € entro dicembre.",
     });
   });
 
   it("costs: a closed year is a balance, not a forecast", () => {
     expect(budgetHeadline({ toDate: 18000, yearForecast: 18000, budget: 20000 }, "COST", 2025, now, e)).toEqual({
-      tone: "ok", lead: "Nel 2025 hai speso 18000 €: 2000 € meno del budget.", detail: null,
+      tone: "ok", lead: "Nel 2025 i contratti prevedevano 18000 € di costi: 2000 € meno del budget.", detail: null,
     });
   });
 
@@ -91,7 +91,7 @@ describe("budgetHeadline: how much is left", () => {
     });
     expect(budgetHeadline({ toDate: 30000, yearForecast: 52000, budget: 50000 }, "REVENUE", 2026, now, e)?.tone).toBe("ok");
     expect(budgetHeadline({ toDate: 51000, yearForecast: 51000, budget: 50000 }, "REVENUE", 2026, now, e)?.lead)
-      .toBe("Hai già raggiunto l'obiettivo del 2026, con 1000 € in più.");
+      .toBe("Le rate dei contratti fino a oggi raggiungono già l'obiettivo del 2026, con 1000 € in più.");
   });
 });
 
@@ -140,7 +140,7 @@ describe("budgetHeadline: the remaining cases", () => {
 
   it("costs: a closed year over the budget", () => {
     expect(budgetHeadline({ toDate: 21000, yearForecast: 21000, budget: 20000 }, "COST", 2025, now, e)).toEqual({
-      tone: "warn", lead: "Nel 2025 hai speso 21000 €: 1000 € oltre il budget.", detail: null,
+      tone: "warn", lead: "Nel 2025 i contratti prevedevano 21000 € di costi: 1000 € oltre il budget.", detail: null,
     });
   });
 
@@ -153,9 +153,9 @@ describe("budgetHeadline: the remaining cases", () => {
 
   it("revenues: a closed year above or below the target", () => {
     expect(budgetHeadline({ toDate: 52000, yearForecast: 52000, budget: 50000 }, "REVENUE", 2025, now, e)?.lead)
-      .toBe("Nel 2025 hai incassato 52000 €: 2000 € oltre l'obiettivo.");
+      .toBe("Nel 2025 i contratti prevedevano 52000 € di ricavi: 2000 € oltre l'obiettivo.");
     expect(budgetHeadline({ toDate: 47000, yearForecast: 47000, budget: 50000 }, "REVENUE", 2025, now, e)).toEqual({
-      tone: "warn", lead: "Nel 2025 hai incassato 47000 €: 3000 € sotto l'obiettivo.", detail: null,
+      tone: "warn", lead: "Nel 2025 i contratti prevedevano 47000 € di ricavi: 3000 € sotto l'obiettivo.", detail: null,
     });
   });
 

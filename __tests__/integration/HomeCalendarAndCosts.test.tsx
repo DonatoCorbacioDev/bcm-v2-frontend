@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 jest.mock('@/lib/download', () => ({ downloadBlob: jest.fn() }));
 jest.mock('@/hooks/useBudgets', () => ({ useBudgets: jest.fn() }));
 jest.mock('@/hooks/useFinancialValues', () => ({ useFinancialValues: jest.fn() }));
+let mockInvoicing: { invoicedYtd: number } | undefined;
+jest.mock('@/hooks/useDashboardStats', () => ({ useInvoicingSummary: () => ({ data: mockInvoicing }) }));
 
 import { downloadBlob } from '@/lib/download';
 import { useBudgets } from '@/hooks/useBudgets';
@@ -99,12 +101,22 @@ describe('HomeCostsCard', () => {
     expect(screen.queryByText('In linea con il budget')).not.toBeInTheDocument();
   });
 
-  it('without a budget, shows what was spent and invites to set one', () => {
+  it('without a budget, shows what the contracts planned and invites to set one', () => {
+    mockInvoicing = undefined;
     withData([cost(1, 1500)], []);
     render(<HomeCostsCard />);
 
-    expect(screen.getByText(/Spesi fino a oggi, IVA esclusa/)).toBeInTheDocument();
+    expect(screen.getByText(/Previsti dai contratti fino a oggi, IVA esclusa/)).toBeInTheDocument();
+    expect(screen.queryByText(/Fatturato/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Imposta un budget' })).toHaveAttribute('href', '/budgets');
     expect(screen.queryByText(/di budget/)).not.toBeInTheDocument();
+  });
+
+  it('puts what the suppliers really invoiced next to what the contracts planned', () => {
+    mockInvoicing = { invoicedYtd: 2000 };
+    withData([cost(1, 1500)], []);
+    render(<HomeCostsCard />);
+
+    expect(screen.getByText(/Fatturato:/).textContent).toMatch(/Fatturato: 2\.000\s€ \(fatture abbinate\)/);
   });
 });

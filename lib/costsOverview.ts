@@ -162,14 +162,14 @@ function costHeadline(o: HeadlineFigures, past: boolean, year: number, euro: (n:
   if (past) {
     const diff = o.budget - o.toDate;
     return diff >= 0
-      ? { tone: "ok", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(diff)} meno del budget.`, detail: null }
-      : { tone: "warn", lead: `Nel ${year} hai speso ${euro(o.toDate)}: ${euro(-diff)} oltre il budget.`, detail: null };
+      ? { tone: "ok", lead: `Nel ${year} i contratti prevedevano ${euro(o.toDate)} di costi: ${euro(diff)} meno del budget.`, detail: null }
+      : { tone: "warn", lead: `Nel ${year} i contratti prevedevano ${euro(o.toDate)} di costi: ${euro(-diff)} oltre il budget.`, detail: null };
   }
   const left = o.budget - o.toDate;
   if (left < 0) {
     return {
       tone: "warn",
-      lead: `Hai già superato il budget del ${year} di ${euro(-left)}.`,
+      lead: `Le rate dei contratti fino a oggi superano il budget del ${year} di ${euro(-left)}.`,
       detail: still > 0 ? `I contratti prevedono altri ${euro(still)} entro dicembre.` : null,
     };
   }
@@ -187,12 +187,12 @@ function revenueHeadline(o: HeadlineFigures, past: boolean, year: number, euro: 
   if (past) {
     const diff = o.toDate - o.budget;
     return diff >= 0
-      ? { tone: "ok", lead: `Nel ${year} hai incassato ${euro(o.toDate)}: ${euro(diff)} oltre l'obiettivo.`, detail: null }
-      : { tone: "warn", lead: `Nel ${year} hai incassato ${euro(o.toDate)}: ${euro(-diff)} sotto l'obiettivo.`, detail: null };
+      ? { tone: "ok", lead: `Nel ${year} i contratti prevedevano ${euro(o.toDate)} di ricavi: ${euro(diff)} oltre l'obiettivo.`, detail: null }
+      : { tone: "warn", lead: `Nel ${year} i contratti prevedevano ${euro(o.toDate)} di ricavi: ${euro(-diff)} sotto l'obiettivo.`, detail: null };
   }
   const missing = o.budget - o.toDate;
   if (missing <= 0) {
-    return { tone: "ok", lead: `Hai già raggiunto l'obiettivo del ${year}, con ${euro(-missing)} in più.`, detail: null };
+    return { tone: "ok", lead: `Le rate dei contratti fino a oggi raggiungono già l'obiettivo del ${year}, con ${euro(-missing)} in più.`, detail: null };
   }
   const lead = `Mancano ${euro(missing)} all'obiettivo del ${year}.`;
   const toFind = o.budget - o.yearForecast;

@@ -14,6 +14,7 @@ import { CumulativeChart } from "@/components/costs/CumulativeChart";
 import { useAuthStore } from "@/store/authStore";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useFinancialValues } from "@/hooks/useFinancialValues";
+import { useInvoicingSummary } from "@/hooks/useDashboardStats";
 import { budgetHeadline, buildCostsOverview, costsCsv, type AreaRow, type BudgetHeadline, type ContractRow } from "@/lib/costsOverview";
 import { formatMoney } from "@/lib/formatMoney";
 import type { FinancialCategory } from "@/types";
@@ -189,6 +190,8 @@ export default function CostsPage() {
 
   const { data: values = [], isLoading: loadingValues } = useFinancialValues();
   const { data: budgets = [], isLoading: loadingBudgets } = useBudgets();
+  // What the suppliers really invoiced this year (matched invoices): only the current year is known.
+  const { data: invoicing } = useInvoicingSummary();
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
   const [category, setCategory] = useState<FinancialCategory>("COST");
@@ -264,8 +267,15 @@ export default function CostsPage() {
           {/* Three numbers, then the sentence that says what they mean. */}
           <dl className="grid divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="px-5 py-4">
-              <dt className="text-sm text-muted-foreground">{isCost ? "Spesi" : "Incassati"} fino a oggi</dt>
+              {/* The contracts' instalments, not the invoices: said so, and the invoiced figure beside it. */}
+              <dt className="text-sm text-muted-foreground">Previsti dai contratti fino a oggi</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{euro(o.toDate)}</dd>
+              {isCost && year === thisYear && invoicing && (
+                <dd className="mt-1 text-sm text-muted-foreground">
+                  Fatturato: <span className="font-medium tabular-nums text-foreground">{euro(invoicing.invoicedYtd)}</span>{" "}
+                  (fatture abbinate)
+                </dd>
+              )}
             </div>
             <div className="px-5 py-4">
               <dt className="text-sm text-muted-foreground">{isCost ? "Budget" : "Obiettivo"} del {year}</dt>

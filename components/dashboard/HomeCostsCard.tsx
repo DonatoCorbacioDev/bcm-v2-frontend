@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useFinancialValues } from "@/hooks/useFinancialValues";
+import { useInvoicingSummary } from "@/hooks/useDashboardStats";
 import { buildCostsOverview } from "@/lib/costsOverview";
 import { formatMoney } from "@/lib/formatMoney";
 
@@ -21,6 +22,7 @@ const euro = (n: number) => formatMoney(n, { decimals: 0 });
 export function HomeCostsCard() {
   const { data: budgets, isLoading: loadingBudgets } = useBudgets();
   const { data: values, isLoading: loadingValues } = useFinancialValues();
+  const { data: invoicing } = useInvoicingSummary();
   if (loadingBudgets || loadingValues) return null;
 
   const year = new Date().getFullYear();
@@ -44,6 +46,16 @@ export function HomeCostsCard() {
         {euro(o.toDate)}
         {hasBudget && <span className="text-base font-normal text-muted-foreground"> su {euro(o.budget)} di budget</span>}
       </p>
+      {/* The contracts' instalments, not the invoices: said so, and the invoiced figure beside it. */}
+      <p className="mt-1 text-sm text-muted-foreground">
+        Previsti dai contratti fino a oggi, IVA esclusa.
+        {invoicing && (
+          <>
+            {" "}Fatturato: <span className="font-medium tabular-nums text-foreground">{euro(invoicing.invoicedYtd)}</span>{" "}
+            (fatture abbinate).
+          </>
+        )}
+      </p>
       {hasBudget ? (
         <>
           <div className="relative mt-3 h-2 rounded-full bg-muted" aria-hidden="true">
@@ -56,7 +68,6 @@ export function HomeCostsCard() {
         </>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">
-          Spesi fino a oggi, IVA esclusa.{" "}
           <Link href="/budgets" className="font-medium text-primary underline-offset-4 hover:underline">Imposta un budget</Link>{" "}
           per vedere se sei in linea.
         </p>

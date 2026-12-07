@@ -53,20 +53,20 @@ describe("contractSchema", () => {
       expect(result.success).toBe(true);
     });
 
-    it("rejects lowercase letters", () => {
-      const result = contractSchema.safeParse({
-        ...validContract,
-        contractNumber: "c001",
-      });
-      expect(result.success).toBe(false);
+    it.each(["2026/101", "Ord. 45-b", "c001", "C 001", "LOT_7.2"])(
+      "accepts a number as suppliers write it: %s",
+      (contractNumber) => {
+        expect(contractSchema.safeParse({ ...validContract, contractNumber }).success).toBe(true);
+      },
+    );
+
+    it.each(["/2026", "-001", "C#001", "N°12", "<b>1</b>"])("rejects %s", (contractNumber) => {
+      expect(contractSchema.safeParse({ ...validContract, contractNumber }).success).toBe(false);
     });
 
-    it("rejects spaces", () => {
-      const result = contractSchema.safeParse({
-        ...validContract,
-        contractNumber: "C 001",
-      });
-      expect(result.success).toBe(false);
+    it("trims the spaces around the number before checking it", () => {
+      const result = contractSchema.safeParse({ ...validContract, contractNumber: "  2026/101  " });
+      expect(result.success && result.data.contractNumber).toBe("2026/101");
     });
   });
 

@@ -99,8 +99,9 @@ describe("instantiateTemplateSchema", () => {
   });
 
   describe("contractNumber", () => {
-    it("rejects numbers with lowercase letters", () => {
-      expect(instantiateTemplateSchema.safeParse({ ...validInstantiate, contractNumber: "ctr-001" }).success).toBe(false);
+    it("follows the contract form's rule: 2026/101 passes, a # does not", () => {
+      expect(instantiateTemplateSchema.safeParse({ ...validInstantiate, contractNumber: "2026/101" }).success).toBe(true);
+      expect(instantiateTemplateSchema.safeParse({ ...validInstantiate, contractNumber: "CTR#001" }).success).toBe(false);
     });
 
     it("accepts uppercase letters, digits and hyphens", () => {

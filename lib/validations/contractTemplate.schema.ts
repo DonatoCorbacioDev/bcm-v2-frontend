@@ -5,6 +5,8 @@
 
 import { z } from "zod";
 
+import { CONTRACT_NUMBER_MESSAGE, CONTRACT_NUMBER_PATTERN } from "@/lib/validations/contract.schema";
+
 export const contractTemplateSchema = z.object({
   name: z
     .string({ message: "Il nome del template è obbligatorio" })
@@ -52,13 +54,10 @@ export const instantiateTemplateSchema = z.object({
 
   contractNumber: z
     .string({ message: "Il numero contratto è obbligatorio" })
+    .trim()
     .min(1, "Il numero contratto è obbligatorio")
     .max(50)
-    .regex(
-      /^[A-Z0-9-]+$/,
-      "Solo lettere maiuscole, numeri e trattini"
-    )
-    .trim(),
+    .regex(CONTRACT_NUMBER_PATTERN, CONTRACT_NUMBER_MESSAGE),
 
   wbsCode: z.string().max(50).trim().optional().nullable(),
   projectName: z.string().max(100).trim().optional().nullable(),

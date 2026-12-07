@@ -8,6 +8,14 @@ import { z } from "zod";
 import { computeNoticeDeadline } from "@/lib/statusConfig";
 
 /**
+ * A contract number as suppliers write it: letters, digits, spaces and / . - _,
+ * starting with a letter or a digit (CTR-001, 2026/101, Ord. 45-b).
+ */
+export const CONTRACT_NUMBER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 /._-]*$/;
+export const CONTRACT_NUMBER_MESSAGE =
+  "Il numero di contratto può contenere lettere, numeri, spazi e i segni / . - _";
+
+/**
  * Zod validation schema for contracts
  * Used for both CREATE and UPDATE operations
  */
@@ -15,16 +23,13 @@ export const contractSchema = z.object({
   // Counterparty (customer/supplier) ID (foreign key)
   counterpartyId: z.uuid("La controparte è obbligatoria"),
 
-  // Contract number (format: C001, C002, etc.)
+  // Contract number as the supplier writes it (CTR-001, 2026/101, Ord. 45-b).
   contractNumber: z
     .string({ message: "Il numero di contratto è obbligatorio" })
+    .trim()
     .min(1, "Il numero di contratto è obbligatorio")
     .max(50, "Il numero di contratto non può superare i 50 caratteri")
-    .regex(
-      /^[A-Z0-9-]+$/,
-      "Il numero di contratto può contenere solo lettere maiuscole, numeri e trattini"
-    )
-    .trim(),
+    .regex(CONTRACT_NUMBER_PATTERN, CONTRACT_NUMBER_MESSAGE),
 
   // WBS code (Work Breakdown Structure), optional: most contracts have none.
   // An empty input stays "" here; ContractForm sends it as "not set".

@@ -310,18 +310,18 @@ describe('InstantiateTemplateDialog', () => {
     expect(screen.getByRole('button', { name: /crea contratto/i })).not.toBeDisabled();
   });
 
-  it('shows validation error when contractNumber has lowercase', async () => {
+  it('shows validation error when contractNumber has a sign suppliers do not use', async () => {
     render(
       <InstantiateTemplateDialog template={baseTemplate} open={true} onOpenChange={onOpenChange} />,
       { wrapper: createWrapper() }
     );
     await selectCounterparty();
-    fireEvent.change(screen.getByPlaceholderText('es. CTR-2026-001'), { target: { value: 'ctr-001' } });
+    fireEvent.change(screen.getByPlaceholderText('es. CTR-2026-001'), { target: { value: 'CTR#001' } });
     const startDate = screen.queryByTestId('inst-startDate');
     if (startDate) fireEvent.change(startDate, { target: { value: '2024-01-01' } });
     const form = document.querySelector('form');
     if (form) fireEvent.submit(form);
-    expect(await screen.findByText(/solo lettere maiuscole/i)).toBeInTheDocument();
+    expect(await screen.findByText(/lettere, numeri, spazi/i)).toBeInTheDocument();
     expect(mockInstantiate).not.toHaveBeenCalled();
   });
 });

@@ -4,25 +4,26 @@ import DataPrivacyCard from '@/components/profile/DataPrivacyCard';
 
 describe('DataPrivacyCard', () => {
   it('links to the full privacy policy', () => {
-    render(<DataPrivacyCard />);
+    render(<DataPrivacyCard isAdmin={false} />);
 
     expect(screen.getByRole('link', { name: /informativa privacy completa/i }))
       .toHaveAttribute('href', '/privacy');
   });
 
-  it('provides a mailto link to request a data export', () => {
-    render(<DataPrivacyCard />);
+  it('sends an administrator to the organization page, where export and closing really happen', () => {
+    render(<DataPrivacyCard isAdmin />);
 
-    const link = screen.getByRole('link', { name: /richiedi esportazione dati/i });
-    expect(link.getAttribute('href')).toContain('mailto:donatocorbacio92@gmail.com');
-    expect(link.getAttribute('href')).toContain(encodeURIComponent('Richiesta esportazione dati - BCM'));
+    expect(screen.getByRole('link', { name: 'Esporta i dati' })).toHaveAttribute('href', '/organization#esportazione');
+    expect(screen.getByRole('link', { name: "Chiudi l'account" })).toHaveAttribute('href', '/organization#cancellazione');
+    expect(screen.queryByText(/gestite manualmente/)).not.toBeInTheDocument();
   });
 
-  it('provides a mailto link to request account deletion', () => {
-    render(<DataPrivacyCard />);
+  it('tells anyone else to ask their administrator, with BCM as the fallback address', () => {
+    render(<DataPrivacyCard isAdmin={false} />);
 
-    const link = screen.getByRole('link', { name: /richiedi cancellazione account/i });
-    expect(link.getAttribute('href')).toContain('mailto:donatocorbacio92@gmail.com');
-    expect(link.getAttribute('href')).toContain(encodeURIComponent('Richiesta cancellazione account - BCM'));
+    expect(screen.getByText(/chiedi all'amministratore della tua organizzazione/)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'donatocorbacio92@gmail.com' });
+    expect(link.getAttribute('href')).toContain(encodeURIComponent('Richiesta sui miei dati - BCM'));
+    expect(screen.queryByRole('link', { name: 'Esporta i dati' })).not.toBeInTheDocument();
   });
 });

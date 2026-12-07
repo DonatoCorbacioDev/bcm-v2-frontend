@@ -187,7 +187,7 @@ export default function ProfilePage() {
         <TwoFactorAuthCard />
       )}
 
-      <DataPrivacyCard />
+      <DataPrivacyCard isAdmin={user?.role === "ADMIN"} />
 
     </div>
   );

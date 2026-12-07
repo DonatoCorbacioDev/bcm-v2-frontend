@@ -349,7 +349,7 @@ export default function OrganizationPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="esportazione" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>I tuoi dati</CardTitle>
           <CardDescription>

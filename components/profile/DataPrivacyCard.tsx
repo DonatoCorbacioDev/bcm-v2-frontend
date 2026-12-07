@@ -16,11 +16,18 @@ import {
 
 const PRIVACY_CONTACT_EMAIL = "donatocorbacio92@gmail.com";
 
-/** GDPR data-subject rights: what exists today is a request channel to the
- * data controller (see docs/GDPR.md §6/§9), not self-service automation —
- * this card reflects that honestly rather than promising an export button
- * that doesn't exist yet. */
-export default function DataPrivacyCard() {
+interface DataPrivacyCardProps {
+  /** An administrator exports and closes the organization's account from Organizzazione. */
+  readonly isAdmin: boolean;
+}
+
+/**
+ * The data subject's rights, as the privacy policy (section 6) states them: they
+ * are exercised towards the organization, the controller. Its administrator
+ * exports everything and closes the account from the Organization page; anyone
+ * else asks their administrator, with BCM's address as the fallback.
+ */
+export default function DataPrivacyCard({ isAdmin }: DataPrivacyCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -40,33 +47,39 @@ export default function DataPrivacyCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Button variant="outline" size="sm" asChild>
+        {isAdmin ? (
+          <>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/organization#esportazione">
+                  <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Esporta i dati
+                </Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/organization#cancellazione" className="text-destructive hover:text-destructive">
+                  <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Chiudi l&apos;account
+                </Link>
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Esportazione e chiusura riguardano tutta l&apos;organizzazione e si fanno dalla pagina Organizzazione.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Per avere una copia dei tuoi dati o farli cancellare, chiedi all&apos;amministratore della tua
+            organizzazione. Se non ti risponde, scrivi a{" "}
             <a
-              href={`mailto:${PRIVACY_CONTACT_EMAIL}?subject=${encodeURIComponent(
-                "Richiesta esportazione dati - BCM"
-              )}`}
+              href={`mailto:${PRIVACY_CONTACT_EMAIL}?subject=${encodeURIComponent("Richiesta sui miei dati - BCM")}`}
+              className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary"
             >
-              <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-              Richiedi esportazione dati
-            </a>
-          </Button>
-          <Button variant="outline" size="sm" asChild>
-            <a
-              href={`mailto:${PRIVACY_CONTACT_EMAIL}?subject=${encodeURIComponent(
-                "Richiesta cancellazione account - BCM"
-              )}`}
-              className="text-destructive hover:text-destructive"
-            >
-              <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
-              Richiedi cancellazione account
-            </a>
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Le richieste vengono gestite manualmente dal titolare del trattamento della tua
-          organizzazione, come previsto dall&apos;informativa privacy.
-        </p>
+              {PRIVACY_CONTACT_EMAIL}
+            </a>{" "}
+            indicando la tua organizzazione.
+          </p>
+        )}
       </CardContent>
     </Card>
   );

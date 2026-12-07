@@ -18,6 +18,8 @@ export interface User {
   organizationName?: string | null;
   /** First name from the manager profile; sessions from before it was added lack it. */
   firstName?: string | null;
+  /** Last name from the manager profile, like firstName. */
+  lastName?: string | null;
 }
 
 export interface Manager {

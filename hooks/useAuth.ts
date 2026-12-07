@@ -35,6 +35,7 @@ interface UserProfile {
   canApproveContracts: boolean;
   organizationName: string | null;
   firstName?: string | null;
+  lastName?: string | null;
 }
 
 interface ApiError extends AxiosError<{ message?: string }> {

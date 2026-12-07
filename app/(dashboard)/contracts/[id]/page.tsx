@@ -779,7 +779,8 @@ export default function ContractDetailPage() {
         onMarkCancellationSent={isAdmin ? () => setMarkSentOpen(true) : undefined}
         onOpenInvoices={() => openTab("invoices")}
       />
-      <CancellationLetterDialog open={letterOpen} onOpenChange={setLetterOpen} contract={contract} senderName={user?.organizationName} />
+      <CancellationLetterDialog open={letterOpen} onOpenChange={setLetterOpen} contract={contract} senderName={user?.organizationName}
+        signerName={[user?.firstName, user?.lastName].filter(Boolean).join(" ")} />
       <MarkCancellationSentDialog
         open={markSentOpen}
         onOpenChange={setMarkSentOpen}

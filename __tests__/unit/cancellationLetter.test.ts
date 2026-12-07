@@ -28,6 +28,19 @@ describe('cancellationLetter', () => {
   });
 });
 
+describe('cancellationLetter signed by the user', () => {
+  it("signs with the user's name and leaves only the role to fill in", () => {
+    const { body } = cancellationLetter(contract, 'Nortiva', ' Giulia Bianchi ');
+
+    expect(body).toContain('Nortiva\nGiulia Bianchi, [ruolo]');
+    expect(body).not.toContain('[nome, cognome e ruolo di chi firma]');
+  });
+
+  it('keeps the blank when BCM does not know the name', () => {
+    expect(cancellationLetter(contract, 'Nortiva', '').body).toContain('[nome, cognome e ruolo di chi firma]');
+  });
+});
+
 describe('cancellationLetter without a project name', () => {
   it('names the contract by its number only', () => {
     const { subject, body } = cancellationLetter({ ...contract, projectName: undefined } as unknown as Contract, 'Nortiva');

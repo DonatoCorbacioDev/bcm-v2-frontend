@@ -28,11 +28,13 @@ interface LetterProps {
   readonly onOpenChange: (open: boolean) => void;
   readonly contract: Contract;
   readonly senderName: string | null | undefined;
+  /** Who signs: the signed-in user's first and last name, when known. */
+  readonly signerName?: string | null;
 }
 
 /** The ready-to-send cancellation text, to copy into a PEC or a registered letter. */
-export function CancellationLetterDialog({ open, onOpenChange, contract, senderName }: LetterProps) {
-  const { subject, body } = cancellationLetter(contract, senderName);
+export function CancellationLetterDialog({ open, onOpenChange, contract, senderName, signerName }: LetterProps) {
+  const { subject, body } = cancellationLetter(contract, senderName, signerName);
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {

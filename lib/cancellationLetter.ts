@@ -16,8 +16,14 @@ function longDate(iso: string): string {
  * point, not legal advice: the dialog says to follow the contract's own
  * delivery rules (PEC, registered letter).
  */
-export function cancellationLetter(contract: Contract, senderName: string | null | undefined): { subject: string; body: string } {
+export function cancellationLetter(
+  contract: Contract,
+  senderName: string | null | undefined,
+  signerName?: string | null,
+): { subject: string; body: string } {
   const sender = senderName?.trim() || "[ragione sociale della tua azienda]";
+  // The signed-in user's name when BCM knows it; their role it never does.
+  const signer = signerName?.trim() ? `${signerName.trim()}, [ruolo]` : "[nome, cognome e ruolo di chi firma]";
   const supplier = contract.counterparty?.name ?? "[fornitore]";
   const what = contract.projectName ? ` "${contract.projectName}"` : "";
   const project = contract.projectName ? " - " + contract.projectName : "";
@@ -38,7 +44,7 @@ export function cancellationLetter(contract: Contract, senderName: string | null
     "",
     "Distinti saluti,",
     sender,
-    "[nome, cognome e ruolo di chi firma]",
+    signer,
   ].join("\n");
 
   return { subject, body };

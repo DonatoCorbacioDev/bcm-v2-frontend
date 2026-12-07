@@ -13,6 +13,54 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { semanticSearchService } from "@/services/semanticSearch.service";
 
+type SearchResult = Awaited<ReturnType<typeof semanticSearchService.search>>[number];
+
+/** What a finished search shows: an error, no match, or the documents found. */
+function SearchOutcome({
+  failed,
+  results,
+  onOpen,
+}: Readonly<{ failed: boolean; results: SearchResult[]; onOpen: (contractId: string) => void }>) {
+  if (failed) {
+    // Not "no match": the search didn't run, so it says nothing about the documents.
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        La ricerca non è riuscita: riprova tra poco.
+      </p>
+    );
+  }
+  if (results.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nessun documento indicizzato corrisponde alla ricerca.
+      </p>
+    );
+  }
+  return (
+    <>
+      {results.map((r) => (
+        <button
+          key={r.documentId}
+          type="button"
+          onClick={() => onOpen(r.contractId)}
+          className="w-full flex items-center gap-3 rounded-lg border border-border p-3 text-left hover:bg-muted transition-colors"
+        >
+          <FileText className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">
+              {r.contractNumber} · {r.customerName}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">{r.fileName}</p>
+          </div>
+          <span className="flex-none text-xs font-mono text-muted-foreground tabular-nums">
+            {Math.round(r.score * 100)}%
+          </span>
+        </button>
+      ))}
+    </>
+  );
+}
+
 /** Searches contract documents by meaning, not exact keywords — only
  * documents someone has run "Analizza con AI" on are indexed (see
  * DocumentsTab). Results are similarity, not exact matches: shown as a
@@ -68,36 +116,11 @@ export function SemanticSearchBar() {
 
         {expanded && !searchMutation.isPending && (
           <div className="mt-4 space-y-2">
-            {searchMutation.isError ? (
-              // Not "no match": the search didn't run, so it says nothing about the documents.
-              <p role="alert" className="text-sm text-destructive">
-                La ricerca non è riuscita: riprova tra poco.
-              </p>
-            ) : results.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nessun documento indicizzato corrisponde alla ricerca.
-              </p>
-            ) : (
-              results.map((r) => (
-                <button
-                  key={r.documentId}
-                  type="button"
-                  onClick={() => router.push(`/contracts/${r.contractId}`)}
-                  className="w-full flex items-center gap-3 rounded-lg border border-border p-3 text-left hover:bg-muted transition-colors"
-                >
-                  <FileText className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {r.contractNumber} · {r.customerName}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">{r.fileName}</p>
-                  </div>
-                  <span className="flex-none text-xs font-mono text-muted-foreground tabular-nums">
-                    {Math.round(r.score * 100)}%
-                  </span>
-                </button>
-              ))
-            )}
+            <SearchOutcome
+              failed={searchMutation.isError}
+              results={results}
+              onOpen={(contractId) => router.push(`/contracts/${contractId}`)}
+            />
           </div>
         )}
       </CardContent>

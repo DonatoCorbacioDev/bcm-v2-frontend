@@ -77,4 +77,25 @@ describe('AuditLogsPage — Italian labels', () => {
     expect(screen.getAllByText('Pagamento bloccato: IBAN diverso').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Counterparty/)).not.toBeInTheDocument();
   });
+
+  it('calls a new session a sign-in, and names a payment refused because the invoices disagree on the IBAN', async () => {
+    (api.get as jest.Mock).mockResolvedValue({
+      data: {
+        content: [
+          { ...baseLog, id: uid(1), entityType: 'RefreshToken', entityId: uid(5) },
+          { ...baseLog, id: uid(2), action: 'SEPA_IBAN_CONFLICT_BLOCKED', entityType: 'Counterparty', entityId: uid(70) },
+          { ...baseLog, id: uid(3), action: 'INVITE_CANCELLED', entityType: 'Manager', entityId: uid(71) },
+        ],
+        totalPages: 1, totalElements: 3, number: 0, size: 20,
+      },
+    });
+
+    render(<AuditLogsPage />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('Accesso effettuato')).toBeInTheDocument();
+    expect(screen.queryByText(/token/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Creazione')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Pagamento bloccato: IBAN diversi nelle fatture').length).toBeGreaterThan(0);
+    expect(screen.getByText('Invito annullato')).toBeInTheDocument();
+  });
 });

@@ -48,6 +48,7 @@ const ACTION_LABELS: Record<string, string> = {
   VERIFIED_IBAN_CONFIRMED: "IBAN verificato confermato",
   SEPA_IBAN_MISMATCH_BLOCKED: "Pagamento bloccato: IBAN diverso",
   SEPA_UNVERIFIED_IBAN_REFUSED: "Pagamento bloccato: IBAN non ancora verificato",
+  SEPA_IBAN_CONFLICT_BLOCKED: "Pagamento bloccato: IBAN diversi nelle fatture",
   TIER_CHANGED: "Cambio di piano",
   ROLE_CHANGED: "Cambio di ruolo",
   NEW_DEVICE_SIGN_IN: "Accesso da un nuovo dispositivo",
@@ -56,6 +57,7 @@ const ACTION_LABELS: Record<string, string> = {
   PASSWORD_CHANGED: "Password cambiata",
   PASSWORD_RESET: "Password reimpostata con il link via email",
   USER_INVITED: "Utente invitato",
+  INVITE_CANCELLED: "Invito annullato",
   INVITE_ACCEPTED: "Invito accettato",
   CALENDAR_FEED_REGENERATED: "Link del calendario rigenerato",
   // Security events (SecurityEvents on the backend).
@@ -132,8 +134,15 @@ function entityTypeLabel(entityType: string): string {
   return ENTITY_TYPE_LABELS[entityType] ?? entityType;
 }
 
+/** A session starts with a new refresh token: to the user, that is simply a sign-in. */
+function isSignIn(log: Pick<AuditLogDTO, "action" | "entityType">): boolean {
+  return log.action === "CREATE" && log.entityType === "RefreshToken";
+}
+
 /** The kind of event, for the badge: four words to scan the list by. */
-function kindOf(action: string): { label: string; className: string } {
+function kindOf(log: Pick<AuditLogDTO, "action" | "entityType">): { label: string; className: string } {
+  const { action } = log;
+  if (isSignIn(log)) return { label: "Account", className: "bg-muted text-muted-foreground" };
   if (action === "CREATE") return { label: "Creazione", className: "bg-[var(--status-green-bg)] text-[var(--status-green-fg)]" };
   if (action === "UPDATE") return { label: "Modifica", className: "bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" };
   if (action === "DELETE") return { label: "Eliminazione", className: "bg-[var(--status-red-bg)] text-[var(--status-red-fg)]" };
@@ -145,6 +154,7 @@ function kindOf(action: string): { label: string; className: string } {
 
 /** The event as a sentence: "Ha creato un budget", "Verifica in 2 passaggi attivata". */
 function sentenceOf(log: Pick<AuditLogDTO, "action" | "entityType">): string {
+  if (isSignIn(log)) return "Accesso effettuato";
   const verb = VERBS[log.action];
   if (!verb) return actionLabel(log.action);
   return `${verb} ${ENTITY_PHRASES[log.entityType] ?? entityTypeLabel(log.entityType).toLowerCase()}`;
@@ -218,8 +228,8 @@ function AuditLogsContent({
                   </time>
                 </p>
               </div>
-              <Badge variant="secondary" className={`self-start shrink-0 ${kindOf(log.action).className}`}>
-                {kindOf(log.action).label}
+              <Badge variant="secondary" className={`self-start shrink-0 ${kindOf(log).className}`}>
+                {kindOf(log).label}
               </Badge>
             </li>
           ))}

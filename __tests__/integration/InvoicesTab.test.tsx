@@ -581,6 +581,18 @@ describe('InvoicesTab', () => {
     expect(screen.queryByRole('button', { name: /genera pagamento sepa/i })).not.toBeInTheDocument();
   });
 
+  it('clears the chosen file at once, so the same file can be chosen again after a failure', async () => {
+    mockApiGet({ invoices: [] });
+    (api.post as jest.Mock).mockRejectedValue(new Error('upload failed'));
+    renderTab();
+    expect(await screen.findByText(/carica fattura/i)).toBeInTheDocument();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'value', { value: 'C:\fakepath\fattura.xml', writable: true, configurable: true });
+    fireEvent.change(input, { target: { files: [new File(['<xml/>'], 'fattura.xml', { type: 'text/xml' })] } });
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(input.value).toBe('');
+  });
+
   // ── SEPA: generate payment ─────────────────────────────────────────────────
 
   it('generates a SEPA payment for the selected invoice and triggers a download', async () => {
@@ -599,6 +611,39 @@ describe('InvoicesTab', () => {
       ),
     );
     expect(toast.success).toHaveBeenCalledWith('Pagamento SEPA generato');
+  });
+
+  it('saves the SEPA file under the name the server gave it', async () => {
+    const names: string[] = [];
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    mockApiGet({ invoices: [invoice] });
+    (api.post as jest.Mock).mockResolvedValue({
+      data: new Blob(['<Document/>']),
+      headers: { 'content-disposition': 'attachment; filename="sepa-ACME-2026-01-2026-12-07.xml"' },
+    });
+    renderTab();
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+    await userEvent.click(screen.getByRole('button', { name: /genera pagamento sepa/i }));
+    await waitFor(() => expect(names).toEqual(['sepa-ACME-2026-01-2026-12-07.xml']));
+    click.mockRestore();
+  });
+
+  it('falls back to a name with the contract id when the server sends none', async () => {
+    const names: string[] = [];
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    mockApiGet({ invoices: [invoice] });
+    (api.post as jest.Mock).mockResolvedValue({ data: new Blob(['<Document/>']) });
+    renderTab();
+    expect(await screen.findByText('Pronta per SEPA')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /seleziona fattura/i }));
+    await userEvent.click(screen.getByRole('button', { name: /genera pagamento sepa/i }));
+    await waitFor(() => expect(names).toEqual([`sepa-${uid(1)}.xml`]));
+    click.mockRestore();
   });
 
   it('asks for the paying account the first time, saves it, then generates the payment', async () => {

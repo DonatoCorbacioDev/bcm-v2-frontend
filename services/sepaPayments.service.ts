@@ -4,6 +4,7 @@
  */
 
 import api from "@/lib/api";
+import { filenameFromContentDisposition } from "@/lib/download";
 
 export interface SepaPaymentBatch {
   id: string;
@@ -27,11 +28,13 @@ export const sepaPaymentsService = {
     return res.data;
   },
 
-  create: async (contractId: string, payload: CreateSepaPaymentPayload): Promise<Blob> => {
+  /** The bank file, with the name the server gave it (sepa-<contract number>-<date>.xml). */
+  create: async (contractId: string, payload: CreateSepaPaymentPayload): Promise<{ blob: Blob; fileName: string }> => {
     const res = await api.post(`/contracts/${contractId}/sepa-payments`, payload, {
       responseType: "blob",
     });
-    return res.data as Blob;
+    const fileName = filenameFromContentDisposition(res.headers?.["content-disposition"]) ?? `sepa-${contractId}.xml`;
+    return { blob: res.data as Blob, fileName };
   },
 
   download: async (contractId: string, batchId: string): Promise<Blob> => {

@@ -116,8 +116,6 @@ export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOn
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["documents", contractId] });
       toast.success("Documento caricato");
-      /* istanbul ignore next */
-      if (fileInputRef.current) fileInputRef.current.value = "";
     },
     onError: async (error) => toast.error(await apiErrorMessage(error, "Caricamento del documento non riuscito")),
   });
@@ -135,8 +133,6 @@ export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOn
       void queryClient.invalidateQueries({ queryKey: ["documents", contractId] });
       void queryClient.invalidateQueries({ queryKey: ["document-versions", contractId] });
       toast.success("Nuova versione caricata");
-      /* istanbul ignore next */
-      if (versionInputRef.current) versionInputRef.current.value = "";
     },
     onError: async (error) =>
       toast.error(await apiErrorMessage(error, "Caricamento della nuova versione non riuscito")),
@@ -254,6 +250,8 @@ export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOn
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Cleared at once: choosing the same file again after a failure must upload it again.
+    e.target.value = "";
     if (!file) return;
     if (file.type !== "application/pdf") {
       toast.error("Sono ammessi solo file PDF");
@@ -264,6 +262,8 @@ export default function DocumentsTab({ contractId, isAdmin, onApply, readTermsOn
 
   const handleVersionFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Cleared at once: choosing the same file again after a failure must upload it again.
+    e.target.value = "";
     if (!file || !versionUploadTarget) return;
     if (file.type !== "application/pdf") {
       toast.error("Sono ammessi solo file PDF");

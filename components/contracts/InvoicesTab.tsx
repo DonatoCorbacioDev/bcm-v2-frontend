@@ -161,8 +161,6 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invoices", contractId] });
       toast.success("Fattura caricata");
-      /* istanbul ignore next */
-      if (fileInputRef.current) fileInputRef.current.value = "";
     },
     onError: async (error: AxiosError<{ message?: string }>) => {
       if (error.response?.status === 409) {
@@ -229,11 +227,11 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
       }
       return sepaPaymentsService.create(contractId, { invoiceIds, executionDate: executionDateInput });
     },
-    onSuccess: (blob) => {
+    onSuccess: ({ blob, fileName }) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `sepa-${contractId}.xml`;
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
       void queryClient.invalidateQueries({ queryKey: ["invoices", contractId] });
@@ -304,12 +302,12 @@ export default function InvoicesTab({ contractId, isAdmin, supplier }: InvoicesT
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Cleared at once: choosing the same file again after a failure must upload it again.
+    e.target.value = "";
     if (!file) return;
     // The XML, or the same XML signed (.xml.p7m, as it comes from the SdI or an accountant); any case.
     if (!/\.(xml|p7m)$/i.test(file.name)) {
       toast.error("Sono ammessi solo file XML FatturaPA, anche firmati (.p7m)");
-      /* istanbul ignore next */
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     uploadMutation.mutate(file);

@@ -112,6 +112,18 @@ describe('DocumentsTab', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it('clears the chosen file at once, so the same PDF can be chosen again after a failure', async () => {
+    (api.get as jest.Mock).mockResolvedValue({ data: [] });
+    (api.post as jest.Mock).mockRejectedValue(new Error('upload failed'));
+    render(<DocumentsTab contractId={uid(1)} isAdmin={true} onApply={onApply} />, { wrapper: createWrapper() });
+    expect(await screen.findByText(/carica pdf/i)).toBeInTheDocument();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'value', { value: 'C:\fakepath\valid.pdf', writable: true, configurable: true });
+    fireEvent.change(input, { target: { files: [new File(['%PDF-1.4'], 'valid.pdf', { type: 'application/pdf' })] } });
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(input.value).toBe('');
+  });
+
   it('uploads a valid PDF and shows success toast', async () => {
     (api.get as jest.Mock).mockResolvedValue({ data: [] });
     (api.post as jest.Mock).mockResolvedValue({ data: doc });

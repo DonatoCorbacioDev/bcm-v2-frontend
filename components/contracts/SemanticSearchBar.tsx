@@ -63,11 +63,17 @@ export function SemanticSearchBar() {
         </form>
         <p className="mt-2 text-xs text-muted-foreground">
           Cerca per significato, non per parole esatte, tra i documenti già analizzati con l&apos;AI.
+          Di ogni documento considera solo le prime pagine.
         </p>
 
         {expanded && !searchMutation.isPending && (
           <div className="mt-4 space-y-2">
-            {results.length === 0 ? (
+            {searchMutation.isError ? (
+              // Not "no match": the search didn't run, so it says nothing about the documents.
+              <p role="alert" className="text-sm text-destructive">
+                La ricerca non è riuscita: riprova tra poco.
+              </p>
+            ) : results.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Nessun documento indicizzato corrisponde alla ricerca.
               </p>

@@ -69,6 +69,18 @@ describe('SemanticSearchBar', () => {
     expect(await screen.findByText(/nessun documento indicizzato/i)).toBeInTheDocument();
   });
 
+  it('says the search failed, not that nothing matches, when the request fails', async () => {
+    (api.post as jest.Mock).mockRejectedValue(new Error('network down'));
+    const user = userEvent.setup();
+    render(<SemanticSearchBar />, { wrapper: createWrapper() });
+
+    await user.type(screen.getByLabelText(/ricerca semantica/i), 'penale per ritardo');
+    await user.click(screen.getByRole('button', { name: /cerca/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/la ricerca non è riuscita/i);
+    expect(screen.queryByText(/nessun documento indicizzato/i)).not.toBeInTheDocument();
+  });
+
   it('navigates to the contract when a result is clicked', async () => {
     (api.post as jest.Mock).mockResolvedValue({ data: mockResults });
     const user = userEvent.setup();

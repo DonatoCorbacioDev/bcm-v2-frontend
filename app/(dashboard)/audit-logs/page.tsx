@@ -134,9 +134,12 @@ function entityTypeLabel(entityType: string): string {
   return ENTITY_TYPE_LABELS[entityType] ?? entityType;
 }
 
-/** A session starts with a new refresh token: to the user, that is simply a sign-in. */
+/**
+ * A sign-in: SIGN_IN, recorded for every new session; older entries are the
+ * creation of the session's refresh token, which to the user is the same thing.
+ */
 function isSignIn(log: Pick<AuditLogDTO, "action" | "entityType">): boolean {
-  return log.action === "CREATE" && log.entityType === "RefreshToken";
+  return log.action === "SIGN_IN" || (log.action === "CREATE" && log.entityType === "RefreshToken");
 }
 
 /** The kind of event, for the badge: four words to scan the list by. */

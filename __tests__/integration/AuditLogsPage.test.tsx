@@ -98,4 +98,19 @@ describe('AuditLogsPage — Italian labels', () => {
     expect(screen.getAllByText('Pagamento bloccato: IBAN diversi nelle fatture').length).toBeGreaterThan(0);
     expect(screen.getByText('Invito annullato')).toBeInTheDocument();
   });
+
+  it('shows every recorded sign-in as an account event', async () => {
+    (api.get as jest.Mock).mockResolvedValue({
+      data: {
+        content: [{ ...baseLog, id: uid(1), action: 'SIGN_IN', entityType: 'User', entityId: uid(5) }],
+        totalPages: 1, totalElements: 1, number: 0, size: 20,
+      },
+    });
+
+    render(<AuditLogsPage />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('Accesso effettuato')).toBeInTheDocument();
+    expect(screen.getByText('Account')).toBeInTheDocument();
+    expect(screen.queryByText('SIGN_IN')).not.toBeInTheDocument();
+  });
 });

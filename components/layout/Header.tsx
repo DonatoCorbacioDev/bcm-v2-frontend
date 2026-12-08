@@ -116,11 +116,12 @@ export default function Header({
       {/* Hamburger — mobile only */}
       <button
         type="button"
+        id="mobile-menu-button"
         onClick={onMenuClick}
         className="md:hidden h-9 w-9 flex items-center justify-center rounded-lg hover:bg-muted transition-colors shrink-0"
         aria-label="Apri menu"
         aria-expanded={isMenuOpen}
-        aria-controls="mobile-sidebar"
+        aria-controls={isMenuOpen ? "mobile-sidebar" : undefined}
       >
         <PanelLeft className="h-[18px] w-[18px] text-muted-foreground" aria-hidden="true" />
       </button>

@@ -89,24 +89,11 @@ export default function DashboardLayout({
       {/* Desktop sidebar */}
       <Sidebar collapsed={collapsed} />
 
-      {/* Mobile sidebar */}
+      {/* Mobile sidebar: a modal dialog with its own backdrop, Escape and focus trap */}
       <MobileSidebar
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
       />
-
-      {/* Mobile overlay */}
-      {isMobileMenuOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 bg-black/50 z-20 md:hidden cursor-default"
-          onClick={() => setIsMobileMenuOpen(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" || e.key === "Enter") setIsMobileMenuOpen(false);
-          }}
-          aria-label="Chiudi menu"
-        />
-      )}
 
       {/* Content area */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">

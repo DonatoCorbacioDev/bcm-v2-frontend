@@ -77,16 +77,39 @@ describe('MobileSidebar', () => {
     expect(screen.queryByRole('link', { name: 'Impostazioni' })).not.toBeInTheDocument();
   });
 
-  it('is visually hidden when isOpen is false', () => {
-    const { container } = renderMobileSidebar({ isOpen: false, onClose: jest.fn() });
-    const aside = container.querySelector('aside');
-    expect(aside?.className).toContain('-translate-x-full');
+  it('closed, is not in the page: Tab can never land on its links off screen', () => {
+    renderMobileSidebar({ isOpen: false, onClose: jest.fn() });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument();
   });
 
-  it('is visible when isOpen is true', () => {
-    const { container } = renderMobileSidebar({ isOpen: true, onClose: jest.fn() });
-    const aside = container.querySelector('aside');
-    expect(aside?.className).toContain('translate-x-0');
+  it('open, is a modal dialog named for the navigation', () => {
+    renderMobileSidebar({ isOpen: true, onClose: jest.fn() });
+    const dialog = screen.getByRole('dialog', { name: 'Navigazione mobile' });
+    expect(dialog).toHaveAttribute('id', 'mobile-sidebar');
+  });
+
+  it('closes on Escape, wherever the focus is inside it', async () => {
+    const onClose = jest.fn();
+    renderMobileSidebar({ isOpen: true, onClose });
+    screen.getByRole('link', { name: 'Contratti' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Tab inside the menu: past the last control it comes back in', async () => {
+    render(
+      <>
+        <button type="button">Behind the menu</button>
+        <MobileSidebar isOpen onClose={jest.fn()} />
+      </>,
+      { wrapper: createWrapper() },
+    );
+    const dialog = screen.getByRole('dialog');
+    for (let i = 0; i < 20; i++) {
+      await userEvent.tab();
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    }
   });
 
   it('calls onClose when close button is clicked', async () => {

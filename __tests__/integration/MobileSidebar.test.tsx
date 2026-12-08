@@ -97,6 +97,43 @@ describe('MobileSidebar', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('closes when the screen becomes wide (phone turned, window widened): no invisible modal left open', () => {
+    let fire: ((e: { matches: boolean }) => void) | undefined;
+    const original = globalThis.matchMedia;
+    globalThis.matchMedia = ((query: string) => ({
+      matches: false, media: query, onchange: null,
+      addListener: jest.fn(), removeListener: jest.fn(), dispatchEvent: jest.fn(),
+      addEventListener: (_: string, listener: (e: { matches: boolean }) => void) => { fire = listener; },
+      removeEventListener: jest.fn(),
+    })) as unknown as typeof globalThis.matchMedia;
+    try {
+      const onClose = jest.fn();
+      renderMobileSidebar({ isOpen: true, onClose });
+      fire?.({ matches: false });
+      expect(onClose).not.toHaveBeenCalled();
+      fire?.({ matches: true });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.matchMedia = original;
+    }
+  });
+
+  it('opened on an already wide screen, closes at once', () => {
+    const original = globalThis.matchMedia;
+    globalThis.matchMedia = ((query: string) => ({
+      matches: true, media: query, onchange: null,
+      addListener: jest.fn(), removeListener: jest.fn(), dispatchEvent: jest.fn(),
+      addEventListener: jest.fn(), removeEventListener: jest.fn(),
+    })) as unknown as typeof globalThis.matchMedia;
+    try {
+      const onClose = jest.fn();
+      renderMobileSidebar({ isOpen: true, onClose });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.matchMedia = original;
+    }
+  });
+
   it('keeps Tab inside the menu: past the last control it comes back in', async () => {
     render(
       <>

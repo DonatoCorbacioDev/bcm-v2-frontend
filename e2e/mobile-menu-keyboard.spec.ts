@@ -45,6 +45,20 @@ test.describe("Mobile menu with the keyboard", () => {
     await expect(menuButton).toBeFocused();
   });
 
+  test("turning the phone to landscape closes it: the page is usable again", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Apri menu" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    await page.setViewportSize({ width: 1024, height: 768 });
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Nothing left hiding the page from assistive technology or the pointer.
+    await expect(page.locator("[aria-hidden='true'] #main-content, [inert] #main-content")).toHaveCount(0);
+    await expect(page.locator("body")).not.toHaveCSS("pointer-events", "none");
+    await expect(page.getByRole("main")).toBeVisible();
+  });
+
   test("a tap on the backdrop closes it", async ({ page }) => {
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "Apri menu" }).click();

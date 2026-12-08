@@ -4,6 +4,7 @@
  * Copyright (c) 2025 Donato Corbacio. All rights reserved.
  * Licensed under the terms of the LICENSE file at the repository root.
  */
+import { useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { LogoMark } from "@/components/layout/Logo";
 import { X } from "lucide-react";
@@ -20,7 +21,27 @@ interface MobileSidebarProps {
  * so Tab never lands on links off screen; open, focus stays inside it, Escape
  * and a tap on the backdrop close it, and focus goes back to the menu button.
  */
+/** Tailwind's md: from here the desktop sidebar shows and this menu is hidden. */
+const DESKTOP_QUERY = "(min-width: 48rem)";
+
 export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
+  // A phone turned to landscape, or a window widened, past md: the menu is
+  // hidden by CSS but would stay open, a modal nobody sees that keeps the
+  // page inert (Codex review 6). Close it instead.
+  useEffect(() => {
+    if (!isOpen) return;
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    if (desktop.matches) {
+      onClose();
+      return;
+    }
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) onClose();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [isOpen, onClose]);
+
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPrimitive.Portal>

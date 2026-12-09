@@ -43,7 +43,9 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
   }, [isOpen, onClose]);
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+    // No Radix Trigger opens it (the Header's button does), so Radix only ever
+    // asks to close it: Escape, the backdrop.
+    <DialogPrimitive.Root open={isOpen} onOpenChange={() => onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           className="md:hidden fixed inset-0 z-20 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"

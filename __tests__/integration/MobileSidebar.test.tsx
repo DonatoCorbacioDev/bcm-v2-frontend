@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createWrapper } from '../mocks/wrapper';
 
@@ -116,6 +116,23 @@ describe('MobileSidebar', () => {
     } finally {
       globalThis.matchMedia = original;
     }
+  });
+
+  it('once closed, gives the focus back to the menu button, and copes when there is none', async () => {
+    const button = document.createElement('button');
+    button.id = 'mobile-menu-button';
+    document.body.appendChild(button);
+    try {
+      const { rerender } = renderMobileSidebar({ isOpen: true, onClose: jest.fn() });
+      rerender(<MobileSidebar isOpen={false} onClose={jest.fn()} />);
+      // Radix moves the focus once its focus trap unmounts, a tick later.
+      await waitFor(() => expect(button).toHaveFocus());
+    } finally {
+      button.remove();
+    }
+
+    const { rerender } = renderMobileSidebar({ isOpen: true, onClose: jest.fn() });
+    expect(() => rerender(<MobileSidebar isOpen={false} onClose={jest.fn()} />)).not.toThrow();
   });
 
   it('opened on an already wide screen, closes at once', () => {

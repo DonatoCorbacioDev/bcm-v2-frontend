@@ -110,4 +110,18 @@ describe('NoticeCalculator', () => {
     fill('Notice period written in the contract', '0');
     expect(screen.getByText('Enter the notice period: a whole number of days or months.')).toBeInTheDocument();
   });
+
+  it('in English too, a passed deadline asks for the renewal, then gives the next one', () => {
+    render(<NoticeCalculator locale="en" />);
+    fill('Contract end date', '2026-12-01');
+    fill('Notice period written in the contract', '60');
+
+    expect(screen.getByText('Deadline passed')).toBeInTheDocument();
+    expect(screen.getByText(/The last day to cancel was .*2 October 2026, 54 days ago\./)).toBeInTheDocument();
+
+    fill(/for how many months/, '12');
+
+    expect(screen.getByText(/has passed: the contract has renewed until .*1 December 2027\./)).toBeInTheDocument();
+    expect(screen.getByText(/2 October 2027/)).toBeInTheDocument();
+  });
 });

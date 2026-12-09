@@ -14,7 +14,7 @@ describe('DataPrivacyCard', () => {
     render(<DataPrivacyCard isAdmin />);
 
     expect(screen.getByRole('link', { name: 'Esporta i dati' })).toHaveAttribute('href', '/organization#esportazione');
-    expect(screen.getByRole('link', { name: "Chiudi l'account" })).toHaveAttribute('href', '/organization#cancellazione');
+    expect(screen.getByRole('link', { name: 'Cancella organizzazione' })).toHaveAttribute('href', '/organization#cancellazione');
     expect(screen.queryByText(/gestite manualmente/)).not.toBeInTheDocument();
   });
 

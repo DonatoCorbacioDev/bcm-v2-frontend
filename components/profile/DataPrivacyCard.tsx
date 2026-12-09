@@ -59,12 +59,12 @@ export default function DataPrivacyCard({ isAdmin }: DataPrivacyCardProps) {
               <Button variant="outline" size="sm" asChild>
                 <Link href="/organization#cancellazione" className="text-destructive hover:text-destructive">
                   <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Chiudi l&apos;account
+                  Cancella organizzazione
                 </Link>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Esportazione e chiusura riguardano tutta l&apos;organizzazione e si fanno dalla pagina Organizzazione.
+              Esportazione e cancellazione riguardano tutta l&apos;organizzazione e si fanno dalla pagina Organizzazione.
             </p>
           </>
         ) : (

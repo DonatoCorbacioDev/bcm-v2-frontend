@@ -4,9 +4,9 @@
  */
 import Link from "next/link";
 import { NoticeCalculator } from "@/components/notice-calculator/NoticeCalculator";
-import { CALCULATOR_COPY, type Locale } from "@/components/landing/copy";
+import { CALCULATOR_COPY, CALCULATOR_HREF, type Locale } from "@/components/landing/copy";
 
-/** The free cancellation calculator on the homepage; its own page is /calcolo-disdetta. */
+/** The free cancellation calculator on the homepage, in the page's language; its own page is /calcolo-disdetta (/en/notice-calculator). */
 export function CalculatorSection({ locale = "it" }: { readonly locale?: Locale }) {
   const t = CALCULATOR_COPY[locale];
   return (
@@ -18,15 +18,14 @@ export function CalculatorSection({ locale = "it" }: { readonly locale?: Locale 
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             {t.before}
-            <Link href="/calcolo-disdetta" hrefLang="it" className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={CALCULATOR_HREF[locale]} className="font-medium text-primary underline-offset-4 hover:underline">
               {t.link}
             </Link>
             {t.after}
           </p>
         </div>
-        {/* The calculator is in Italian on every page. */}
-        <div lang="it" className="mt-10 rounded-xl border border-border bg-card p-6 md:p-8">
-          <NoticeCalculator idPrefix="home" />
+        <div className="mt-10 rounded-xl border border-border bg-card p-6 md:p-8">
+          <NoticeCalculator idPrefix="home" locale={locale} />
         </div>
       </div>
     </section>

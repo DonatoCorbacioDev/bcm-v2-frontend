@@ -92,4 +92,22 @@ describe('NoticeCalculator', () => {
 
     expect(submit.defaultPrevented).toBe(true);
   });
+
+  it('speaks English on the English pages: labels, date, days left, errors, and says the demo is in Italian', () => {
+    render(<NoticeCalculator locale="en" />);
+    expect(screen.getByText(/the last day to cancel appears here/)).toBeInTheDocument();
+
+    fill('Contract end date', '2027-03-15');
+    fill('Notice period written in the contract', '90');
+
+    expect(screen.getByText(/Tuesday,? 15 December 2026/)).toBeInTheDocument();
+    expect(screen.getByText('in 20 days')).toBeInTheDocument();
+    expect(screen.getByText('reach')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Try the demo' })).toHaveAttribute('href', '/demo');
+    expect(screen.getByText('The demo app is in Italian.')).toBeInTheDocument();
+    expect(screen.queryByText(/dicembre|giorni/)).not.toBeInTheDocument();
+
+    fill('Notice period written in the contract', '0');
+    expect(screen.getByText('Enter the notice period: a whole number of days or months.')).toBeInTheDocument();
+  });
 });

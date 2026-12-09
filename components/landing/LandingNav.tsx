@@ -11,7 +11,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { LogoMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
-import { BUILT_HREF, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
+import { BUILT_HREF, CALCULATOR_HREF, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
 
 interface LandingNavProps {
   readonly locale?: Locale;
@@ -31,7 +31,7 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
   const navLinks = [
     // "<home>#…" so the links also work from the other public pages.
     { href: `${home}#features`, label: t.features },
-    { href: "/calcolo-disdetta", label: t.calculator },
+    { href: CALCULATOR_HREF[locale], label: t.calculator },
     { href: `${home}#pricing`, label: t.pricing },
     { href: BUILT_HREF[locale], label: t.built },
   ];

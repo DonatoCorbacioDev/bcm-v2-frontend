@@ -13,6 +13,7 @@ export type Locale = "it" | "en";
 
 export const HOME_HREF: Record<Locale, string> = { it: "/", en: "/en" };
 export const BUILT_HREF: Record<Locale, string> = { it: "/come-e-fatto", en: "/en/how-its-built" };
+export const CALCULATOR_HREF: Record<Locale, string> = { it: "/calcolo-disdetta", en: "/en/notice-calculator" };
 
 export const NAV_COPY = {
   it: {
@@ -186,7 +187,7 @@ export const CALCULATOR_COPY = {
   },
   en: {
     title: "Try the calculation on one of your contracts",
-    before: "One contract at a time, no sign-up. The calculator is in Italian; it also has its own ",
+    before: "One contract at a time, no sign-up. It also has its own ",
     link: "page",
     after: ".",
   },

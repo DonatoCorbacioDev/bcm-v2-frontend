@@ -16,14 +16,17 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/calcolo-disdetta" },
+  alternates: {
+    canonical: "/calcolo-disdetta",
+    languages: { it: "/calcolo-disdetta", en: "/en/notice-calculator", "x-default": "/calcolo-disdetta" },
+  },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/calcolo-disdetta", type: "website", siteName: "BCM", locale: "it_IT" },
 };
 
 export default function CalcoloDisdettaPage() {
   return (
     <div className={`${displayFont.variable} flex min-h-screen flex-col bg-background text-foreground`}>
-      <LandingNav />
+      <LandingNav otherLanguageHref="/en/notice-calculator" />
       <main className="flex-1">
         <section className="pb-16 pt-12 md:pb-20 md:pt-16">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
@@ -74,7 +77,7 @@ export default function CalcoloDisdettaPage() {
           </p>
         </section>
       </main>
-      <LandingFooter headingLevel="h3" />
+      <LandingFooter headingLevel="h3" otherLanguageHref="/en/notice-calculator" />
     </div>
   );
 }

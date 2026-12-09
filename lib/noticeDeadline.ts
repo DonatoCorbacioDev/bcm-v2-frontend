@@ -93,16 +93,34 @@ function deadlineFor(endDate: string, notice: number, unit: NoticeUnit): string 
   return unit === "months" ? addMonths(endDate, -notice) : addDays(endDate, -notice);
 }
 
-/** Why the input cannot be computed, in the user's words, or null when it can. */
-export function validateNotice(input: Omit<NoticeInput, "today">): string | null {
-  if (!parse(input.endDate)) return "Inserisci la data di scadenza del contratto.";
-  if (!Number.isInteger(input.notice) || input.notice < 1) return "Inserisci il preavviso: un numero intero di giorni o mesi.";
+const MESSAGES = {
+  it: {
+    endDate: "Inserisci la data di scadenza del contratto.",
+    notice: "Inserisci il preavviso: un numero intero di giorni o mesi.",
+    maxDays: "Il preavviso può essere al massimo di 3650 giorni.",
+    maxMonths: "Il preavviso può essere al massimo di 120 mesi.",
+    renewal: "La durata del rinnovo deve essere tra 1 e 120 mesi.",
+  },
+  en: {
+    endDate: "Enter the contract's end date.",
+    notice: "Enter the notice period: a whole number of days or months.",
+    maxDays: "The notice period can be at most 3650 days.",
+    maxMonths: "The notice period can be at most 120 months.",
+    renewal: "The renewal term must be between 1 and 120 months.",
+  },
+} as const;
+
+/** Why the input cannot be computed, in the user's words (Italian or English), or null when it can. */
+export function validateNotice(input: Omit<NoticeInput, "today">, locale: "it" | "en" = "it"): string | null {
+  const m = MESSAGES[locale];
+  if (!parse(input.endDate)) return m.endDate;
+  if (!Number.isInteger(input.notice) || input.notice < 1) return m.notice;
   if (input.notice > MAX_NOTICE[input.unit]) {
-    return input.unit === "days" ? "Il preavviso può essere al massimo di 3650 giorni." : "Il preavviso può essere al massimo di 120 mesi.";
+    return input.unit === "days" ? m.maxDays : m.maxMonths;
   }
   const r = input.renewalMonths;
   if (r != null && (!Number.isInteger(r) || r < 1 || r > MAX_RENEWAL_MONTHS)) {
-    return "La durata del rinnovo deve essere tra 1 e 120 mesi.";
+    return m.renewal;
   }
   return null;
 }

@@ -7,7 +7,7 @@
 import Link from "next/link";
 import Logo from "@/components/layout/Logo";
 import { useAuthStore } from "@/store/authStore";
-import { BUILT_HREF, FOOTER_COPY, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
+import { BUILT_HREF, CALCULATOR_HREF, FOOTER_COPY, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
 
 interface LandingFooterProps {
   /** The homepage's last heading before the footer is h3 (Pricing plan
@@ -58,7 +58,7 @@ export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguag
                 // "<home>#…" so the links also work from the legal pages and the calculator.
                 { href: `${home}#features`, label: nav.features },
                 { href: `${home}#how-it-works`, label: t.howItWorks },
-                { href: "/calcolo-disdetta", label: nav.calculator },
+                { href: CALCULATOR_HREF[locale], label: nav.calculator },
                 { href: `${home}#pricing`, label: nav.pricing },
                 { href: BUILT_HREF[locale], label: nav.built },
               ].map((link) => (

@@ -119,8 +119,9 @@ export interface Contract {
   counterpartyId: string;
   counterparty?: Counterparty;
   contractNumber: string;
-  wbsCode: string;
-  projectName: string;
+  // Optional: the API sends null for a contract saved without them.
+  wbsCode: string | null;
+  projectName: string | null;
   areaId: string;
   managerId: string;
   managerName: string;

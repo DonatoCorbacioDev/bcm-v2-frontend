@@ -146,7 +146,7 @@ function NextDeadline({ contract: c }: { readonly contract: Contract }) {
 const SORT_VALUE: Record<SortableColumn, (c: Contract) => string> = {
   contractNumber: (c) => c.contractNumber,
   counterpartyName: (c) => c.counterparty?.name ?? "",
-  projectName: (c) => c.projectName,
+  projectName: (c) => c.projectName ?? "",
   managerName: (c) => c.managerName,
   status: (c) => c.status,
   nextDeadline: deadlineSortValue,

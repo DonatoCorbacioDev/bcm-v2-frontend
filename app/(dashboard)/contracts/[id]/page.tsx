@@ -280,8 +280,8 @@ export default function ContractDetailPage() {
     mutationFn: (c: Contract) => contractsService.update(c.id, {
       counterpartyId: c.counterpartyId,
       contractNumber: c.contractNumber,
-      wbsCode: c.wbsCode,
-      projectName: c.projectName,
+      wbsCode: c.wbsCode ?? undefined,
+      projectName: c.projectName ?? undefined,
       startDate: c.startDate,
       endDate: c.endDate,
       status: c.status,

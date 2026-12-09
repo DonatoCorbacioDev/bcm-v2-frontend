@@ -142,8 +142,9 @@ function ContractFormFields({
       ? {
           counterpartyId: contract.counterpartyId,
           contractNumber: contract.contractNumber,
-          wbsCode: contract.wbsCode,
-          projectName: contract.projectName,
+          // Saved without them, the API sends null; the inputs hold text.
+          wbsCode: contract.wbsCode ?? "",
+          projectName: contract.projectName ?? "",
           startDate: contract.startDate,
           endDate: contract.endDate,
           status: contract.status,

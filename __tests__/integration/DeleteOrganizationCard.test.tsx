@@ -19,6 +19,7 @@ jest.mock('sonner', () => ({
 import { toast } from 'sonner';
 import { organizationService } from '@/services/organization.service';
 import { DeleteOrganizationCard } from '@/components/organization/DeleteOrganizationCard';
+import { useAuthStore } from '@/store/authStore';
 
 const service = organizationService as jest.Mocked<typeof organizationService>;
 
@@ -280,5 +281,19 @@ describe('DeleteOrganizationCard — errors without a message', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Invia il codice' }));
     await waitFor(() => expect(service.requestDeletion).toHaveBeenCalledTimes(2));
     expect(screen.getByRole('alert')).toHaveTextContent('Richiesta non riuscita, riprova più tardi');
+  });
+
+  it('the demo administrator, who only looks, is told at once instead of asked for a password', () => {
+    useAuthStore.setState({ user: { username: 'demo-admin' } as never });
+    try {
+      renderCard();
+      expect(screen.getByText(/Nella demo non si può cancellare l'organizzazione/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Cancella organizzazione' })).toBeDisabled();
+      expect(screen.getByRole('link', { name: 'Crea un account gratuito' })).toHaveAttribute('href', '/register-org');
+      expect(screen.queryByLabelText('La tua password')).not.toBeInTheDocument();
+      expect(service.requestDeletion).not.toHaveBeenCalled();
+    } finally {
+      useAuthStore.setState({ user: null });
+    }
   });
 });

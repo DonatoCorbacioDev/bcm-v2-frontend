@@ -11,6 +11,9 @@ import { isAxiosError } from "axios";
 import { AlertTriangle } from "lucide-react";
 import { organizationService, type DeletionCodeSent } from "@/services/organization.service";
 import { formatDeletionDate } from "@/lib/deletionDate";
+import { isDemoAdmin } from "@/lib/demo";
+import { useAuthStore } from "@/store/authStore";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,6 +118,7 @@ function ResendCode({ resendIn, sending, onResend }: ResendCodeProps) {
  * then, from this same card.
  */
 export function DeleteOrganizationCard({ organizationName, deletionScheduledFor }: DeleteOrganizationCardProps) {
+  const readOnlyDemo = useAuthStore((state) => isDemoAdmin(state.user?.username));
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -188,6 +192,35 @@ export function DeleteOrganizationCard({ organizationName, deletionScheduledFor 
         cancelling={cancelMutation.isPending}
         onCancel={() => cancelMutation.mutate()}
       />
+    );
+  }
+
+  // The demo's administrator only looks (PublicDemoGuard refuses the request):
+  // say so here, rather than asking for a password, the name and a code first.
+  if (readOnlyDemo) {
+    return (
+      <Card id="cancellazione" className="border-destructive/40">
+        <CardHeader>
+          <CardTitle className="text-destructive">Zona pericolosa</CardTitle>
+          <CardDescription>Cancella l&apos;organizzazione e tutti i suoi dati.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Nella demo non si può cancellare l&apos;organizzazione. In un account vero servono la password, il nome
+            dell&apos;azienda e un codice via email, e la cancellazione avviene 30 giorni dopo la conferma: fino ad
+            allora si può annullare ed esportare i dati.{" "}
+            <Link href="/register-org" className="font-medium text-primary underline-offset-4 hover:underline">
+              Crea un account gratuito
+            </Link>{" "}
+            per provarla.
+          </p>
+          <div className="flex justify-end">
+            <Button variant="destructive" disabled>
+              Cancella organizzazione
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 

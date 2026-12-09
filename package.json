@@ -54,7 +54,7 @@
     "eslint-config-next": "16.1.1",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.4.2",
-    "jest-environment-jsdom": "^30.4.1",
+    "jest-environment-jsdom": "^30.5.2",
     "msw": "^2.15.0",
     "tailwindcss": "^4.3.3",
     "ts-jest": "^29.4.11",

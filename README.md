@@ -109,7 +109,7 @@ e2e/            Playwright, including automated accessibility checks
 
 | | |
 |---|---|
-| **Tests** | 1,900+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
+| **Tests** | 2,000+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
 | **End-to-end and accessibility** | Playwright with axe on every main page against a mocked API, plus keyboard checks of dialogs and the phone menu (`npm run test:e2e`); every page is compiled once before the tests, so a slow first compile can't fail a test |
 | **Types and lint** | `npm run typecheck`, `npm run lint`, both clean |
 

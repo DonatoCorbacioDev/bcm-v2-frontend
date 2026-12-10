@@ -6,10 +6,10 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/Tests-1%2C900%2B-success)](#-quality)
+[![Tests](https://img.shields.io/badge/Tests-2%2C000%2B-success)](#-quality)
 [![License](https://img.shields.io/badge/License-Custom-blue)](./LICENSE)
 
-**Live demo:** [bcm.donatocorbacio.dev](https://bcm.donatocorbacio.dev) — click **Prova la demo**, no sign-up (or log in with `demo` / `BcmDemo#2026`).
+**Live demo:** [bcm.donatocorbacio.dev](https://bcm.donatocorbacio.dev) — click **Prova la demo**, no sign-up (or log in with `demo` / `BcmDemo#2026`). From the demo banner you can also look at it as the administrator, read-only.
 **Author:** Donato Corbacio · donatocorbacio92@gmail.com · [LinkedIn](https://www.linkedin.com/in/donato-corbacio/)
 
 ---
@@ -47,8 +47,10 @@
 - **Invoices** — FatturaPA upload, match status, payment method (bank transfer, RiBa, direct debit…), SEPA file generation for what is paid by transfer
 - **Counterparties** — customers and suppliers, verified IBAN, address filled in from the supplier's invoices
 - **First-run setup** — business area, managers and first counterparty, so the first contract can be created right away
-- **Account** — two-factor login, calendar feed of deadlines, data export and account deletion
+- **Account** — two-factor login (required for administrators), calendar feed of deadlines, data export; deleting the organization asks for the password, its name and a code by email, and can be cancelled for 30 days
 - **Renewal terms read from the PDF** — "Leggi rinnovo e scadenze dal PDF" on a contract: tacit renewal, notice and renewal length proposed with the sentence they come from, applied only when the user confirms (how it works: [backend README](https://github.com/DonatoCorbacioDev/bcm-v2-backend#reading-renewal-terms-with-ai-and-what-is-switched-off))
+
+**The public site** is in English and Italian (`/` and `/en`, with `hreflang` both ways): landing page, how it's built, privacy and AI transparency pages, and a free **notice calculator** (`/calcolo-disdetta`, `/en/notice-calculator`) that gives the last day to cancel a tacit renewal without an account. The app itself is in Italian, for Italian companies; the legal pages stay in Italian, the language they are binding in.
 
 Features that aren't reliable yet (semantic search, the other document AI, the old analytics dashboard) are behind flags and off: see [Configuration](#-configuration).
 
@@ -108,7 +110,7 @@ e2e/            Playwright, including automated accessibility checks
 | | |
 |---|---|
 | **Tests** | 1,900+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
-| **End-to-end and accessibility** | Playwright with axe on the main pages (`npm run test:e2e`) |
+| **End-to-end and accessibility** | Playwright with axe on every main page against a mocked API, plus keyboard checks of dialogs and the phone menu (`npm run test:e2e`); every page is compiled once before the tests, so a slow first compile can't fail a test |
 | **Types and lint** | `npm run typecheck`, `npm run lint`, both clean |
 
 Numbers change with every commit: the commands are the source of truth.

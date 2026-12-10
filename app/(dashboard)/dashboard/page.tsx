@@ -96,7 +96,9 @@ export default function DashboardPage() {
         {isAdmin && user?.id && <FirstSteps userId={String(user.id)} name={name ?? ""} />}
         <HomeNow items={attention.items} />
         <DeadlineRunway items={attention.items} windowDays={windowDays} today={new Date()} />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Two columns only when there is a second card: a manager has no costs card, and
+            the invoices alone at half width left an empty half on wide screens. */}
+        <div className={`grid grid-cols-1 gap-4 ${isAdmin ? "lg:grid-cols-2" : ""}`}>
           <HomeInvoices items={attention.items} />
           {isAdmin && <HomeCostsCard />}
         </div>

@@ -30,7 +30,7 @@ const item = (overrides: Partial<HomeAttentionItem>): HomeAttentionItem => ({
   contractId: uid(1),
   contractNumber: 'NRT-2024-004',
   counterpartyName: 'Vertice Legal S.r.l.',
-  projectName: 'Audit di Conformità',
+  projectName: 'Audit di conformità',
   dueDate: '2026-11-16',
   daysLeft: 12,
   managerName: 'Marco Bellini',
@@ -85,6 +85,8 @@ describe('Home', () => {
     const invoices = within(screen.getByRole('region', { name: /Fatture da abbinare/ }));
     expect(invoices.getByText('2026/118')).toBeInTheDocument();
     expect(invoices.getByRole('link', { name: 'Abbina' })).toHaveAttribute('href', `/contracts/${uid(7)}?tab=invoices`);
+    // A manager has no costs card: the invoices take the whole width, not half of it.
+    expect(screen.getByRole('region', { name: /Fatture da abbinare/ }).parentElement).not.toHaveClass('lg:grid-cols-2');
   });
 
   it('says it all in one sentence at the top', () => {

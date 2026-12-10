@@ -7,7 +7,7 @@ import type { Contract } from '@/types';
 
 const contracts = [
   { id: 'a', counterpartyId: 'x', contractNumber: 'NRT-123', projectName: 'Licenza software gestionale', status: 'ACTIVE', autoRenew: true, noticeDeadline: '2026-12-01', endDate: '2027-01-30' },
-  { id: 'b', counterpartyId: 'x', contractNumber: 'NRT-104', projectName: 'Audit di Conformità', status: 'ACTIVE', endDate: '2026-12-07' },
+  { id: 'b', counterpartyId: 'x', contractNumber: 'NRT-104', projectName: 'Audit di conformità', status: 'ACTIVE', endDate: '2026-12-07' },
 ] as Contract[];
 
 const searchPaged = jest.fn();

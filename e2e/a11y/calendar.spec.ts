@@ -12,7 +12,7 @@ function dayThisMonth(day: number): string {
 const contracts = [
   { id: "c1", counterpartyId: "p1", counterparty: { name: "Gestio Software S.r.l." }, contractNumber: "NRT-123", projectName: "Licenza software gestionale",
     startDate: "2025-01-01", endDate: dayThisMonth(28), status: "ACTIVE", autoRenew: true, noticeDeadline: dayThisMonth(3) },
-  { id: "c2", counterpartyId: "p2", counterparty: { name: "Vertice Legal S.r.l." }, contractNumber: "NRT-104", projectName: "Audit di Conformità",
+  { id: "c2", counterpartyId: "p2", counterparty: { name: "Vertice Legal S.r.l." }, contractNumber: "NRT-104", projectName: "Audit di conformità",
     startDate: "2025-03-01", endDate: dayThisMonth(12), status: "ACTIVE" },
   { id: "c3", counterpartyId: "p3", counterparty: { name: "Aurora Servizi S.r.l." }, contractNumber: "NRT-124", projectName: "Pulizia uffici",
     startDate: "2025-03-01", endDate: dayThisMonth(12), status: "ACTIVE" },

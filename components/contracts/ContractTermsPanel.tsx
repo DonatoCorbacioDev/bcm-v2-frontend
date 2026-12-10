@@ -183,7 +183,7 @@ function AiTermsPanel({ result, isAdmin, onApply, contract, onRetry, isRetrying 
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             I valori li propone un&apos;intelligenza artificiale che gira sul server di BCM, solo dove concorda con
-            le regole fisse. Il documento non esce dal server. Controlla sempre la frase: decidi tu.
+            le regole fisse. Il documento non viene inviato a servizi di AI esterni. Controlla sempre la frase: decidi tu.
           </p>
         </div>
         {isAdmin && result.terms.length > 0 && (

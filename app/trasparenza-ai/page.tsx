@@ -90,7 +90,8 @@ export default function TrasparenzaAiPage() {
           diversi da quelli provati potrebbe sbagliare in modi nuovi: controlla sempre la frase.
         </p>
         <p className="mt-3">
-          <strong>Dati.</strong> Il testo del documento non esce dal server di BCM. Della lettura vengono conservati
+          <strong>Dati.</strong> Il testo del documento viene letto sul server di BCM e non viene inviato a servizi di
+          intelligenza artificiale esterni. Della lettura vengono conservati
           solo i valori verificati e le brevi frasi citate, cancellati insieme al documento. Nell&apos;esportazione
           dei dati dell&apos;organizzazione le letture sono in un file a parte, segnate come proposte dell&apos;AI;
           chi ha confermato un valore e quando risulta dalla cronologia del contratto.

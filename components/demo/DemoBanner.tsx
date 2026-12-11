@@ -28,7 +28,7 @@ export function DemoBanner() {
           : "Stai usando la demo come responsabile: i dati sono di un'azienda di esempio e si azzerano ogni notte."}
       </span>
       <Link href={admin ? "/demo" : "/demo?as=admin"} className={LINK}>
-        {admin ? "Torna al responsabile" : "Guarda come amministratore"}
+        {admin ? "Torna al responsabile" : "Guarda come amministratore, con costi e budget dell'anno"}
       </Link>
       <Link href="/register-org" className={LINK}>
         Crea il tuo account gratuito

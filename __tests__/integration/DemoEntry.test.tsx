@@ -98,7 +98,7 @@ describe('demo entry', () => {
     const { unmount } = render(<DemoBanner />);
     expect(screen.getByText(/Stai usando la demo/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Crea il tuo account gratuito' })).toHaveAttribute('href', '/register-org');
-    expect(screen.getByRole('link', { name: 'Guarda come amministratore' })).toHaveAttribute('href', '/demo?as=admin');
+    expect(screen.getByRole('link', { name: "Guarda come amministratore, con costi e budget dell'anno" })).toHaveAttribute('href', '/demo?as=admin');
     unmount();
 
     store.mockImplementation((selector) => selector({ user: { username: 'demo-admin' } }));

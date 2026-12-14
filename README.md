@@ -111,6 +111,7 @@ e2e/            Playwright, including automated accessibility checks
 |---|---|
 | **Tests** | 2,000+ with Jest and Testing Library (`npm test`), pages and forms tested the way a user uses them |
 | **End-to-end and accessibility** | Playwright with axe on every main page against a mocked API, plus keyboard checks of dialogs and the phone menu (`npm run test:e2e`); every page is compiled once before the tests, so a slow first compile can't fail a test |
+| **Mutation testing** | StrykerJS on the date and money logic: notice deadlines, the contract calendar, the cancellation letter, costs against budget. 510/510 mutants killed; run by hand (`npm run test:mutation`, report in `reports/mutation/`) |
 | **Types and lint** | `npm run typecheck`, `npm run lint`, both clean |
 
 Numbers change with every commit: the commands are the source of truth.

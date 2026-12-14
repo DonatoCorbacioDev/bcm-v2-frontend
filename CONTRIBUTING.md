@@ -561,15 +561,29 @@ npm run lint --fix
 npm run build
 ```
 
-### Future: Unit Tests (Planned)
+### Automated Tests
 
 ```bash
-# Run tests (when implemented)
+# Unit and integration tests (Jest + Testing Library)
 npm test
 
 # Coverage report
-npm test --coverage
+npm run test:coverage
+
+# End-to-end and accessibility (Playwright + axe, mocked API)
+npm run test:e2e
+
+# Mutation testing (StrykerJS) on the files listed in stryker.config.json
+npm run test:mutation
 ```
+
+If a change touches the structure of a page, run `npm run test:e2e` before committing:
+the accessibility checks run there, not in `npm test`.
+
+Mutation testing changes the code (a `<` into `<=`, a `+` into `-`) and runs the tests
+again: a change no test notices is a gap. It covers `lib/noticeDeadline.ts`,
+`lib/contractCalendar.ts`, `lib/cancellationLetter.ts` and `lib/costsOverview.ts`; when you
+change one of them, run it and keep every mutant killed.
 
 ---
 

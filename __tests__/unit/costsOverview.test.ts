@@ -177,3 +177,134 @@ describe("costsCsv: the category column", () => {
     expect(costsCsv([value(4, 10, { typeName: "Affitto" })], 2026, "COST").split("\r\n")[1]).toBe('04/2026;"Ferri";"IT";"Affitto";10,00');
   });
 });
+
+// Found by mutation testing (StrykerJS): numbers the page shows that no test checked yet.
+describe("buildCostsOverview: what each table really adds up", () => {
+  it("leaves out the values and budgets of another year or the other category", () => {
+    const o = buildCostsOverview(
+      [value(1, 1000), value(1, 7777, { year: 2025 })],
+      [budget(12000), { ...budget(5000), year: 2025 }, { ...budget(3000), category: "REVENUE" }],
+      2026,
+      "COST",
+      june30,
+    );
+    expect(o.toDate).toBe(1000);
+    expect(o.budget).toBe(12000);
+    expect(o.areas).toEqual([{ areaName: "IT", toDate: 1000, yearForecast: 1000, budget: 12000 }]);
+  });
+
+  it("per area: up to today (this month included) and the whole year, most spent so far first", () => {
+    const o = buildCostsOverview(
+      [
+        value(6, 1000), value(9, 2000),
+        value(2, 3000, { areaName: "Vendite" }), value(10, 500, { areaName: "Vendite" }),
+        value(1, 100, { areaName: undefined }), value(12, 50, { areaName: undefined }),
+      ],
+      [],
+      2026,
+      "COST",
+      june30,
+    );
+    expect(o.areas.map((a) => [a.areaName, a.toDate, a.yearForecast])).toEqual([
+      ["Vendite", 3000, 3500],
+      ["IT", 1000, 3000],
+      ["Senza reparto", 100, 150],
+    ]);
+  });
+
+  it("the costliest contracts: each one's months added up, the five highest, unnamed ones as 'Contratto'", () => {
+    const o = buildCostsOverview(
+      [
+        value(1, 100), value(2, 250),
+        value(1, 300, { contractId: "c2", customerName: "B" }),
+        value(1, 200, { contractId: "c3", customerName: "C" }),
+        value(1, 150, { contractId: "c4", customerName: "D" }),
+        value(1, 400, { contractId: "c5", customerName: undefined, areaName: undefined }),
+        value(1, 50, { contractId: "c6", customerName: "F" }),
+      ],
+      [],
+      2026,
+      "COST",
+      june30,
+    );
+    expect(o.topContracts).toEqual([
+      { contractId: "c5", name: "Contratto", areaName: "", yearTotal: 400 },
+      { contractId: "c1", name: "Ferri", areaName: "IT", yearTotal: 350 },
+      { contractId: "c2", name: "B", areaName: "IT", yearTotal: 300 },
+      { contractId: "c3", name: "C", areaName: "IT", yearTotal: 200 },
+      { contractId: "c4", name: "D", areaName: "IT", yearTotal: 150 },
+    ]);
+  });
+
+  it("labels the months in Italian, January to December", () => {
+    const o = buildCostsOverview([], [], 2026, "COST", june30);
+    expect(o.months.map((m) => m.label)).toEqual(["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]);
+  });
+});
+
+describe("budgetHeadline: exactly on the budget", () => {
+  const e = (n: number) => `${n} €`;
+  const now = new Date(2026, 10, 30);
+
+  it("costs: a closed year that used the whole budget is in line", () => {
+    expect(budgetHeadline({ toDate: 20000, yearForecast: 20000, budget: 20000 }, "COST", 2025, now, e)).toEqual({
+      tone: "ok", lead: "Nel 2025 i contratti prevedevano 20000 € di costi: 0 € meno del budget.", detail: null,
+    });
+  });
+
+  it("costs: the budget used up today is not over it", () => {
+    expect(budgetHeadline({ toDate: 20000, yearForecast: 20000, budget: 20000 }, "COST", 2026, now, e)).toEqual({
+      tone: "ok", lead: "Ti restano 0 € di budget per il 2026.", detail: null,
+    });
+  });
+
+  it("costs: contracts that will use exactly what is left leave 0 free, still in line", () => {
+    expect(budgetHeadline({ toDate: 8000, yearForecast: 20000, budget: 20000 }, "COST", 2026, now, e)).toEqual({
+      tone: "ok",
+      lead: "Ti restano 12000 € di budget per il 2026.",
+      detail: "I contratti ne useranno altri 12000 € entro dicembre: 0 € sono liberi.",
+    });
+  });
+
+  it("revenues: a closed year exactly on the target", () => {
+    expect(budgetHeadline({ toDate: 50000, yearForecast: 50000, budget: 50000 }, "REVENUE", 2025, now, e)).toEqual({
+      tone: "ok", lead: "Nel 2025 i contratti prevedevano 50000 € di ricavi: 0 € oltre l'obiettivo.", detail: null,
+    });
+  });
+
+  it("revenues: the target reached today, to the euro", () => {
+    expect(budgetHeadline({ toDate: 50000, yearForecast: 50000, budget: 50000 }, "REVENUE", 2026, now, e)).toEqual({
+      tone: "ok", lead: "Le rate dei contratti fino a oggi raggiungono già l'obiettivo del 2026, con 0 € in più.", detail: null,
+    });
+  });
+
+  it("revenues: contracts that cover the target exactly", () => {
+    expect(budgetHeadline({ toDate: 30000, yearForecast: 50000, budget: 50000 }, "REVENUE", 2026, now, e)).toEqual({
+      tone: "ok",
+      lead: "Mancano 20000 € all'obiettivo del 2026.",
+      detail: "I contratti con i clienti ne porteranno 20000 € entro dicembre: l'obiettivo è coperto.",
+    });
+  });
+});
+
+describe("costsCsv: the header", () => {
+  it("names the columns on the first line", () => {
+    expect(costsCsv([], 2026, "COST")).toBe("Mese;Controparte;Reparto;Categoria;Importo (IVA esclusa)");
+  });
+});
+
+describe("costsCsv: only this year's rows of this category, and quotes inside a name", () => {
+  it("leaves out another year and the other category", () => {
+    const csv = costsCsv(
+      [value(1, 10), value(1, 20, { year: 2025 }), value(1, 30, { category: "REVENUE" })],
+      2026,
+      "COST",
+    );
+    expect(csv.split("\r\n").slice(1)).toEqual(['01/2026;"Ferri";"IT";"";10,00']);
+  });
+
+  it("doubles a quote inside a cell, as Excel expects", () => {
+    const csv = costsCsv([value(1, 10, { customerName: 'Bar "Da Mario"' })], 2026, "COST");
+    expect(csv.split("\r\n")[1]).toBe('01/2026;"Bar ""Da Mario""";"IT";"";10,00');
+  });
+});

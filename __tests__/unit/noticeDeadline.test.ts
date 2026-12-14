@@ -99,3 +99,44 @@ describe('computeNoticeDeadline: a contract renewed for longer than the calculat
     expect(r.renewed).toBeNull();
   });
 });
+
+// Found by mutation testing (StrykerJS): limits and malformed input no test checked yet.
+describe('validateNotice: the exact limits', () => {
+  const base = { endDate: '2027-03-15', notice: 30, unit: 'days' as const };
+
+  it('refuses a date with extra characters around it, or one that does not exist', () => {
+    for (const endDate of ['x2027-03-15', '2027-03-15x', '2027-02-30', '0099-01-01']) {
+      expect(validateNotice({ ...base, endDate })).toBe('Inserisci la data di scadenza del contratto.');
+    }
+  });
+
+  it('accepts the longest notice allowed, and refuses one day or month more', () => {
+    expect(validateNotice({ ...base, notice: 3650 })).toBeNull();
+    expect(validateNotice({ ...base, notice: 3651 })).toBe('Il preavviso può essere al massimo di 3650 giorni.');
+    expect(validateNotice({ ...base, unit: 'months', notice: 120 })).toBeNull();
+    expect(validateNotice({ ...base, unit: 'months', notice: 121 })).toBe('Il preavviso può essere al massimo di 120 mesi.');
+  });
+
+  it('accepts a renewal from 1 to 120 whole months', () => {
+    expect(validateNotice({ ...base, renewalMonths: 1 })).toBeNull();
+    expect(validateNotice({ ...base, renewalMonths: 120 })).toBeNull();
+    for (const renewalMonths of [0, 121, 1.5]) {
+      expect(validateNotice({ ...base, renewalMonths })).toBe('La durata del rinnovo deve essere tra 1 e 120 mesi.');
+    }
+  });
+});
+
+describe('computeNoticeDeadline: a renewal whose deadline is today', () => {
+  it('is still open, with 0 days left', () => {
+    const r = computeNoticeDeadline({ endDate: '2026-11-01', notice: 10, unit: 'days', renewalMonths: 12, today: '2027-10-22' });
+    expect(r.renewed).toEqual({ endDate: '2027-11-01', deadline: '2027-10-22', daysLeft: 0, weekend: false });
+    expect(r.passed).toBe(false);
+  });
+
+  it('looks ahead up to the thousandth renewal, that one included', () => {
+    // Monthly renewals from January 1930: the 1000th ends on 15 May 2013, its deadline is the day before.
+    const r = computeNoticeDeadline({ endDate: '1930-01-15', notice: 1, unit: 'days', renewalMonths: 1, today: '2013-05-14' });
+    expect(r.renewed?.deadline).toBe('2013-05-14');
+    expect(r.passed).toBe(false);
+  });
+});

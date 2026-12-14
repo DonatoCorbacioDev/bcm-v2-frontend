@@ -58,3 +58,15 @@ describe('contractCalendarEntries: names and order', () => {
     expect(entries.map((e) => `${e.contractNumber} ${e.name}`)).toEqual(['NRT-1 NRT-1', 'NRT-9 Rossi']);
   });
 });
+
+// Found by mutation testing (StrykerJS): dates that arrive with a time attached.
+describe('contractCalendarEntries: dates with a time', () => {
+  it('keeps only the day', () => {
+    const entries = contractCalendarEntries([
+      contract({ id: 'a', contractNumber: 'NRT-2', autoRenew: true, noticeDeadline: '2026-12-01T00:00:00', endDate: '2027-01-30T00:00:00' }),
+      contract({ id: 'b', contractNumber: 'NRT-3', endDate: '2026-12-07T00:00:00' }),
+    ]);
+
+    expect(entries.map((e) => e.date)).toEqual(['2026-12-01', '2026-12-07', '2027-01-30']);
+  });
+});

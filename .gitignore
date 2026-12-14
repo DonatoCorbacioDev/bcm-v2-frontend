@@ -49,3 +49,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Mutation testing (StrykerJS)
+.stryker-tmp/
+reports/mutation/

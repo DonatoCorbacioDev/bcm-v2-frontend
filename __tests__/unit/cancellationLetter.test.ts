@@ -49,3 +49,31 @@ describe('cancellationLetter without a project name', () => {
     expect(body).toContain('contratto n. NRT-123, in scadenza');
   });
 });
+
+// Found by mutation testing (StrykerJS): the letter's exact layout and the spaces around a name.
+describe('cancellationLetter: the whole letter', () => {
+  it('reads paragraph by paragraph, with names trimmed of stray spaces', () => {
+    const { body } = cancellationLetter(contract, '  Nortiva Solutions S.r.l. ', ' Marco Bellini  ');
+
+    expect(body).toBe([
+      'Spett.le Gestio Software S.r.l.,',
+      '',
+      'con la presente Nortiva Solutions S.r.l. comunica la disdetta del contratto n. NRT-123 "Licenza software gestionale", in scadenza il 31 dicembre 2026, così che alla scadenza non si rinnovi tacitamente.',
+      '',
+      'La disdetta è inviata nel rispetto del preavviso di 30 giorni previsto dal contratto.',
+      '',
+      'Vi chiediamo di confermare per iscritto la ricezione della presente.',
+      '',
+      'Distinti saluti,',
+      'Nortiva Solutions S.r.l.',
+      'Marco Bellini, [ruolo]',
+    ].join('\n'));
+  });
+});
+
+describe('cancellationLetter: a name made only of spaces', () => {
+  it('counts as unknown, so the blank to fill in stays', () => {
+    const { body } = cancellationLetter(contract, 'Nortiva Solutions S.r.l.', '   ');
+    expect(body.split('\n').at(-1)).toBe('[nome, cognome e ruolo di chi firma]');
+  });
+});

@@ -18,11 +18,12 @@ const BudgetChart = dynamic(() => import("@/components/landing/BudgetChart").the
 // feature that is hidden or not reliable. Words in copy.ts, both languages.
 const MORE_ICONS = [CalendarDays, FileSpreadsheet, Archive, Landmark];
 
-function Tile({ title, children, visual, className = "" }: {
+// Every tile sets its own width in the grid, so className is required.
+function Tile({ title, children, visual, className }: {
   readonly title: string;
   readonly children: React.ReactNode;
   readonly visual: React.ReactNode;
-  readonly className?: string;
+  readonly className: string;
 }) {
   return (
     <div className={`flex flex-col rounded-xl border border-border bg-card p-6 md:p-8 ${className}`}>

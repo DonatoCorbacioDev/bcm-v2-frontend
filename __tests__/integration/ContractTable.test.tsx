@@ -443,6 +443,25 @@ describe('ContractTable', () => {
     expect(order).toEqual(['N/D', 'Acme Corp']);
   });
 
+  it('sorts a contract with no subject first by subject, as an empty one', async () => {
+    const noSubjectContract: Contract = {
+      ...activeContract,
+      id: uid(8),
+      contractNumber: 'CNT-NOSUBJECT',
+      projectName: null as unknown as string,
+    };
+    (useContractsPaged as jest.Mock).mockReturnValue({
+      data: makePageResponse([activeContract, noSubjectContract]),
+      isLoading: false,
+      isError: false,
+    });
+    render(<ContractTable onEditClick={onEditClick} />, { wrapper: createWrapper() });
+
+    await userEvent.click(screen.getByRole('button', { name: /oggetto/i }));
+    const order = screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[1].textContent);
+    expect(order).toEqual(['CNT-NOSUBJECT', activeContract.contractNumber]);
+  });
+
   it('falls back to the raw status value when it is not a known status', () => {
     const unknownStatusContract = { ...activeContract, status: 'ON_HOLD' as Contract['status'] };
     (useContractsPaged as jest.Mock).mockReturnValue({

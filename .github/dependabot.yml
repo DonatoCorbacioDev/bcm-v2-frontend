@@ -16,6 +16,11 @@ updates:
       # (or its replacement) supports TypeScript 7.
       - dependency-name: "typescript"
         versions: [">=7.0.0"]
+      # eslint-config-next pulls eslint-plugin-react, -import and -jsx-a11y,
+      # whose latest releases still declare eslint up to ^9 only. Revisit
+      # once all three accept ESLint 10.
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
 
   # GitHub Actions used in the workflows under .github/workflows/
   - package-ecosystem: "github-actions"

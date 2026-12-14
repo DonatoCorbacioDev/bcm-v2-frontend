@@ -42,14 +42,12 @@ export function contractCalendarEntries(contracts: readonly Contract[]): Calenda
 export function monthGrid(year: number, month: number): Date[][] {
   const first = new Date(year, month, 1);
   const offset = (first.getDay() + 6) % 7; // Monday = 0
-  const start = new Date(year, month, 1 - offset);
-  const weeks: Date[][] = [];
-  for (let w = 0; w < 6; w++) {
-    const week = Array.from({ length: 7 }, (_, d) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d));
-    if (w > 0 && week[0].getMonth() !== month) break;
-    weeks.push(week);
-  }
-  return weeks;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // Four, five or six weeks: as many as the month's days need, never one of only the next month.
+  const count = Math.ceil((offset + daysInMonth) / 7);
+  return Array.from({ length: count }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => new Date(year, month, 1 - offset + w * 7 + d)),
+  );
 }
 
 export function isoDay(date: Date): string {

@@ -70,3 +70,13 @@ describe('contractCalendarEntries: dates with a time', () => {
     expect(entries.map((e) => e.date)).toEqual(['2026-12-01', '2026-12-07', '2027-01-30']);
   });
 });
+
+describe('monthGrid: a month that needs six weeks', () => {
+  it('March 2026 starts on a Sunday and ends on a Tuesday: 23 Feb to 5 Apr', () => {
+    const weeks = monthGrid(2026, 2);
+
+    expect(weeks).toHaveLength(6);
+    expect(isoDay(weeks[0][0])).toBe('2026-02-23');
+    expect(isoDay(weeks[5][6])).toBe('2026-04-05');
+  });
+});

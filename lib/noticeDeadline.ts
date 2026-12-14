@@ -48,11 +48,13 @@ export const MAX_RENEWAL_MONTHS = 120;
 const DAY_MS = 86_400_000;
 
 function parse(iso: string): Date | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  // Only finds the three numbers: the read-back below rejects anything around them.
+  const m = /(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!m) return null;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const date = new Date(Date.UTC(y, mo - 1, d));
-  return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d ? date : null;
+  const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  // An impossible day (30 February) rolls into the next month, and years 0-99
+  // land in 1900-1999: either way the date no longer reads back the same.
+  return format(date) === iso ? date : null;
 }
 
 function format(date: Date): string {

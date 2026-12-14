@@ -66,6 +66,9 @@
   },
   "overrides": {
     "@radix-ui/react-dismissable-layer": "1.1.16",
-    "@radix-ui/react-focus-scope": "1.1.13"
+    "@radix-ui/react-focus-scope": "1.1.13",
+    "glob": "^15.0.3",
+    "minimatch@>=7.0.0": "^11.0.13",
+    "qs": "^6.17.2"
   }
 }

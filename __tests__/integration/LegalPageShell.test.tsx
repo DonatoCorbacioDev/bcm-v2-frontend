@@ -42,7 +42,7 @@ describe('LegalPageShell', () => {
       </LegalPageShell>,
     );
 
-    expect(screen.getByRole('link', { name: 'Home BCM' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /^Business Contracts Manager ?, pagina iniziale$/ })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: /torna alla home/i })).toHaveAttribute('href', '/');
   });
 });

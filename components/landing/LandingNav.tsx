@@ -39,13 +39,14 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="max-w-6xl mx-auto px-3 min-[400px]:px-4 md:px-8 h-16 flex items-center justify-between">
-        <Link href={home} aria-label={t.home} className="inline-flex items-center gap-2.5">
+        <Link href={home} className="inline-flex items-center gap-2.5">
           <LogoMark size={32} />
           {/* The full name on three lines crowds a phone's bar: the short one there. */}
-          <span className="text-[15px] font-bold leading-tight tracking-tight text-foreground" aria-hidden="true">
+          <span className="text-[15px] font-bold leading-tight tracking-tight text-foreground">
             <span className="sm:hidden">BCM</span>
             <span className="hidden sm:inline">Business Contracts Manager</span>
           </span>
+          <span className="sr-only">, {t.home}</span>
         </Link>
 
         {/* Desktop nav */}

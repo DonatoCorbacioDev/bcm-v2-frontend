@@ -114,7 +114,7 @@ describe('Header', () => {
   it("names the user's organization in the user menu", async () => {
     (useAuthStore as unknown as jest.Mock).mockReturnValue({ username: 'testuser', role: 'ADMIN', organizationName: 'Nortiva Solutions S.r.l.' });
     render(<Header {...defaultProps} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Menu utente' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Menu utente: / }));
     expect(await screen.findByText('Nortiva Solutions S.r.l.')).toBeInTheDocument();
   });
 
@@ -206,7 +206,7 @@ describe('Header', () => {
     (useAuth as jest.Mock).mockReturnValue({ logout });
     render(<Header {...defaultProps} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Menu utente' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Menu utente: / }));
     expect(await screen.findByRole('menuitem', { name: /il mio profilo/i })).toHaveAttribute('href', '/profile');
     await userEvent.click(screen.getByRole('menuitem', { name: /esci/i }));
 

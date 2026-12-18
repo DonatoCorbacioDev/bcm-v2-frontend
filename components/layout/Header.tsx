@@ -181,8 +181,9 @@ export default function Header({
         <DropdownMenu>
         <DropdownMenuTrigger
           className="flex items-center gap-2 h-9 px-2 rounded-lg hover:bg-muted transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Menu utente"
         >
+          {/* Hidden text, not an aria-label: that would replace the name people see (WCAG 2.5.3). */}
+          <span className="sr-only">{"Menu utente: "}</span>
           <span className="h-7 w-7 rounded-md bg-[var(--primary)] text-primary-foreground text-[11px] font-bold flex items-center justify-center shrink-0">
             {initials}
           </span>

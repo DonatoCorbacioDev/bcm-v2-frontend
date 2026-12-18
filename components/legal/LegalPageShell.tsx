@@ -24,8 +24,9 @@ export function LegalPageShell({ title, lastUpdated, children }: LegalPageShellP
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-          <Link href="/" aria-label="Home BCM">
+          <Link href="/">
             <Logo />
+            <span className="sr-only">, pagina iniziale</span>
           </Link>
           <div className="flex items-center gap-3">
             <button

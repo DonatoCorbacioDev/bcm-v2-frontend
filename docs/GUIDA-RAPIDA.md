@@ -68,4 +68,4 @@ Non tutte le fatture si pagano così:
 - **I tuoi dati**: *Amministratore*, in **Impostazioni → Organizzazione** puoi esportare tutti i dati dell'azienda, o chiedere la cancellazione dell'account (con 30 giorni per ripensarci).
 - **Lo stesso su telefono**: BCM funziona anche da smartphone; l'elenco dei contratti diventa a schede.
 
-Dubbi o segnalazioni: donatocorbacio92@gmail.com
+Dubbi o segnalazioni: dc@donatocorbacio.dev

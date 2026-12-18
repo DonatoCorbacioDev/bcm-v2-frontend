@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/card";
 import { DeleteOrganizationCard } from "@/components/organization/DeleteOrganizationCard";
 
-const PRO_INFO_HREF = `mailto:donatocorbacio92@gmail.com?subject=${encodeURIComponent("Informazioni sul piano Pro di BCM")}`;
+const PRO_INFO_HREF = `mailto:dc@donatocorbacio.dev?subject=${encodeURIComponent("Informazioni sul piano Pro di BCM")}`;
 
 /** Back from Stripe's checkout (?checkout=success|cancel): says how it went. */
 function announceCheckout(checkout: string, refetch: () => void) {

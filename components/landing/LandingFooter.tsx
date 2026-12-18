@@ -138,7 +138,7 @@ export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguag
           <p className="text-xs text-muted-foreground">
             {t.by}{" "}
             <a
-              href="mailto:donatocorbacio92@gmail.com"
+              href="mailto:dc@donatocorbacio.dev"
               className="hover:text-foreground transition-colors"
             >
               Donato Corbacio

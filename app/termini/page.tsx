@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Condizioni generali di utilizzo di BCM: piani, pagamenti, protezione dei dati, responsabilità, recesso e foro competente.",
 };
 
-const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const CONTACT_EMAIL = "dc@donatocorbacio.dev";
 const LINK =
   "text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]";
 

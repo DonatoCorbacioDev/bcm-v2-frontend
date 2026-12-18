@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   description: "Quali cookie e quali dati salvati nel browser usa BCM, e perché.",
 };
 
-const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const CONTACT_EMAIL = "dc@donatocorbacio.dev";
 
 export default function CookiePolicyPage() {
   return (
-    <LegalPageShell title="Cookie Policy" lastUpdated="4 dicembre 2026">
+    <LegalPageShell title="Cookie Policy" lastUpdated="18 dicembre 2026">
       <section>
         <h2>1. Perché questa pagina</h2>
         <p>

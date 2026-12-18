@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   description: "Come BCM tratta i dati personali: titolare, finalità, conservazione e diritti dell'interessato.",
 };
 
-const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const CONTACT_EMAIL = "dc@donatocorbacio.dev";
 const LINK =
   "text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary dark:text-[var(--accent-foreground)] dark:decoration-[var(--accent-foreground)]/40 dark:hover:decoration-[var(--accent-foreground)]";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Informativa sulla privacy" lastUpdated="7 dicembre 2026">
+    <LegalPageShell title="Informativa sulla privacy" lastUpdated="18 dicembre 2026">
       <section>
         <h2>1. Titolare e responsabile del trattamento</h2>
         <p>

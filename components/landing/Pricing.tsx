@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PRICING_COPY, type Locale } from "@/components/landing/copy";
 
-const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const CONTACT_EMAIL = "dc@donatocorbacio.dev";
 const mailto = (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 // Every claim here must match what the product does and what the backend

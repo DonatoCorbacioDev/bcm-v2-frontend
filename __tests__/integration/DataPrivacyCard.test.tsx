@@ -22,7 +22,7 @@ describe('DataPrivacyCard', () => {
     render(<DataPrivacyCard isAdmin={false} />);
 
     expect(screen.getByText(/chiedi all'amministratore della tua organizzazione/)).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: 'donatocorbacio92@gmail.com' });
+    const link = screen.getByRole('link', { name: 'dc@donatocorbacio.dev' });
     expect(link.getAttribute('href')).toContain(encodeURIComponent('Richiesta sui miei dati - BCM'));
     expect(screen.queryByRole('link', { name: 'Esporta i dati' })).not.toBeInTheDocument();
   });

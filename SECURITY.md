@@ -17,7 +17,7 @@ We take security vulnerabilities seriously. If you discover a security issue in 
 
 ### How to Report
 
-**📧 Email:** donatocorbacio92@gmail.com
+**📧 Email:** dc@donatocorbacio.dev
 
 **Subject:** `[SECURITY] BCM Frontend - [Brief Description]`
 
@@ -230,7 +230,7 @@ Where the headers actually live, if you're checking: `proxy.ts` (CSP, frame-ance
 
 ## 📞 Contact
 
-**Security Contact:** donatocorbacio92@gmail.com  
+**Security Contact:** dc@donatocorbacio.dev  
 **Project Maintainer:** Donato Corbacio  
 **GitHub:** [@DonatoCorbacioDev](https://github.com/DonatoCorbacioDev)
 

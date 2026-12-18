@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const PRIVACY_CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const PRIVACY_CONTACT_EMAIL = "dc@donatocorbacio.dev";
 
 interface DataPrivacyCardProps {
   /** An administrator exports and closes the organization's account from Organizzazione. */

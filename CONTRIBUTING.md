@@ -591,7 +591,7 @@ change one of them, run it and keep every mutant killed.
 
 ### Need Help?
 
-- 📧 **Email:** donatocorbacio92@gmail.com
+- 📧 **Email:** dc@donatocorbacio.dev
 - 💼 **LinkedIn:** [Donato Corbacio](https://www.linkedin.com/in/donato-corbacio/)
 - 🐛 **Issues:** [GitHub Issues](https://github.com/DonatoCorbacioDev/bcm-v2-frontend/issues)
 

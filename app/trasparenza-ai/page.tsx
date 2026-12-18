@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   description: "Quali funzioni di intelligenza artificiale usa BCM, come funzionano e quali sono i loro limiti.",
 };
 
-const CONTACT_EMAIL = "donatocorbacio92@gmail.com";
+const CONTACT_EMAIL = "dc@donatocorbacio.dev";
 
 export default function TrasparenzaAiPage() {
   return (
-    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="4 dicembre 2026">
+    <LegalPageShell title="Trasparenza sull'uso dell'intelligenza artificiale" lastUpdated="18 dicembre 2026">
       <p className="rounded-md border border-border bg-muted px-4 py-3">
         <strong>
           {SHOW_CONTRACT_TERMS_AI

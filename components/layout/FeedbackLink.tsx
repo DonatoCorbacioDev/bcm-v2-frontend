@@ -4,7 +4,7 @@
  */
 
 // The same public address as the privacy and cookie pages.
-const FEEDBACK_EMAIL = "donatocorbacio92@gmail.com";
+const FEEDBACK_EMAIL = "dc@donatocorbacio.dev";
 
 /** The mail the link opens: the page it was written from, and a question to start from. */
 export function feedbackHref(pathname: string): string {

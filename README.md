@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/License-Custom-blue)](./LICENSE)
 
 **Live demo:** [bcm.donatocorbacio.dev](https://bcm.donatocorbacio.dev) — click **Prova la demo**, no sign-up (or log in with `demo` / `BcmDemo#2026`). From the demo banner you can also look at it as the administrator, read-only.
-**Author:** Donato Corbacio · donatocorbacio92@gmail.com · [LinkedIn](https://www.linkedin.com/in/donato-corbacio/)
+**Author:** Donato Corbacio · dc@donatocorbacio.dev · [LinkedIn](https://www.linkedin.com/in/donato-corbacio/)
 
 ---
 
@@ -149,6 +149,6 @@ A short guide in Italian, the five things people do most: [docs/GUIDA-RAPIDA.md]
 ---
 
 **Donato Corbacio** — full-stack developer, freelance as DonatoLayer, based in Puglia, Italy.
-📧 donatocorbacio92@gmail.com · 💼 [LinkedIn](https://www.linkedin.com/in/donato-corbacio/) · 🐱 [GitHub](https://github.com/DonatoCorbacioDev)
+📧 dc@donatocorbacio.dev · 💼 [LinkedIn](https://www.linkedin.com/in/donato-corbacio/) · 🐱 [GitHub](https://github.com/DonatoCorbacioDev)
 
 The author retains all commercial rights — see [LICENSE](./LICENSE).

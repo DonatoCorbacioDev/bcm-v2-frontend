@@ -35,8 +35,8 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           Per i soli dati che BCM tratta per conto proprio (registrazione delle organizzazioni,
-          prova dell&apos;accettazione dei Termini, log di sicurezza e registro tecnico delle
-          richieste al sito) il <strong>titolare del trattamento</strong> è Donato Corbacio,
+          prova dell&apos;accettazione dei Termini, log di sicurezza, registro tecnico delle
+          richieste al sito ed email che ci scrivi) il <strong>titolare del trattamento</strong> è Donato Corbacio,
           contattabile all&apos;indirizzo{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>{CONTACT_EMAIL}</a>.
         </p>
@@ -143,6 +143,18 @@ export default function PrivacyPage() {
           al massimo 3 mesi, poi lo rende progressivamente non identificabile, e può usare
           fornitori fuori dall&apos;UE con le clausole contrattuali standard della Commissione
           europea. Non riceve mai dati dei clienti, degli utenti o dei documenti.
+        </p>
+        <p className="mt-3">
+          Se scrivi a {CONTACT_EMAIL}, riceviamo il tuo indirizzo, il tuo nome e il contenuto del
+          messaggio. Li usiamo solo per risponderti e seguire la tua richiesta: misure
+          precontrattuali chieste da te (art. 6.1.b GDPR) o legittimo interesse a risponderti
+          (art. 6.1.f GDPR). Li conserviamo per il tempo necessario a gestire la richiesta e
+          l&apos;eventuale rapporto che ne nasce. La casella è fornita da <strong>Zoho Mail</strong>,
+          con un account nella regione europea dei suoi data center. Come Zoho tratta i dati,
+          compresi eventuali trasferimenti fuori dall&apos;UE, è descritto nella{" "}
+          <a href="https://www.zoho.com/privacy.html" target="_blank" rel="noopener noreferrer" className={LINK}>
+            sua informativa
+          </a>.
         </p>
         <p className="mt-3">Elaborazioni eseguite direttamente sull&apos;infrastruttura di BCM, senza terzi:</p>
         <ul>

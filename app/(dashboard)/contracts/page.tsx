@@ -6,7 +6,7 @@
  */
 import { InvoiceBatchDialog } from "@/components/invoices/InvoiceBatchDialog";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import ContractTable from "@/components/contracts/ContractTable";
@@ -127,7 +127,7 @@ function ContractsPageContent() {
   // condition that enables "+ Nuovo contratto"), then drop the parameter so
   // a reload doesn't open it again.
   const router = useRouter();
-  const openedFromLink = useRef(false);
+  const [linkHandled, setLinkHandled] = useState(false);
   const wantsNewContract = searchParams.get("new") === "1";
   // "Importa da Excel" in the Home's first steps: the import dialog opens
   // straight away; closing it drops the parameter.
@@ -137,12 +137,14 @@ function ContractsPageContent() {
   // otherwise decide "something is missing" before the new ones arrive.
   const isFresh = (query: { isSuccess: boolean; isFetching?: boolean }) => query.isSuccess && !query.isFetching;
   const prerequisitesLoaded = isFresh(businessAreasQuery) && isFresh(managersQuery) && isFresh(counterpartiesQuery);
-  useEffect(() => {
-    if (!wantsNewContract || openedFromLink.current || !prerequisitesLoaded) return;
-    openedFromLink.current = true;
+  // Decided while rendering, once: an effect would first paint the page without the form.
+  if (wantsNewContract && !linkHandled && prerequisitesLoaded) {
+    setLinkHandled(true);
     if (isAdmin && !hasMissingPrerequisite) setFormDialog({ open: true, contract: null });
-    router.replace("/contracts");
-  }, [wantsNewContract, prerequisitesLoaded, isAdmin, hasMissingPrerequisite, router]);
+  }
+  useEffect(() => {
+    if (linkHandled) router.replace("/contracts");
+  }, [linkHandled, router]);
 
   const { message: prerequisiteMessage, actions: prerequisiteActions } = buildPrerequisiteInfo(
     { missingAreas, missingManagers, missingCounterparties },

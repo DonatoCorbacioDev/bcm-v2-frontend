@@ -42,6 +42,8 @@ async function signOutForInactivity(): Promise<void> {
     // Signed out here even if the server could not be told.
   }
   useAuthStore.getState().clearAuth();
+  // On purpose not a client-side navigation: it would keep the cached responses.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/login?reason=idle");
 }
 

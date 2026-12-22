@@ -358,7 +358,7 @@ export const PRICING_COPY = {
 
 export const BUILT_COPY = {
   it: {
-    line: "BCM è progettato, scritto e gestito da una persona, Donato Corbacio, con la sicurezza verificata secondo gli standard internazionali OWASP. ",
+    line: "BCM è progettato, scritto e gestito da una persona, Donato Corbacio, con controlli di sicurezza documentati e un'autovalutazione rispetto agli standard OWASP. ",
     link: "Vedi come è fatto",
     pageTitle: "Come è fatto BCM",
     pageLead:
@@ -372,7 +372,7 @@ export const BUILT_COPY = {
       },
       {
         title: "Sicurezza",
-        text: "Verificata sui requisiti OWASP ASVS 5.0, livello 2, e sulle OWASP API Top 10, con scansioni OWASP ZAP passive e attive.",
+        text: "Autovalutazione sui requisiti OWASP ASVS 5.0, livello 2, e sulle OWASP API Top 10, con scansioni OWASP ZAP passive e attive su una copia locale.",
       },
       {
         title: "Test",
@@ -385,7 +385,7 @@ export const BUILT_COPY = {
     ],
   },
   en: {
-    line: "BCM is designed, written and run by one person, Donato Corbacio, with its security checked against the international OWASP standards. ",
+    line: "BCM is designed, written and run by one person, Donato Corbacio, with documented security checks and a self-assessment against the OWASP standards. ",
     link: "See how it's built",
     pageTitle: "How BCM is built",
     pageLead:
@@ -399,7 +399,7 @@ export const BUILT_COPY = {
       },
       {
         title: "Security",
-        text: "Checked against OWASP ASVS 5.0 level 2 and the OWASP API Top 10, with passive and active OWASP ZAP scans.",
+        text: "Self-assessed against OWASP ASVS 5.0 level 2 and the OWASP API Top 10, with passive and active OWASP ZAP scans of a local copy.",
       },
       {
         title: "Tests",

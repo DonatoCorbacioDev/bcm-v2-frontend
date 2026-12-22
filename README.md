@@ -148,7 +148,7 @@ A short guide in Italian, the five things people do most: [docs/GUIDA-RAPIDA.md]
 
 ---
 
-**Donato Corbacio** — full-stack developer, freelance as DonatoLayer, based in Puglia, Italy.
+**Donato Corbacio** — Software Developer (Java, Python & Applied AI), based in Monopoli, Italy. Portfolio: https://donatocorbacio.dev
 📧 dc@donatocorbacio.dev · 💼 [LinkedIn](https://www.linkedin.com/in/donato-corbacio/) · 🐱 [GitHub](https://github.com/DonatoCorbacioDev)
 
 The author retains all commercial rights — see [LICENSE](./LICENSE).

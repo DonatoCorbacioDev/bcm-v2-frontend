@@ -138,13 +138,13 @@ describe('OrganizationPage', () => {
       window.history.replaceState({}, '', '/');
     });
 
-    it('offers a FREE org to ask about Pro, without starting a payment (Pro is not for sale yet)', async () => {
+    it('offers a FREE org no way to ask for or buy Pro (Pro is not offered yet)', async () => {
       (organizationService.getMine as jest.Mock).mockResolvedValue(organization);
 
       render(<OrganizationPage />, { wrapper: createWrapper() });
 
-      const ask = await screen.findByRole('link', { name: 'Richiedi informazioni sul Pro' });
-      expect(ask.getAttribute('href')).toMatch(/^mailto:/);
+      expect(await screen.findByText('8 / 15')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Pro/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Passa a PRO' })).not.toBeInTheDocument();
       expect(organizationService.startProCheckout).not.toHaveBeenCalled();
     });

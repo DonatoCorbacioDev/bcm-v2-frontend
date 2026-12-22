@@ -34,8 +34,6 @@ import {
 } from "@/components/ui/card";
 import { DeleteOrganizationCard } from "@/components/organization/DeleteOrganizationCard";
 
-const PRO_INFO_HREF = `mailto:dc@donatocorbacio.dev?subject=${encodeURIComponent("Informazioni sul piano Pro di BCM")}`;
-
 /** Back from Stripe's checkout (?checkout=success|cancel): says how it went. */
 function announceCheckout(checkout: string, refetch: () => void) {
   if (checkout === "success") {
@@ -66,7 +64,7 @@ function changedBankDetails(data: OrganizationBankDetailsFormData): { iban?: str
 type Organization = Awaited<ReturnType<typeof organizationService.getMine>>;
 type Usage = Awaited<ReturnType<typeof organizationService.getUsage>>;
 
-/** The name, the plan (with the way to ask about Pro, or to manage a subscription) and how many contracts are used. */
+/** The name, the plan (with the way to manage a subscription, where there is one) and how many contracts are used. */
 function OrganizationFacts({
   organization,
   usage,
@@ -90,13 +88,8 @@ function OrganizationFacts({
         <span className="text-sm text-muted-foreground">Piano</span>
         <span className="flex items-center gap-3">
           <Badge variant="secondary">{organization?.subscriptionTier ? tierLabel(organization.subscriptionTier) : ""}</Badge>
-          {/* The Pro plan is not for sale yet (the backend refuses the
-              checkout, billing.checkout-enabled): ask instead of buy. */}
-          {organization?.subscriptionTier === "FREE" && (
-            <Button size="sm" variant="outline" asChild>
-              <a href={PRO_INFO_HREF}>Richiedi informazioni sul Pro</a>
-            </Button>
-          )}
+          {/* The Pro plan is not offered yet, not even on request (the backend
+              refuses the checkout, billing.checkout-enabled): nothing to ask or buy. */}
           {canManageSubscription && (
             <Button size="sm" variant="outline" onClick={onManageSubscription} disabled={portalBusy}>
               {portalBusy ? "Reindirizzamento..." : "Gestisci abbonamento"}

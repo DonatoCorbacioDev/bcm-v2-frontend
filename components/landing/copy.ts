@@ -299,10 +299,6 @@ export const PRICING_COPY = {
   it: {
     title: "Piani",
     lead: "Puoi iniziare subito con il piano gratuito.",
-    proSubject: "Informazioni sul piano Pro di BCM",
-    customSubject: "BCM: esigenze particolari",
-    customBefore: "Hai esigenze particolari o gestisci più di 200 contratti? ",
-    customLink: "Scrivici per parlarne",
     free: {
       price: "Gratuito",
       tagline: "Per iniziare",
@@ -318,20 +314,14 @@ export const PRICING_COPY = {
       ],
     },
     pro: {
-      price: "29 € al mese + IVA",
+      price: "In arrivo",
       tagline: "Per chi gestisce più contratti",
-      status: "Gratis per 12 mesi alle prime 5 aziende che ci lasciano un parere con il loro nome",
-      cta: "Richiedi il piano Pro",
       features: ["Fino a 200 contratti", "Tutte le funzionalità del piano Free"],
     },
   },
   en: {
     title: "Pricing",
     lead: "You can start right away with the free plan.",
-    proSubject: "About BCM's Pro plan",
-    customSubject: "BCM: particular needs",
-    customBefore: "Particular needs, or more than 200 contracts? ",
-    customLink: "Write to us",
     free: {
       price: "€0",
       tagline: "To get started",
@@ -347,10 +337,8 @@ export const PRICING_COPY = {
       ],
     },
     pro: {
-      price: "€29 a month + VAT",
+      price: "Coming soon",
       tagline: "For more contracts",
-      status: "Free for 12 months for the first 5 companies that give us a review under their name",
-      cta: "Ask for the Pro plan",
       features: ["Up to 200 contracts", "Everything in the Free plan"],
     },
   },

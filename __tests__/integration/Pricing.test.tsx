@@ -4,32 +4,30 @@ import { Pricing } from '@/components/landing/Pricing';
 
 /**
  * The price list is a promise to customers: it must match what the backend
- * enforces (15 / 200 contracts, Pro checkout switched off: Pro is granted
- * by hand) and promise
+ * enforces (15 / 200 contracts, Pro checkout switched off: Pro is not
+ * offered yet) and promise
  * nothing hidden, undecided or absolute.
  */
 describe('Pricing', () => {
   const card = (name: string) => screen.getByRole('heading', { level: 3, name }).closest('div')!.parentElement!;
 
-  it('offers two plans: Free available now, Pro at its price with the first-customers offer', () => {
+  it('offers Free now and shows Pro as coming, with no price or offer', () => {
     render(<Pricing />);
 
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Free', 'Pro']);
     expect(within(card('Free')).getByText('Gratuito')).toBeInTheDocument();
     expect(within(card('Free')).getByText('Fino a 15 contratti')).toBeInTheDocument();
-    expect(within(card('Pro')).getByText('29 € al mese + IVA')).toBeInTheDocument();
-    expect(
-      within(card('Pro')).getByText('Gratis per 12 mesi alle prime 5 aziende che ci lasciano un parere con il loro nome')
-    ).toBeInTheDocument();
+    expect(within(card('Pro')).getByText('In arrivo')).toBeInTheDocument();
+    expect(within(card('Pro')).queryByText(/€/)).not.toBeInTheDocument();
     expect(within(card('Pro')).getByText('Fino a 200 contratti')).toBeInTheDocument();
   });
 
-  it('asks for Pro by email instead of selling it online, and invites larger needs to write', () => {
+  it('links only to the free sign-up: Pro cannot be asked for or bought', () => {
     render(<Pricing />);
 
-    expect(screen.getByRole('link', { name: 'Richiedi il piano Pro' }).getAttribute('href')).toMatch(/^mailto:/);
-    expect(screen.getByRole('link', { name: 'Scrivici per parlarne' }).getAttribute('href')).toMatch(/^mailto:/);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Inizia gratis' })).toHaveAttribute('href', '/register-org');
+    expect(within(card('Pro')).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it.each([/per sempre/i, /enterprise/i, /\bAI\b|intelligenza artificiale/i, /frode|antifrode/i, /GDPR/i, /illimitat/i])(

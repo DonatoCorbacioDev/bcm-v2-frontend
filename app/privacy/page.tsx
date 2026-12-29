@@ -18,7 +18,7 @@ const LINK =
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Informativa sulla privacy" lastUpdated="18 dicembre 2026">
+    <LegalPageShell title="Informativa sulla privacy" lastUpdated="22 dicembre 2026">
       <section>
         <h2>1. Titolare e responsabile del trattamento</h2>
         <p>
@@ -125,13 +125,6 @@ export default function PrivacyPage() {
             <strong>Brevo</strong> (Sendinblue SAS, Francia, UE): invio delle email transazionali
             (inviti, avvisi di scadenza, riepiloghi, reset password). Riceve solo l&apos;indirizzo del
             destinatario e il contenuto della singola notifica.
-          </li>
-          <li>
-            <strong>Stripe</strong> (Stripe Payments Europe Ltd, Irlanda, UE): solo per i piani a
-            pagamento, gestione dell&apos;abbonamento e dei pagamenti. Riceve i dati di fatturazione
-            dell&apos;organizzazione; i dati della carta sono gestiti esclusivamente da Stripe e non
-            arrivano a BCM. Stripe può trasferire dati negli Stati Uniti con le garanzie previste
-            dal GDPR (Data Privacy Framework e clausole contrattuali standard).
           </li>
         </ul>
         <p className="mt-3">

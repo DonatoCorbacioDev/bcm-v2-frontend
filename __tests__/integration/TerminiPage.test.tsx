@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import TerminiPage from '@/app/termini/page';
 import { ONEROUS_CLAUSES, TERMS_VERSION } from '@/lib/legal';
 
-/** "5 (rinnovo automatico, ...), 9 (...)" -> [["5", "rinnovo automatico, ..."], ...] */
+/** "9 (disponibilità del servizio), 11 (...)" -> [["9", "disponibilità del servizio"], ...] */
 function onerousClauses(): Array<[string, string]> {
   return [...ONEROUS_CLAUSES.matchAll(/(\d+) \(([^)]+)\)/g)].map((m) => [m[1], m[2]]);
 }
@@ -29,8 +29,8 @@ describe('TerminiPage', () => {
     },
   );
 
-  it('lists six onerous clauses', () => {
-    expect(onerousClauses().map(([n]) => n)).toEqual(['5', '9', '11', '12', '14', '16']);
+  it('lists five onerous clauses', () => {
+    expect(onerousClauses().map(([n]) => n)).toEqual(['9', '11', '12', '14', '16']);
   });
 
   it('includes the Data Act switching section with its mandatory periods', () => {

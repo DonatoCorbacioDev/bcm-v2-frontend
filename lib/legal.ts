@@ -10,10 +10,10 @@
  * backend's LegalTerms.CURRENT_VERSION, which must match) whenever the
  * Terms change in substance.
  */
-export const TERMS_VERSION = "2026-12-07";
+export const TERMS_VERSION = "2026-12-22";
 
 /** Human-readable date of TERMS_VERSION, shown on the page. */
-export const TERMS_LAST_UPDATED = "7 dicembre 2026";
+export const TERMS_LAST_UPDATED = "22 dicembre 2026";
 
 /**
  * Clauses that, under arts. 1341-1342 of the Italian Civil Code, are only
@@ -21,7 +21,6 @@ export const TERMS_LAST_UPDATED = "7 dicembre 2026";
  * the dedicated checkbox at registration. Numbers refer to sections of /termini.
  */
 export const ONEROUS_CLAUSE_LIST = [
-  "5 (rinnovo automatico, assenza di rimborsi per periodi parziali, modifica dei prezzi)",
   "9 (disponibilità del servizio)",
   "11 (limitazione di responsabilità)",
   "12 (recesso, sospensione e cancellazione dei dati)",

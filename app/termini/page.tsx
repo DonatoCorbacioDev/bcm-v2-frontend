@@ -11,7 +11,7 @@ import { ONEROUS_CLAUSES, TERMS_LAST_UPDATED, TERMS_VERSION } from "@/lib/legal"
 export const metadata: Metadata = {
   title: "Termini di servizio | BCM - Business Contracts Manager",
   description:
-    "Condizioni generali di utilizzo di BCM: piani, pagamenti, protezione dei dati, responsabilità, recesso e foro competente.",
+    "Condizioni generali di utilizzo di BCM: piano gratuito, protezione dei dati, responsabilità, recesso e foro competente.",
 };
 
 const CONTACT_EMAIL = "dc@donatocorbacio.dev";
@@ -43,11 +43,6 @@ export default function TerminiPage() {
           Il Servizio è fornito da <strong>Donato Corbacio</strong> (&quot;Fornitore&quot;), contattabile
           all&apos;indirizzo <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>{CONTACT_EMAIL}</a>.
         </p>
-        <p>
-          I piani a pagamento non sono ancora attivi. Prima della loro attivazione, il Fornitore
-          pubblicherà in questa sezione i dati fiscali completi (partita IVA e sede), che saranno
-          riportati anche in ogni fattura.
-        </p>
       </section>
 
       <section>
@@ -55,14 +50,14 @@ export default function TerminiPage() {
         <p>
           BCM consente di gestire contratti, scadenze, controparti, documenti, fatture elettroniche
           FatturaPA e pagamenti SEPA, e offre funzionalità di analisi basate su intelligenza
-          artificiale. Le funzionalità e i limiti di ciascun piano (Free, Pro, Enterprise) sono
-          quelli indicati nella <Link href="/#pricing" className={LINK}>pagina dei prezzi</Link> al
-          momento della sottoscrizione.
+          artificiale. Le funzionalità e i limiti del piano Free sono quelli indicati nella{" "}
+          <Link href="/#pricing" className={LINK}>pagina dei prezzi</Link> al momento della
+          registrazione.
         </p>
         <p>
           Il Fornitore può migliorare, modificare o sostituire singole funzionalità, purché il
-          Servizio nel suo complesso non risulti sostanzialmente ridotto rispetto al piano
-          sottoscritto.
+          Servizio nel suo complesso non risulti sostanzialmente ridotto rispetto a quanto indicato
+          al momento della registrazione.
         </p>
       </section>
 
@@ -82,34 +77,22 @@ export default function TerminiPage() {
       </section>
 
       <section>
-        <h2>5. Piani, prezzi e pagamenti</h2>
+        <h2>5. Piani e prezzi</h2>
         <ul>
-          <li>Il piano Free è gratuito e senza scadenza, nei limiti indicati nella pagina dei prezzi.</li>
           <li>
-            I piani a pagamento si pagano in anticipo, mensilmente, tramite il fornitore di
-            pagamenti Stripe. Il Fornitore non riceve né conserva i dati della carta di pagamento.
+            Il Servizio è offerto solo con il piano Free, <strong>gratuito e senza scadenza</strong>,
+            nei limiti indicati nella pagina dei prezzi.
           </li>
           <li>
-            L&apos;abbonamento <strong>si rinnova automaticamente</strong> ogni mese fino alla
-            disdetta. Il Cliente può disdire in qualsiasi momento dalla sezione
-            &quot;Gestisci abbonamento&quot;: la disdetta ha effetto alla fine del periodo già pagato,
-            fino al quale il Servizio resta disponibile.
+            Il piano Pro descritto nella pagina dei prezzi non è acquistabile: il Fornitore non
+            vende piani a pagamento e non chiede alcun pagamento.
           </li>
           <li>
-            <strong>Non sono previsti rimborsi</strong> per periodi parziali, salvo quanto
-            inderogabilmente previsto dalla legge o in caso di inadempimento del Fornitore.
+            Se in futuro saranno introdotti piani a pagamento, le loro condizioni (prezzo, durata,
+            rinnovo e recesso) e i dati fiscali del Fornitore saranno pubblicati in una nuova
+            versione di questi Termini, e si applicheranno solo al Cliente che le accetta
+            espressamente prima di qualsiasi addebito.
           </li>
-          <li>
-            Il Fornitore può modificare i prezzi con un <strong>preavviso di almeno 30 giorni</strong>{" "}
-            via email. La modifica si applica dal rinnovo successivo; il Cliente che non la accetta
-            può disdire prima di tale data.
-          </li>
-          <li>
-            In caso di passaggio a un piano inferiore, i dati esistenti restano accessibili; non è
-            però possibile superare i limiti del nuovo piano (ad esempio creare nuovi contratti oltre
-            il numero consentito).
-          </li>
-          <li>Il trattamento fiscale (IVA) è quello indicato in fattura secondo il regime del Fornitore.</li>
         </ul>
       </section>
 
@@ -186,8 +169,7 @@ export default function TerminiPage() {
           Il Fornitore si impegna a mantenere il Servizio disponibile con la diligenza professionale
           richiesta, ma non garantisce un funzionamento ininterrotto o privo di errori. Possono
           verificarsi interruzioni per manutenzione, preferibilmente comunicate in anticipo, o per
-          cause non imputabili al Fornitore. Livelli di servizio garantiti (SLA) sono disponibili
-          solo se concordati per iscritto nel piano Enterprise.
+          cause non imputabili al Fornitore. Non sono previsti livelli di servizio garantiti (SLA).
         </p>
         <p>
           Gli avvisi di scadenza e le notifiche sono uno strumento di supporto: il Cliente resta
@@ -220,13 +202,13 @@ export default function TerminiPage() {
       <section>
         <h2>12. Durata, recesso, sospensione e cancellazione dei dati</h2>
         <ul>
-          <li>Il rapporto è a tempo indeterminato per il piano Free e mensile, con rinnovo automatico, per i piani a pagamento.</li>
-          <li>Il Cliente può recedere in qualsiasi momento, disdicendo l&apos;abbonamento o chiedendo la chiusura dell&apos;account.</li>
-          <li>Il Fornitore può recedere con un preavviso di 30 giorni via email, rimborsando la parte di corrispettivo già pagata e non goduta.</li>
+          <li>Il rapporto è a tempo indeterminato.</li>
+          <li>Il Cliente può recedere in qualsiasi momento chiudendo l&apos;account dalla pagina Organizzazione o chiedendone la chiusura via email.</li>
+          <li>Il Fornitore può recedere con un preavviso di 30 giorni via email.</li>
           <li>
-            Il Fornitore può sospendere l&apos;account, informandone il Cliente, in caso di mancato
-            pagamento, di violazione della sezione 6 o per proteggere la sicurezza del Servizio e
-            degli altri clienti. In caso di violazione grave può risolvere il rapporto.
+            Il Fornitore può sospendere l&apos;account, informandone il Cliente, in caso di
+            violazione della sezione 6 o per proteggere la sicurezza del Servizio e degli altri
+            clienti. In caso di violazione grave può risolvere il rapporto.
           </li>
           <li>
             Alla cessazione del rapporto il Cliente ha <strong>almeno 30 giorni</strong> per

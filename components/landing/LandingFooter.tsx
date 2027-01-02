@@ -137,8 +137,9 @@ export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguag
           </p>
           <p className="text-xs text-muted-foreground">
             {t.by}{" "}
+            {/* The portfolio, where the full profile is; the email is in the project section. */}
             <a
-              href="mailto:dc@donatocorbacio.dev"
+              href="https://donatocorbacio.dev"
               className="hover:text-foreground transition-colors"
             >
               Donato Corbacio

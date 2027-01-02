@@ -138,7 +138,7 @@ export function Hero({ locale = "it" }: { readonly locale?: Locale }) {
               </Button>
             ) : (
               <div className="space-y-4">
-                {/* BCM is a demo project (2027-01-02): who built it and what one is
+                {/* BCM is a portfolio project (2027-01-02): who built it and what one is
                     about to try come before the click, as readable as the lead.
                     The demo is the way in, how it is built the second step. */}
                 <p className="text-lg leading-relaxed text-foreground">{t.intro}</p>

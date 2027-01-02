@@ -14,7 +14,7 @@ const LINK = "font-semibold text-[var(--status-blue-fg)] underline-offset-4 hove
  * Inside the public demo only: says the data is an example, shared with
  * other visitors and reset every night, as whom one is looking (the
  * responsabile, or the administrator who only looks), the switch to the
- * other, and how BCM is built. No sign-up link: BCM is a demo project
+ * other, and how BCM is built. No sign-up link: BCM is a portfolio project
  * (2027-01-02).
  */
 export function DemoBanner() {

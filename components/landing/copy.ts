@@ -61,7 +61,7 @@ export const HERO_COPY = {
     open: "Apri BCM",
     demo: "Prova la demo",
     built: "Come è fatto",
-    intro: "BCM è un progetto dimostrativo di Donato Corbacio. Puoi provarlo senza registrarti, con i dati di un'azienda fittizia. Al momento non è in vendita.",
+    intro: "BCM è un progetto del mio portfolio, sviluppato da Donato Corbacio. Puoi provarlo senza registrarti, con i dati di un'azienda fittizia.",
     frameLabel: "La Home di BCM: quattro attività nei prossimi 30 giorni, tra cui un IBAN cambiato da verificare e due disdette in scadenza.",
     frameNote: null as string | null,
   },
@@ -71,7 +71,7 @@ export const HERO_COPY = {
     open: "Open BCM",
     demo: "Try the demo",
     built: "How it's built",
-    intro: "BCM is a demo project by Donato Corbacio. You can try it without signing up, with the data of a fictitious company. It is not for sale at the moment.",
+    intro: "BCM is a project from my portfolio, built by Donato Corbacio. You can try it without signing up, with the data of a fictitious company.",
     frameLabel: "BCM's home page, in Italian: four things to do in the next 30 days, including a changed bank account to check and two cancellation deadlines.",
     frameNote: "The app's interface is in Italian: BCM is built for Italian businesses.",
   },
@@ -345,18 +345,19 @@ export const PRICING_COPY = {
 } as const;
 
 /**
- * The section that says what BCM is today: a demo project, not on sale
- * (decided 2027-01-02). The contact line names work and collaborations only:
- * no services, quotes or prices.
+ * The section that says what BCM is today: an example of Donato's work, not
+ * a product on sale (decided 2027-01-02). It says what he can build and
+ * invites a team or a company to write; no prices, plans or quotes. Same
+ * tone as the portfolio's contact line.
  */
 export const PROJECT_COPY = {
   it: {
-    title: "Un progetto dimostrativo",
-    lead: "Ho progettato e costruito BCM da solo, dall'analisi dei problemi al server in produzione, per mostrare come lavoro.",
+    title: "Un esempio del mio lavoro",
+    lead: "Ho progettato e costruito BCM da solo, dall'analisi dei problemi al server in produzione. Con lo stesso metodo posso realizzare applicazioni su misura: gestionali interni, automazioni per fatture e scadenze, integrazioni tra sistemi.",
     demo: "Prova la demo",
     built: "Come è fatto",
     seeking: "Vivo a Monopoli (BA) e cerco un ruolo da sviluppatore Java/Spring Boot.",
-    contactBefore: "Per una proposta di lavoro, una collaborazione o una domanda su BCM, scrivimi a ",
+    contactBefore: "Cerchi uno sviluppatore per il tuo team, o ti serve uno strumento simile per la tua azienda? Scrivimi a ",
     contactAfter: ".",
     profileBefore: "Il mio profilo completo è nel ",
     portfolio: "portfolio",
@@ -378,12 +379,12 @@ export const PROJECT_COPY = {
     ],
   },
   en: {
-    title: "A demo project",
-    lead: "I designed and built BCM on my own, from the analysis of the problems to the production server, to show how I work.",
+    title: "An example of my work",
+    lead: "I designed and built BCM on my own, from the analysis of the problems to the production server. With the same method I can build custom applications: internal management tools, automations for invoices and deadlines, integrations between systems.",
     demo: "Try the demo",
     built: "How it's built",
     seeking: "I live in Monopoli (Bari, Italy) and I'm looking for a Java/Spring Boot developer role.",
-    contactBefore: "For a job offer, a collaboration or a question about BCM, write to me at ",
+    contactBefore: "Looking for a developer for your team, or need a similar tool for your company? Write to me at ",
     contactAfter: ".",
     profileBefore: "My full profile is on my ",
     portfolio: "portfolio",
@@ -473,7 +474,7 @@ export const BUILT_COPY = {
 
 export const FOOTER_COPY = {
   it: {
-    tagline: "Progetto dimostrativo di gestione dei contratti per le piccole e medie imprese.",
+    tagline: "Gestione dei contratti per le piccole e medie imprese, un progetto del portfolio di Donato Corbacio.",
     product: "Prodotto",
     howItWorks: "Come funziona",
     account: "Account",
@@ -485,7 +486,7 @@ export const FOOTER_COPY = {
     language: "Lingua",
   },
   en: {
-    tagline: "A demo project: contract management for small and medium businesses.",
+    tagline: "Contract management for small and medium businesses, a project from Donato Corbacio's portfolio.",
     product: "Product",
     howItWorks: "How it works",
     account: "Account",

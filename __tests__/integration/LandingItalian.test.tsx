@@ -94,6 +94,7 @@ describe('Landing in Italian', () => {
       expect(screen.getByRole('link', { name: 'Prova la demo' })).toHaveAttribute('href', '/demo');
       expect(screen.getByRole('link', { name: 'Il progetto' })).toHaveAttribute('href', '/#progetto');
       expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Donato Corbacio' })).toHaveAttribute('href', 'https://donatocorbacio.dev');
     });
 
     it('points the other language to the same page when it has one', () => {
@@ -124,8 +125,8 @@ describe('Landing in Italian', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gestione dei contratti e delle scadenze per le PMI');
       expect(screen.getByRole('link', { name: 'Prova la demo' })).toHaveAttribute('href', '/demo');
       expect(screen.getByRole('link', { name: 'Come è fatto' })).toHaveAttribute('href', '/come-e-fatto');
-      expect(screen.getByText(/progetto dimostrativo di Donato Corbacio\. Puoi provarlo senza registrarti/)).toBeInTheDocument();
-      expect(screen.getByText(/Al momento non è in vendita/)).toBeInTheDocument();
+      expect(screen.getByText(/progetto del mio portfolio, sviluppato da Donato Corbacio\. Puoi provarlo senza registrarti/)).toBeInTheDocument();
+      expect(screen.queryByText(/non è in vendita/)).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /Inizia gratis/ })).not.toBeInTheDocument();
     });
 

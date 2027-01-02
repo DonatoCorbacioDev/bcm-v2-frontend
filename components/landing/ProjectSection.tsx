@@ -12,7 +12,7 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/donato-corbacio";
 const LINK = "font-medium text-primary underline-offset-4 hover:underline";
 
 /**
- * What BCM is today: a demo project by one developer, not on sale. Replaces
+ * What BCM is today: an example of one developer's work, not on sale. Replaces
  * the price list on the homepage (Pricing stays in the code, unused, for the
  * day plans come back). For recruiters, software houses and companies that
  * want a tool of their own: what was built, the demo in one click, and

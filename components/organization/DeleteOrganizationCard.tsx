@@ -13,7 +13,6 @@ import { organizationService, type DeletionCodeSent } from "@/services/organizat
 import { formatDeletionDate } from "@/lib/deletionDate";
 import { isDemoAdmin } from "@/lib/demo";
 import { useAuthStore } from "@/store/authStore";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -208,11 +207,7 @@ export function DeleteOrganizationCard({ organizationName, deletionScheduledFor 
           <p className="text-sm text-muted-foreground">
             Nella demo non si può cancellare l&apos;organizzazione. In un account vero servono la password, il nome
             dell&apos;azienda e un codice via email, e la cancellazione avviene 30 giorni dopo la conferma: fino ad
-            allora si può annullare ed esportare i dati.{" "}
-            <Link href="/register-org" className="font-medium text-primary underline-offset-4 hover:underline">
-              Crea un account gratuito
-            </Link>{" "}
-            per provarla.
+            allora si può annullare ed esportare i dati.
           </p>
           <div className="flex justify-end">
             <Button variant="destructive" disabled>

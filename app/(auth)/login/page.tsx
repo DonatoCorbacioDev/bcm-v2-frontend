@@ -345,9 +345,9 @@ function LoginContent() {
           )}
 
           <p className="mt-6 text-center text-[12px] text-muted-foreground">
-            Non hai un account?{" "}
-            <Link href="/register-org" className="text-primary font-medium hover:underline dark:text-[var(--accent-foreground)]">
-              Registra la tua organizzazione
+            Vuoi solo vedere BCM?{" "}
+            <Link href="/demo" className="text-primary font-medium hover:underline dark:text-[var(--accent-foreground)]">
+              Prova la demo
             </Link>
           </p>
 

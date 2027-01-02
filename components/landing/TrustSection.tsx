@@ -3,14 +3,13 @@
  * Licensed under the terms of the LICENSE file at the repository root.
  */
 import Link from "next/link";
-import { DoorOpen, Download, MapPin, ShieldCheck } from "lucide-react";
+import { Download, MapPin, ShieldCheck, UserCheck } from "lucide-react";
 import { TRUST_COPY, type Locale } from "@/components/landing/copy";
 
-// The answer to the first doubt of a small company ("built by one person:
-// what if it closes?"). Every line restates what the Terms already promise
-// (sections 12 and 13) or what the privacy notice states (section 4): change
-// them together, never here alone. Words in copy.ts.
-const ICONS = [MapPin, Download, DoorOpen, ShieldCheck];
+// How BCM handles data, for whoever tries the demo: each line is something
+// the app does (tenant isolation, export, contract assignment and 2FA, local
+// AI) and the privacy notice states (section 4). Words in copy.ts.
+const ICONS = [MapPin, Download, UserCheck, ShieldCheck];
 
 export function TrustSection({ locale = "it" }: { readonly locale?: Locale }) {
   const t = TRUST_COPY[locale];

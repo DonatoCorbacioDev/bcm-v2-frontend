@@ -76,7 +76,7 @@ describe('Landing in Italian', () => {
       render(<LandingNav />, { wrapper: createWrapper() });
 
       expect(screen.getByRole('link', { name: 'Apri BCM' })).toHaveAttribute('href', '/dashboard');
-      expect(screen.queryByRole('link', { name: 'Inizia gratis' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Prova la demo' })).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: 'Apri menu' }));
       const menu = screen.getByRole('navigation', { name: 'Navigazione mobile' });
@@ -91,6 +91,9 @@ describe('Landing in Italian', () => {
       expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en');
       expect(screen.queryByRole('link', { name: 'Italiano' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Accedi' })).toHaveAttribute('href', '/login');
+      expect(screen.getByRole('link', { name: 'Prova la demo' })).toHaveAttribute('href', '/demo');
+      expect(screen.getByRole('link', { name: 'Il progetto' })).toHaveAttribute('href', '/#progetto');
+      expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
     });
 
     it('points the other language to the same page when it has one', () => {
@@ -115,11 +118,15 @@ describe('Landing in Italian', () => {
   });
 
   describe('hero', () => {
-    it('names the category in Italian and offers the free start', () => {
+    it('names the category in Italian and leads to the demo, with no sign-up', () => {
       render(<Hero />, { wrapper: createWrapper() });
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gestione dei contratti e delle scadenze per le PMI');
-      expect(screen.getAllByRole('link', { name: /Inizia gratis/ })[0]).toHaveAttribute('href', '/register-org');
+      expect(screen.getByRole('link', { name: 'Prova la demo' })).toHaveAttribute('href', '/demo');
+      expect(screen.getByRole('link', { name: 'Come è fatto' })).toHaveAttribute('href', '/come-e-fatto');
+      expect(screen.getByText(/progetto dimostrativo di Donato Corbacio\. Puoi provarlo senza registrarti/)).toBeInTheDocument();
+      expect(screen.getByText(/Al momento non è in vendita/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Inizia gratis/ })).not.toBeInTheDocument();
     });
 
     it('takes a signed-in visitor to the app', () => {
@@ -245,7 +252,8 @@ describe('Landing in Italian', () => {
     expect(screen.getByText('Passo 3')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Prova il calcolo su un tuo contratto' })).toBeInTheDocument();
     expect(screen.getByText('IBAN in fattura')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'I tuoi dati restano tuoi' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Come BCM tratta i dati' })).toBeInTheDocument();
+    expect(screen.queryByText(/rimborso/)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Intelligenza artificiale' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /come è fatto/i })).toHaveAttribute('href', '/come-e-fatto');
   });

@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { HowItsBuiltFacts } from "@/components/landing/HowItsBuilt";
+import { HowItsBuiltCode, HowItsBuiltFacts } from "@/components/landing/HowItsBuilt";
 import { displayFont } from "@/components/landing/fonts";
 
 const TITLE = "Come è fatto BCM | BCM";
@@ -41,6 +41,7 @@ export default function ComeEFattoPage() {
             </div>
             <div className="mt-10">
               <HowItsBuiltFacts />
+              <HowItsBuiltCode />
             </div>
           </div>
         </section>

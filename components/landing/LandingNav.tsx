@@ -32,7 +32,7 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
     // "<home>#…" so the links also work from the other public pages.
     { href: `${home}#features`, label: t.features },
     { href: CALCULATOR_HREF[locale], label: t.calculator },
-    { href: `${home}#pricing`, label: t.pricing },
+    { href: `${home}#progetto`, label: t.project },
     { href: BUILT_HREF[locale], label: t.built },
   ];
 
@@ -99,7 +99,7 @@ export function LandingNav({ locale = "it", otherLanguageHref }: LandingNavProps
                 <Link href="/login">{t.login}</Link>
               </Button>
               <Button asChild size="sm">
-                <Link href="/register-org">{t.start}</Link>
+                <Link href="/demo">{t.demo}</Link>
               </Button>
             </>
           )}

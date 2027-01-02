@@ -289,7 +289,7 @@ describe('DeleteOrganizationCard — errors without a message', () => {
       renderCard();
       expect(screen.getByText(/Nella demo non si può cancellare l'organizzazione/)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Cancella organizzazione' })).toBeDisabled();
-      expect(screen.getByRole('link', { name: 'Crea un account gratuito' })).toHaveAttribute('href', '/register-org');
+      expect(screen.queryByRole('link', { name: /account/ })).not.toBeInTheDocument();
       expect(screen.queryByLabelText('La tua password')).not.toBeInTheDocument();
       expect(service.requestDeletion).not.toHaveBeenCalled();
     } finally {

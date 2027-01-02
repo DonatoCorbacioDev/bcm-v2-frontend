@@ -27,6 +27,33 @@ export function HowItsBuiltFacts({ locale = "it" }: { readonly locale?: Locale }
   );
 }
 
+const REPOS = ["bcm-v2-backend", "bcm-v2-frontend", "bcm-v2-ml"] as const;
+
+/**
+ * The public repositories, under the facts: a technical reader goes straight
+ * to the code (public, checked signed out on 2027-01-02).
+ */
+export function HowItsBuiltCode({ locale = "it" }: { readonly locale?: Locale }) {
+  const t = BUILT_COPY[locale];
+  return (
+    <p className="mt-8 max-w-3xl text-lg leading-relaxed text-muted-foreground">
+      {t.codeBefore}
+      {REPOS.map((repo, i) => (
+        <span key={repo}>
+          <a
+            href={`https://github.com/DonatoCorbacioDev/${repo}`}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t.codeLinks[i]}
+          </a>
+          {i < REPOS.length - 1 && t.codeJoin[i]}
+        </span>
+      ))}
+      {t.codeAfter}
+    </p>
+  );
+}
+
 /**
  * The homepage's line about who builds BCM, in words a small company reads;
  * the stack and the checks are one click away for whoever wants them.

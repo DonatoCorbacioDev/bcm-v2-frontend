@@ -32,10 +32,10 @@ test.describe("Accessibility: cancellation calculator", () => {
 
     await expect(page.getByText("in 20 days")).toBeVisible();
     await expect(page.getByText(/15 December 2026/)).toBeVisible();
-    // The menu keeps the visitor in English: Calculator and Pricing lead to English pages.
+    // The menu keeps the visitor in English: Calculator and The project lead to English pages.
     const nav = page.getByRole("navigation").first();
     await expect(nav.getByRole("link", { name: "Notice calculator" })).toHaveAttribute("href", "/en/notice-calculator");
-    await expect(nav.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/en#pricing");
+    await expect(nav.getByRole("link", { name: "The project" })).toHaveAttribute("href", "/en#progetto");
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

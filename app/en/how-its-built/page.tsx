@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { HowItsBuiltFacts } from "@/components/landing/HowItsBuilt";
+import { HowItsBuiltCode, HowItsBuiltFacts } from "@/components/landing/HowItsBuilt";
 import { BUILT_COPY } from "@/components/landing/copy";
 import { displayFont } from "@/components/landing/fonts";
 
@@ -44,6 +44,7 @@ export default function HowItsBuiltPage() {
             </div>
             <div className="mt-10">
               <HowItsBuiltFacts locale="en" />
+              <HowItsBuiltCode locale="en" />
             </div>
           </div>
         </section>

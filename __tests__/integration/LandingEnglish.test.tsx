@@ -21,7 +21,8 @@ describe('Landing in English', () => {
     const toItalian = screen.getByRole('link', { name: 'Leggi in italiano' });
     expect(toItalian).toHaveAttribute('href', '/come-e-fatto');
     expect(toItalian).toHaveAttribute('hreflang', 'it');
-    expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/en#pricing');
+    expect(screen.getByRole('link', { name: 'The project' })).toHaveAttribute('href', '/en#progetto');
+    expect(screen.getByRole('link', { name: 'Try the demo' })).toHaveAttribute('href', '/demo');
     expect(screen.getByRole('link', { name: "How it's built" })).toHaveAttribute('href', '/en/how-its-built');
   });
 
@@ -29,7 +30,7 @@ describe('Landing in English', () => {
     render(<LandingNav />, { wrapper: createWrapper() });
 
     expect(screen.getByRole('link', { name: 'Read in English' })).toHaveAttribute('href', '/en');
-    expect(screen.getByRole('link', { name: 'Piani' })).toHaveAttribute('href', '/#pricing');
+    expect(screen.getByRole('link', { name: 'Il progetto' })).toHaveAttribute('href', '/#progetto');
   });
 
   it('says the app is in Italian under the product picture, and keeps the picture marked Italian', () => {

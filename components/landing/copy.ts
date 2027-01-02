@@ -19,7 +19,7 @@ export const NAV_COPY = {
   it: {
     features: "Funzionalità",
     calculator: "Calcolo disdetta",
-    pricing: "Piani",
+    project: "Il progetto",
     built: "Come è fatto",
     navLabel: "Navigazione principale",
     mobileNavLabel: "Navigazione mobile",
@@ -28,7 +28,7 @@ export const NAV_COPY = {
     toDark: "Passa alla modalità scura",
     open: "Apri BCM",
     login: "Accedi",
-    start: "Inizia gratis",
+    demo: "Prova la demo",
     openMenu: "Apri menu",
     closeMenu: "Chiudi menu",
     otherLanguage: "Read in English",
@@ -37,7 +37,7 @@ export const NAV_COPY = {
   en: {
     features: "Features",
     calculator: "Notice calculator",
-    pricing: "Pricing",
+    project: "The project",
     built: "How it's built",
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
@@ -46,7 +46,7 @@ export const NAV_COPY = {
     toDark: "Switch to dark mode",
     open: "Open BCM",
     login: "Sign in",
-    start: "Start for free",
+    demo: "Try the demo",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     otherLanguage: "Leggi in italiano",
@@ -60,8 +60,8 @@ export const HERO_COPY = {
     lead: "BCM calcola l'ultimo giorno per disdire ogni contratto e ti avvisa 30, 14, 7 e 1 giorno prima. Controlla anche le fatture FatturaPA dei fornitori e l'IBAN su cui chiedono di pagare.",
     open: "Apri BCM",
     demo: "Prova la demo",
-    start: "Inizia gratis",
-    note: "La demo non richiede registrazione. Gratis fino a 15 contratti, senza carta di credito.",
+    built: "Come è fatto",
+    intro: "BCM è un progetto dimostrativo di Donato Corbacio. Puoi provarlo senza registrarti, con i dati di un'azienda fittizia. Al momento non è in vendita.",
     frameLabel: "La Home di BCM: quattro attività nei prossimi 30 giorni, tra cui un IBAN cambiato da verificare e due disdette in scadenza.",
     frameNote: null as string | null,
   },
@@ -70,8 +70,8 @@ export const HERO_COPY = {
     lead: "BCM works out the last day to cancel each contract and reminds you 30, 14, 7 and 1 day before. It also checks your suppliers' e-invoices (FatturaPA, Italy's mandatory electronic invoice) and the bank account they ask to be paid on.",
     open: "Open BCM",
     demo: "Try the demo",
-    start: "Start for free",
-    note: "No sign-up needed for the demo. Free for up to 15 contracts, no credit card.",
+    built: "How it's built",
+    intro: "BCM is a demo project by Donato Corbacio. You can try it without signing up, with the data of a fictitious company. It is not for sale at the moment.",
     frameLabel: "BCM's home page, in Italian: four things to do in the next 30 days, including a changed bank account to check and two cancellation deadlines.",
     frameNote: "The app's interface is in Italian: BCM is built for Italian businesses.",
   },
@@ -196,13 +196,13 @@ export const CALCULATOR_COPY = {
 export const STEPS_COPY = {
   it: {
     title: "Come funziona",
-    lead: "Si usa dal browser, senza installare niente.",
+    lead: "Si usa dal browser, senza installare niente. Nella demo trovi un'azienda già impostata.",
     step: (n: number) => `Passo ${n}`,
     steps: [
       {
-        title: "Registra la tua organizzazione",
+        title: "Imposta l'organizzazione",
         description:
-          "Crei l'account dell'amministratore e lo confermi con il codice che ricevi per email. Poi aggiungi i reparti e le persone che seguono i contratti.",
+          "L'amministratore aggiunge i reparti e le persone che seguono i contratti. Ogni persona vede i contratti di cui si occupa, l'amministratore li vede tutti.",
       },
       {
         title: "Carica i tuoi contratti",
@@ -218,13 +218,13 @@ export const STEPS_COPY = {
   },
   en: {
     title: "How it works",
-    lead: "It runs in the browser, nothing to install.",
+    lead: "It runs in the browser, nothing to install. The demo has a company already set up.",
     step: (n: number) => `Step ${n}`,
     steps: [
       {
-        title: "Register your organization",
+        title: "Set up the organization",
         description:
-          "You create the administrator's account and confirm it with the code sent by email. Then you add the departments and the people who look after the contracts.",
+          "The administrator adds the departments and the people who look after the contracts. Each person sees the contracts they handle; the administrator sees them all.",
       },
       {
         title: "Upload your contracts",
@@ -242,24 +242,24 @@ export const STEPS_COPY = {
 
 export const TRUST_COPY = {
   it: {
-    title: "I tuoi dati restano tuoi",
-    before: "Sono impegni scritti nei ",
+    title: "Come BCM tratta i dati",
+    before: "Le regole complete sono nei ",
     terms: "Termini di servizio",
     middle: " e nell'",
     privacy: "Informativa privacy",
-    after: ", non solo promesse di questa pagina. Accettando i Termini nomini BCM responsabile del trattamento dei dati (art. 28 GDPR): non serve un contratto a parte.",
+    after: ".",
     promises: [
       {
         title: "Restano in Italia",
-        text: "Su server Oracle Cloud a Milano. Ogni azienda ha il suo spazio separato e nessun altro cliente può vedere i tuoi contratti.",
+        text: "Su server Oracle Cloud a Milano. Ogni azienda ha il suo spazio separato e nessun'altra azienda può vedere i suoi contratti.",
       },
       {
-        title: "Li esporti quando vuoi",
-        text: "Dalla pagina dell'organizzazione scarichi un archivio con tutti i contratti, le fatture e i documenti che hai caricato.",
+        title: "Si esportano quando si vuole",
+        text: "Dalla pagina dell'organizzazione l'amministratore scarica un archivio con tutti i contratti, le fatture e i documenti caricati.",
       },
       {
-        title: "Se BCM chiude, non li perdi",
-        text: "Ricevi un preavviso di 30 giorni via email, il rimborso della parte già pagata e non goduta, e almeno 30 giorni per esportare tutto.",
+        title: "Ognuno vede il suo",
+        text: "Ogni persona vede i contratti che segue, l'amministratore tutti. L'accesso può richiedere anche un codice a due fattori.",
       },
       {
         title: "Nessuna AI esterna sui documenti",
@@ -268,24 +268,24 @@ export const TRUST_COPY = {
     ],
   },
   en: {
-    title: "Your data stays yours",
-    before: "These are commitments written in the ",
+    title: "How BCM handles data",
+    before: "The full rules are in the ",
     terms: "Terms of Service",
     middle: " and the ",
     privacy: "Privacy Notice",
-    after: " (in Italian), not just promises on this page. Accepting the Terms appoints BCM as your data processor (Art. 28 GDPR): no separate agreement is needed.",
+    after: " (in Italian).",
     promises: [
       {
         title: "It stays in Italy",
-        text: "On Oracle Cloud servers in Milan. Each company has its own separate space, and no other customer can see your contracts.",
+        text: "On Oracle Cloud servers in Milan. Each company has its own separate space, and no other company can see its contracts.",
       },
       {
-        title: "Export it whenever you like",
-        text: "From the organization page you download an archive with all the contracts, invoices and documents you uploaded.",
+        title: "Exported whenever you like",
+        text: "From the organization page the administrator downloads an archive with all the contracts, invoices and documents uploaded.",
       },
       {
-        title: "If BCM closes, you don't lose it",
-        text: "You get 30 days' notice by email, a refund of what you paid and didn't use, and at least 30 days to export everything.",
+        title: "Each person sees their own",
+        text: "Each person sees the contracts they handle, the administrator sees them all. Sign-in can also ask for a two-factor code.",
       },
       {
         title: "No outside AI on your documents",
@@ -344,10 +344,76 @@ export const PRICING_COPY = {
   },
 } as const;
 
+/**
+ * The section that says what BCM is today: a demo project, not on sale
+ * (decided 2027-01-02). The contact line names work and collaborations only:
+ * no services, quotes or prices.
+ */
+export const PROJECT_COPY = {
+  it: {
+    title: "Un progetto dimostrativo",
+    lead: "Ho progettato e costruito BCM da solo, dall'analisi dei problemi al server in produzione, per mostrare come lavoro.",
+    demo: "Prova la demo",
+    built: "Come è fatto",
+    seeking: "Vivo a Monopoli (BA) e cerco un ruolo da sviluppatore Java/Spring Boot.",
+    contactBefore: "Per una proposta di lavoro, una collaborazione o una domanda su BCM, scrivimi a ",
+    contactAfter: ".",
+    profileBefore: "Il mio profilo completo è nel ",
+    portfolio: "portfolio",
+    profileMiddle: " e su ",
+    profileAfter: ".",
+    points: [
+      {
+        title: "Cosa ho sviluppato",
+        text: "Le API REST in Java e Spring Boot, l'importazione delle fatture elettroniche FatturaPA con il controllo sullo schema ufficiale, la generazione dei file per i bonifici SEPA, l'import da Excel che indica quale riga correggere e la lettura di rinnovo e preavviso dai PDF con un modello di intelligenza artificiale locale.",
+      },
+      {
+        title: "Cosa provi nella demo",
+        text: "Sei il responsabile di un'azienda fittizia, con contratti, fatture e scadenze già caricati. Puoi passare all'amministratore, che vede anche costi e budget dell'anno.",
+      },
+      {
+        title: "La demo è condivisa",
+        text: "Usa solo dati di fantasia: quello che modifichi come responsabile lo vedono anche gli altri visitatori, fino al ripristino automatico di ogni notte.",
+      },
+    ],
+  },
+  en: {
+    title: "A demo project",
+    lead: "I designed and built BCM on my own, from the analysis of the problems to the production server, to show how I work.",
+    demo: "Try the demo",
+    built: "How it's built",
+    seeking: "I live in Monopoli (Bari, Italy) and I'm looking for a Java/Spring Boot developer role.",
+    contactBefore: "For a job offer, a collaboration or a question about BCM, write to me at ",
+    contactAfter: ".",
+    profileBefore: "My full profile is on my ",
+    portfolio: "portfolio",
+    profileMiddle: " and on ",
+    profileAfter: ".",
+    points: [
+      {
+        title: "What I built",
+        text: "The REST API in Java and Spring Boot, the import of FatturaPA e-invoices checked against the official schema, the SEPA bank transfer files, the Excel import that points out which row to fix, and the reading of renewal and notice period from PDFs with a local AI model.",
+      },
+      {
+        title: "What you try in the demo",
+        text: "You are the manager of a fictitious company, with contracts, invoices and deadlines already loaded. You can switch to the administrator, who also sees the year's costs and budget.",
+      },
+      {
+        title: "The demo is shared",
+        text: "Use made-up data only: what you change as the manager is seen by other visitors too, until the automatic reset every night.",
+      },
+    ],
+  },
+} as const;
+
 export const BUILT_COPY = {
   it: {
     line: "BCM è progettato, scritto e gestito da una persona, Donato Corbacio, con controlli di sicurezza documentati e un'autovalutazione rispetto agli standard OWASP. ",
     link: "Vedi come è fatto",
+    codeBefore: "Il codice è pubblico su GitHub: ",
+    codeLinks: ["il backend", "il frontend", "il servizio di machine learning"],
+    codeJoin: [", ", " e "],
+    codeAfter: ".",
     pageTitle: "Come è fatto BCM",
     pageLead:
       "BCM è progettato, scritto e messo in produzione da una persona, Donato Corbacio. Qui le tecnologie, i controlli e l'infrastruttura, per chi vuole i dettagli tecnici.",
@@ -375,6 +441,10 @@ export const BUILT_COPY = {
   en: {
     line: "BCM is designed, written and run by one person, Donato Corbacio, with documented security checks and a self-assessment against the OWASP standards. ",
     link: "See how it's built",
+    codeBefore: "The code is public on GitHub: ",
+    codeLinks: ["the backend", "the frontend", "the machine learning service"],
+    codeJoin: [", ", " and "],
+    codeAfter: ".",
     pageTitle: "How BCM is built",
     pageLead:
       "BCM is designed, written and put into production by one person, Donato Corbacio. Here are the technologies, the checks and the infrastructure, for readers who want the technical details.",
@@ -403,11 +473,10 @@ export const BUILT_COPY = {
 
 export const FOOTER_COPY = {
   it: {
-    tagline: "Gestione dei contratti per piccole e medie imprese.",
+    tagline: "Progetto dimostrativo di gestione dei contratti per le piccole e medie imprese.",
     product: "Prodotto",
     howItWorks: "Come funziona",
     account: "Account",
-    register: "Registrati",
     login: "Accedi",
     legal: "Legale",
     legalLinks: ["Termini di servizio", "Informativa Privacy", "Cookie Policy", "Trasparenza sull'AI"],
@@ -416,11 +485,10 @@ export const FOOTER_COPY = {
     language: "Lingua",
   },
   en: {
-    tagline: "Contract management for small and medium businesses.",
+    tagline: "A demo project: contract management for small and medium businesses.",
     product: "Product",
     howItWorks: "How it works",
     account: "Account",
-    register: "Sign up",
     login: "Sign in",
     legal: "Legal (in Italian)",
     legalLinks: ["Terms of Service", "Privacy Notice", "Cookie Policy", "AI transparency"],

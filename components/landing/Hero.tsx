@@ -13,7 +13,7 @@ import { LogoMark } from "@/components/layout/Logo";
 import { HomeAttentionList } from "@/components/dashboard/HomeAttentionList";
 import { DeadlineRunway } from "@/components/dashboard/DeadlineRunway";
 import type { HomeAttentionItem } from "@/types";
-import { HERO_COPY, type Locale } from "@/components/landing/copy";
+import { BUILT_HREF, HERO_COPY, type Locale } from "@/components/landing/copy";
 
 /**
  * The demo organization's real to-do list (Nortiva Solutions), with dates
@@ -137,18 +137,19 @@ export function Hero({ locale = "it" }: { readonly locale?: Locale }) {
                 </Link>
               </Button>
             ) : (
-              <div className="space-y-3">
-                {/* The demo first: most visitors want to see BCM before signing up.
-                    "Accedi" is already in the top bar. */}
+              <div className="space-y-4">
+                {/* BCM is a demo project (2027-01-02): who built it and what one is
+                    about to try come before the click, as readable as the lead.
+                    The demo is the way in, how it is built the second step. */}
+                <p className="text-lg leading-relaxed text-foreground">{t.intro}</p>
                 <div className="flex flex-wrap gap-3">
                   <Button asChild size="lg">
                     <Link href="/demo">{t.demo}</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/register-org">{t.start}</Link>
+                    <Link href={BUILT_HREF[locale]}>{t.built}</Link>
                   </Button>
                 </div>
-                <p className="text-sm text-muted-foreground">{t.note}</p>
               </div>
             )}
           </div>

@@ -92,12 +92,14 @@ describe('demo entry', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
   });
 
-  it('the banner shows only to the demo account, with the way to an account of ones own', () => {
+  it('the banner shows only to the demo account, says it is shared, and links how BCM is built', () => {
     const store = useAuthStore as unknown as jest.Mock;
     store.mockImplementation((selector) => selector({ user: { username: 'demo' } }));
     const { unmount } = render(<DemoBanner />);
     expect(screen.getByText(/Stai usando la demo/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Crea il tuo account gratuito' })).toHaveAttribute('href', '/register-org');
+    expect(screen.getByText(/usa solo dati di fantasia/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Come è fatto BCM' })).toHaveAttribute('href', '/come-e-fatto');
+    expect(screen.queryByRole('link', { name: /account/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: "Guarda come amministratore, con costi e budget dell'anno" })).toHaveAttribute('href', '/demo?as=admin');
     unmount();
 

@@ -10,8 +10,8 @@ import { useAuthStore } from "@/store/authStore";
 import { BUILT_HREF, CALCULATOR_HREF, FOOTER_COPY, HOME_HREF, NAV_COPY, type Locale } from "@/components/landing/copy";
 
 interface LandingFooterProps {
-  /** The homepage's last heading before the footer is h3 (Pricing plan
-   * cards), so h4 is correct there (default). Standalone pages like the
+  /** The homepage's last heading before the footer is h3 (the project
+   * section's points), so h4 is correct there (default). Standalone pages like the
    * legal pages top out at h2, so they pass "h3" to keep heading levels
    * sequential instead of skipping one. */
   readonly headingLevel?: "h3" | "h4";
@@ -32,7 +32,7 @@ export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguag
   const accountLinks = isAuthenticated
     ? [{ href: "/dashboard", label: "Dashboard" }]
     : [
-        { href: "/register-org", label: t.register },
+        { href: "/demo", label: nav.demo },
         { href: "/login", label: t.login },
       ];
   const languages = [
@@ -59,7 +59,7 @@ export function LandingFooter({ headingLevel = "h4", locale = "it", otherLanguag
                 { href: `${home}#features`, label: nav.features },
                 { href: `${home}#how-it-works`, label: t.howItWorks },
                 { href: CALCULATOR_HREF[locale], label: nav.calculator },
-                { href: `${home}#pricing`, label: nav.pricing },
+                { href: `${home}#progetto`, label: nav.project },
                 { href: BUILT_HREF[locale], label: nav.built },
               ].map((link) => (
                 <li key={link.href}>

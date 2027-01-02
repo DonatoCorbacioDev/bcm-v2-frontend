@@ -111,10 +111,29 @@ const expiredContract: Contract = {
   status: 'EXPIRED',
 };
 
+/**
+ * Freezes "today" for tests whose fixtures carry fixed dates: a contract
+ * ending on 2026-12-31 is active on 2026-11-05 (the day these fixtures
+ * describe: CNT-LATE's notice deadline was 4 days earlier) and would read as
+ * ended on any later day. Only Date is faked; timers stay real for userEvent.
+ */
+function freezeToday() {
+  jest.useFakeTimers({
+    now: new Date('2026-11-05T10:00:00'),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate',
+      'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback',
+      'cancelIdleCallback', 'performance', 'hrtime'],
+  });
+}
+
 // ─── Test suite ──────────────────────────────────────────────────────────────
 
 describe('ContractTable', () => {
   const onEditClick = jest.fn();
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -277,6 +296,7 @@ describe('ContractTable', () => {
   });
 
   it('shows the date to act on: the last day to give notice for a tacit renewal, otherwise the end date', () => {
+    freezeToday();
     (useContractsPaged as jest.Mock).mockReturnValue({
       data: makePageResponse([
         { ...activeContract, id: uid(4), contractNumber: 'CNT-TACIT', endDate: '2026-12-31', autoRenew: true,
@@ -298,6 +318,7 @@ describe('ContractTable', () => {
   });
 
   it('once the notice deadline has passed, shows the renewal date instead of a deadline already gone', () => {
+    freezeToday();
     (useContractsPaged as jest.Mock).mockReturnValue({
       data: makePageResponse([
         { ...activeContract, id: uid(6), contractNumber: 'CNT-LATE', endDate: '2026-12-31', autoRenew: true,
@@ -315,6 +336,7 @@ describe('ContractTable', () => {
   });
 
   it('on a phone shows one card per contract with its status and next deadline, opening it on tap', async () => {
+    freezeToday();
     const original = window.matchMedia;
     window.matchMedia = jest.fn().mockReturnValue({
       matches: true, addEventListener: jest.fn(), removeEventListener: jest.fn(),
